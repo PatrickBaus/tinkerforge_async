@@ -15,7 +15,7 @@ from typing import Any, cast
 
 import pytest
 
-from tinkerforge_async import IPConnectionAsync
+from tinkerforge_async import FunctionNotSupportedError, InvalidParameterError, IPConnectionAsync
 from tinkerforge_async.brick_master import BrickMaster
 from tinkerforge_async.bricklet_temperature_v2 import BrickletTemperatureV2
 from tinkerforge_async.devices import Device, Event
@@ -373,12 +373,16 @@ def test_concurrent_requests_get_their_own_reply() -> None:
 @pytest.mark.parametrize(
     "flags, error, message",
     [
-        (Flags.INVALID_PARAMETER.value, ValueError, "Invalid parameter"),
-        (Flags.FUNCTION_NOT_SUPPORTED.value, AttributeError, "Function not supported: 1"),
+        (Flags.INVALID_PARAMETER.value, InvalidParameterError, "Invalid parameter"),
+        (Flags.FUNCTION_NOT_SUPPORTED.value, FunctionNotSupportedError, "Function not supported: 1"),
     ],
 )
 def test_errors_of_the_device_are_raised(flags: int, error: type[Exception], message: str) -> None:
-    """The device rejects the request with a flag in the header."""
+    """
+    The device rejects the request with a flag in the header. The errors are subclasses of the errors raised before,
+    ValueError and AttributeError, so existing error handlers still catch them.
+    """
+    assert issubclass(InvalidParameterError, ValueError) and issubclass(FunctionNotSupportedError, AttributeError)
 
     async def scenario() -> None:
         async with FakeBrickd(answer_with(flags=flags)) as brickd, IPConnectionAsync(HOST, brickd.port) as connection:
