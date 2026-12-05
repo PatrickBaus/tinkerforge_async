@@ -164,11 +164,11 @@
 | tinkerforge\_async/device\_factory.py                            |      312 |        0 |        2 |        0 |     100% |           |
 | tinkerforge\_async/devices.py                                    |      431 |        0 |       34 |        0 |     100% |           |
 | tinkerforge\_async/helper.py                                     |       49 |        0 |       16 |        0 |     100% |           |
-| tinkerforge\_async/ip\_connection.py                             |      321 |        0 |       70 |        0 |     100% |           |
+| tinkerforge\_async/ip\_connection.py                             |      323 |        0 |       70 |        0 |     100% |           |
 | tinkerforge\_async/ip\_connection\_helper.py                     |       85 |        0 |       48 |        0 |     100% |           |
 | tinkerforge\_async/quantities.py                                 |       27 |        0 |        0 |        0 |     100% |           |
 | tinkerforge\_async/streams.py                                    |       76 |        0 |       34 |        0 |     100% |           |
-| **TOTAL**                                                        | **22438** |    **0** | **1340** |    **0** | **100%** |           |
+| **TOTAL**                                                        | **22440** |    **0** | **1340** |    **0** | **100%** |           |
 
 
 ## Setup coverage badge
