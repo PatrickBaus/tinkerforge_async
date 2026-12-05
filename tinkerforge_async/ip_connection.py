@@ -11,6 +11,7 @@ import hashlib
 import hmac
 import logging
 import os
+import socket
 import struct
 from asyncio import StreamReader, StreamWriter
 from collections.abc import AsyncGenerator
@@ -18,7 +19,7 @@ from contextlib import aclosing
 from dataclasses import dataclass
 from enum import Enum, Flag, unique
 from types import TracebackType
-from typing import Literal, Self, overload, override
+from typing import Any, Literal, Self, overload, override
 
 from .async_event_bus import EventBus
 from .device_factory import device_factory
@@ -93,6 +94,19 @@ class Flags(Flag):
     FUNCTION_NOT_SUPPORTED = 128
 
 
+@unique
+class _BrickDaemonFunctionID(_FunctionID):
+    """
+    Functions of the Brick Daemon (uid 1) used to check whether the connection is alive. They are kept apart from
+    `FunctionID`, because the replies of the devices are parsed with it.
+    """
+
+    # The Brick Daemon, the Ethernet and WIFI Extensions of the Master Brick and the WIFI Extension 2.0 answer all
+    # requests to the uid 1, except for the authentication, with FUNCTION_NOT_SUPPORTED. They do so before checking the
+    # authentication. The DISCONNECT_PROBE cannot be used, because the Brick Daemon drops it without an answer.
+    GET_IDENTITY = 255
+
+
 @dataclass
 class EnumerationPayload:
     uid: int  # Stop the base58 encoded nonsense and use the uint32_t id
@@ -114,6 +128,67 @@ class HeaderPayload:
 
 
 DEFAULT_WAIT_TIMEOUT = 2.5  # in seconds
+DEFAULT_KEEPALIVE_IDLE = 10.0  # in seconds, the time without data, before the first keepalive probe is sent
+DEFAULT_KEEPALIVE_INTERVAL = 5.0  # in seconds, the time between two unanswered keepalive probes
+DEFAULT_KEEPALIVE_COUNT = 3  # The number of unanswered keepalive probes, after which the connection is dead
+
+
+def enable_tcp_keepalive(sock: Any, idle: float, interval: float, count: int) -> bool:
+    """
+    Enable TCP keepalive on a socket, so that the operating system detects a host that vanished without closing the
+    connection, e.g. after a power loss or if the cable was pulled. Without it, an idle connection looks healthy
+    forever. The connection is declared dead after `idle` + `count` * `interval` seconds without an answer and the
+    socket fails with ETIMEDOUT.
+
+    Parameters
+    ----------
+    sock: socket.socket or asyncio.trsock.TransportSocket
+        The socket of the connection
+    idle: float
+        The time in seconds without data, before the first probe is sent
+    interval: float
+        The time in seconds between two unanswered probes
+    count: int
+        The number of unanswered probes, after which the connection is dead
+
+    Returns
+    -------
+    bool
+        True, if keepalive was enabled and the idle time, the interval and the count were all set. If False, the
+        operating system does not detect a dead peer in time on its own.
+    """
+    try:
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_KEEPALIVE, 1)
+    except OSError:
+        return False
+    # macOS calls the idle time TCP_KEEPALIVE. The values are whole seconds.
+    options = (
+        (getattr(socket, "TCP_KEEPIDLE", getattr(socket, "TCP_KEEPALIVE", None)), max(1, round(idle))),
+        (getattr(socket, "TCP_KEEPINTVL", None), max(1, round(interval))),
+        (getattr(socket, "TCP_KEEPCNT", None), max(1, count)),
+    )
+    configured = True
+    for option, value in options:
+        try:
+            if option is None:
+                raise OSError("Not supported by the operating system")
+            sock.setsockopt(socket.IPPROTO_TCP, option, value)
+        except OSError:
+            configured = False
+    if not configured and hasattr(socket, "SIO_KEEPALIVE_VALS"):
+        # Windows before Windows 10 version 1709 only sets the idle time and the interval, in milliseconds, with an
+        # ioctl. The number of probes is fixed by the operating system, so it does not count as configured. The
+        # TransportSocket of asyncio does not offer ioctl(), so it is called on a socket object, that shares the handle.
+        raw_socket = socket.socket(fileno=sock.fileno())
+        try:
+            raw_socket.ioctl(  # type: ignore[attr-defined]  # Only available on Windows
+                socket.SIO_KEEPALIVE_VALS, (1, round(idle * 1000), round(interval * 1000))
+            )
+        except OSError:
+            pass
+        finally:
+            raw_socket.detach()  # Do not close the socket of the connection
+    return configured
 
 
 class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
@@ -169,13 +244,37 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         """
         return self.__writer is not None and not self.__writer.is_closing()
 
-    def __init__(
+    def __init__(  # pylint: disable=too-many-arguments  # The keepalive settings are keyword-only
         self,
         host: str | None = None,
         port: int = 4223,
         authentication_secret: str | bytes | None = None,
         timeout: float | None = None,
+        *,
+        keepalive_idle: float = DEFAULT_KEEPALIVE_IDLE,
+        keepalive_interval: float = DEFAULT_KEEPALIVE_INTERVAL,
+        keepalive_count: int = DEFAULT_KEEPALIVE_COUNT,
     ) -> None:
+        """
+        Parameters
+        ----------
+        host: str, optional
+            The hostname of the Brick Daemon or the Master Brick. It can also be given to `connect()`.
+        port: int, default=4223
+            The port of the Brick Daemon
+        authentication_secret: str or bytes, optional
+            The secret used to authenticate, if authentication is enabled
+        timeout: float, optional
+            The timeout of requests and connection attempts in seconds. Defaults to `DEFAULT_WAIT_TIMEOUT`.
+        keepalive_idle: float, default=DEFAULT_KEEPALIVE_IDLE
+            The time in seconds without data from the host, before it is probed. A host that vanished without closing
+            the connection, e.g. after a power loss, is detected after `keepalive_idle` + `keepalive_interval` *
+            `keepalive_count` seconds. The connection is then lost, like a connection closed by the host.
+        keepalive_interval: float, default=DEFAULT_KEEPALIVE_INTERVAL
+            The time in seconds between two unanswered probes
+        keepalive_count: int, default=DEFAULT_KEEPALIVE_COUNT
+            The number of unanswered probes, after which the host is considered dead
+        """
         self.__host = host
         self.__port = port
         self.__authentication_secret = authentication_secret
@@ -188,6 +287,8 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         # Hold a reference to the disconnect tasks, because the event loop only keeps weak references to tasks.
         self.__disconnect_tasks: set[asyncio.Task[None]] = set()
         self.__connection_lost = False  # The connection was not closed by the caller, the readers are to be told
+        self.__keepalive = (keepalive_idle, keepalive_interval, keepalive_count)
+        self.__last_received = 0.0  # The time of the event loop, when the last packet was received
 
         self.__logger = logging.getLogger(__name__)
         self.__logger.setLevel(logging.WARNING)  # Only log really important messages
@@ -408,6 +509,31 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         self.__logger.debug("Sending ping to host %s:%i", self.__host, self.__port)
         await self.send_request(device=None, function_id=FunctionID.DISCONNECT_PROBE)
 
+    async def __probe_loop(self) -> None:
+        """
+        The fallback for operating systems, that do not support TCP keepalive with custom timings: Send a request to
+        the Brick Daemon, if no packet was received for the keepalive idle time. If it is not answered within
+        `keepalive_interval` * `keepalive_count` seconds, the host is gone and the connection is lost, like any other
+        request that timed out. A single request suffices, because TCP retransmits it, if it is lost.
+        """
+        idle, interval, count = self.__keepalive
+        loop = asyncio.get_running_loop()
+        while "connected":
+            idle_for = loop.time() - self.__last_received
+            if idle_for < idle:
+                await asyncio.sleep(idle - idle_for)
+                continue
+            self.__logger.debug("Probing the idle host %s:%i", self.__host, self.__port)
+            try:
+                await self.__send_request(
+                    self, _BrickDaemonFunctionID.GET_IDENTITY, response_expected=True, timeout=interval * count
+                )
+            except (FunctionNotSupportedError, InvalidParameterError):
+                pass  # The expected answer. The host is alive.
+            except (TimeoutError, NotConnectedError):
+                # The request has closed the connection, or it was closed in the meantime
+                return
+
     @overload
     async def send_request(
         self,
@@ -452,6 +578,16 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         Returns: None, if 'response_expected' is *False*, else it will return
         a tuple (header, payload) as returned by the host.
         """
+        return await self.__send_request(device, function_id, data, response_expected, self.__timeout)
+
+    async def __send_request(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+        self,
+        device: Device | IPConnectionAsync | None,
+        function_id: _FunctionID,
+        data: bytes = b"",
+        response_expected: bool = False,
+        timeout: float | None = None,
+    ) -> tuple[HeaderPayload, bytes] | None:
         if not self.is_connected:
             raise NotConnectedError(f"Tinkerforge IP Connection to {self.__host}:{self.__port} not connected.")
         assert self.__writer is not None
@@ -488,7 +624,7 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
                 # The future will be resolved by the main_loop() and __process_packet()
                 self.__pending_requests[sequence_number] = asyncio.Future()
                 try:
-                    async with asyncio.timeout(self.__timeout):
+                    async with asyncio.timeout(timeout):
                         result_header, payload = await self.__pending_requests[sequence_number]
                 except TimeoutError:
                     self.__schedule_disconnect()
@@ -571,6 +707,7 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
             data: bytes | None = None
             try:
                 data = await self.__reader.readexactly(struct.calcsize(IPConnectionAsync.HEADER_FORMAT))
+                self.__last_received = asyncio.get_running_loop().time()
                 packet_size, header = self.__parse_header(data)
 
                 payload = await self.__reader.readexactly(
@@ -581,10 +718,11 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
             except (struct.error, ValueError):
                 # ValueError may be raised by readexactly() if the argument is <0
                 self.__logger.debug("Invalid data received. data: %s", data)
-            except (asyncio.IncompleteReadError, ConnectionResetError) as exc:
+            except (asyncio.IncompleteReadError, OSError) as exc:
                 # We got an EOF
                 # Only the Brick daemon does shutdown gracefully, sending an EOF.
-                # If the Ethernet or Wi-Fi extension goes offline, the connection is typically severed unexpectedly
+                # If the Ethernet or Wi-Fi extension goes offline, the connection is typically severed unexpectedly.
+                # If the host vanished, the TCP keepalive of the operating system fails the socket with ETIMEDOUT.
                 raise NotConnectedError(
                     f"Tinkerforge IP Connection to {self.__host}:{self.__port} not connected."
                 ) from exc
@@ -673,12 +811,21 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
             raise TimeoutError(f"Timeout during connection attempt to '{self.__host}:{self.__port}'") from None
 
         # If we are connected, start the listening task
+        self.__last_received = asyncio.get_running_loop().time()
         self.__running_tasks.add(asyncio.create_task(self.__main_loop()))
         if authentication_secret is not None:
             if isinstance(authentication_secret, str):
                 authentication_secret = authentication_secret.encode("ascii")
 
             await self.__authenticate(authentication_secret)
+
+        # Detect a host, that vanished without closing the connection. Let the operating system do it, if it can.
+        sock = self.__writer.get_extra_info("socket")
+        if sock is None or not enable_tcp_keepalive(sock, *self.__keepalive):
+            self.__logger.info(
+                "TCP keepalive is not supported for host %s:%i, probing the host instead.", self.__host, self.__port
+            )
+            self.__running_tasks.add(asyncio.create_task(self.__probe_loop()))
 
         self.__logger.info("Tinkerforge IP connection (%s:%i) connected.", self.__host, self.__port)
 
