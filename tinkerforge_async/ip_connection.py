@@ -506,6 +506,15 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         await self.send_request(device=None, function_id=FunctionID.ENUMERATE)
 
     async def ping(self) -> None:
+        """
+        Send a Disconnect Probe. It is only meant for the WIFI Extension of the Master Brick, which uses it to detect
+        dead TCP connections and to free their sockets. See
+        https://www.tinkerforge.com/en/doc/Low_Level_Protocols/TCPIP.html#broadcast-functions
+
+        This is not a keepalive: the probe is never answered, so it cannot tell whether the host is still there. A
+        host, that vanished without closing the connection, is detected by the TCP keepalive of the operating system
+        or by the fallback probe of the connection, see `keepalive_idle`.
+        """
         self.__logger.debug("Sending ping to host %s:%i", self.__host, self.__port)
         await self.send_request(device=None, function_id=FunctionID.DISCONNECT_PROBE)
 
