@@ -760,7 +760,9 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
                     # would never learn, that it has to connect again. They are told while the lock is held, i.e. before
                     # the next connection is established, so that this only concerns the readers of the lost connection.
                     self.__connection_lost = False
-                    self.__event_bus.fail(NotConnectedError("Tinkerforge IP Connection lost."))
+                    self.__event_bus.fail(
+                        NotConnectedError(f"Tinkerforge IP Connection to {self.__host}:{self.__port} lost.")
+                    )
 
     async def __close_transport(self) -> None:
         # Flush data

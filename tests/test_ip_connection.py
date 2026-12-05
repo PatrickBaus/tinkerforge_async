@@ -6,6 +6,7 @@ import errno
 import hashlib
 import hmac
 import logging
+import re
 import socket
 import struct
 from collections.abc import Callable
@@ -744,7 +745,8 @@ def test_enumerations_are_read_from_the_call_of_read_enumeration() -> None:
 def test_readers_fail_if_the_connection_is_lost() -> None:
     """
     A reader, that waits for enumerations or events, must not wait forever on a connection, that was closed by the
-    Brick Daemon. Nothing else tells a caller, that sends no requests, that it has to connect again.
+    Brick Daemon. Nothing else tells a caller, that sends no requests, that it has to connect again. The error names the
+    host and the port of the connection.
     """
 
     async def scenario() -> None:
@@ -759,9 +761,15 @@ def test_readers_fail_if_the_connection_is_lost() -> None:
                 # What was received before the connection was lost is still delivered
                 enumeration_type, _ = await anext(enumerations)
                 assert enumeration_type is EnumerationType.CONNECTED
-                with pytest.raises(NotConnectedError, match="lost"):
+                with pytest.raises(
+                    NotConnectedError,
+                    match=f"^{re.escape(f'Tinkerforge IP Connection to {HOST}:{brickd.port} lost.')}$",
+                ):
                     await anext(enumerations)
-                with pytest.raises(NotConnectedError, match="lost"):
+                with pytest.raises(
+                    NotConnectedError,
+                    match=f"^{re.escape(f'Tinkerforge IP Connection to {HOST}:{brickd.port} lost.')}$",
+                ):
                     await anext(events)
             assert not connection.is_connected
 
@@ -786,7 +794,10 @@ def test_readers_fail_if_a_request_times_out() -> None:
                 await connection.send_request(DEVICE, GET_TEMPERATURE, response_expected=True)
             await brickd.wait_for_packets(1)
             async with asyncio.timeout(1):
-                with pytest.raises(NotConnectedError, match="lost"):
+                with pytest.raises(
+                    NotConnectedError,
+                    match=f"^{re.escape(f'Tinkerforge IP Connection to {HOST}:{brickd.port} lost.')}$",
+                ):
                     await anext(enumerations)
 
     run(scenario())
