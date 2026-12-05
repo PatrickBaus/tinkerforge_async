@@ -263,7 +263,10 @@ def test_the_connection_is_closed_if_the_brick_daemon_goes_away() -> None:
             brickd.drop_clients()
             await until(lambda: not connection.is_connected)
 
-            with pytest.raises(NotConnectedError):
+            with pytest.raises(
+                NotConnectedError,
+                match=f"^{re.escape(f'Tinkerforge IP Connection to {HOST}:{brickd.port} not connected.')}$",
+            ):
                 await connection.enumerate()
 
             await connection.connect()
@@ -280,9 +283,10 @@ def test_the_connection_is_closed_if_the_brick_daemon_goes_away() -> None:
 def test_requests_need_a_connection() -> None:
     """Nothing can be sent, before the connection is established."""
     connection = IPConnectionAsync(HOST)
-    with pytest.raises(NotConnectedError):
+    message = f"^{re.escape(f'Tinkerforge IP Connection to {HOST}:4223 not connected.')}$"
+    with pytest.raises(NotConnectedError, match=message):
         run(connection.send_request(DEVICE, GET_TEMPERATURE, response_expected=True))
-    with pytest.raises(NotConnectedError):
+    with pytest.raises(NotConnectedError, match=message):
         run(connection.ping())
 
 
@@ -427,7 +431,10 @@ def test_pending_requests_fail_if_the_connection_is_closed() -> None:
             request = asyncio.create_task(connection.send_request(DEVICE, GET_TEMPERATURE, response_expected=True))
             await brickd.wait_for_packets(1)
             await connection.disconnect()
-            with pytest.raises(NotConnectedError, match="closed"):
+            with pytest.raises(
+                NotConnectedError,
+                match=f"^{re.escape(f'Tinkerforge IP Connection to {HOST}:{brickd.port} closed.')}$",
+            ):
                 await request
 
     run(scenario())

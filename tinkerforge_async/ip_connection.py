@@ -453,7 +453,7 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         a tuple (header, payload) as returned by the host.
         """
         if not self.is_connected:
-            raise NotConnectedError("Tinkerforge IP Connection not connected.")
+            raise NotConnectedError(f"Tinkerforge IP Connection to {self.__host}:{self.__port} not connected.")
         assert self.__writer is not None
 
         sequence_number = await self.__sequence_number_queue.get()
@@ -566,7 +566,7 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
     ) -> AsyncGenerator[tuple[HeaderPayload, bytes], None]:
         while "loop not canceled":
             if not self.is_connected:
-                raise NotConnectedError("Tinkerforge IP Connection not connected.")
+                raise NotConnectedError(f"Tinkerforge IP Connection to {self.__host}:{self.__port} not connected.")
             assert self.__reader is not None
             data: bytes | None = None
             try:
@@ -585,7 +585,9 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
                 # We got an EOF
                 # Only the Brick daemon does shutdown gracefully, sending an EOF.
                 # If the Ethernet or Wi-Fi extension goes offline, the connection is typically severed unexpectedly
-                raise NotConnectedError("Tinkerforge IP Connection not connected.") from exc
+                raise NotConnectedError(
+                    f"Tinkerforge IP Connection to {self.__host}:{self.__port} not connected."
+                ) from exc
 
     def __schedule_disconnect(self) -> None:
         """
@@ -782,5 +784,7 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
             # Cancel all pending requests, that have not been resolved
             for _, future in self.__pending_requests.items():
                 if not future.done():
-                    future.set_exception(NotConnectedError("Tinkerforge IP Connection closed."))
+                    future.set_exception(
+                        NotConnectedError(f"Tinkerforge IP Connection to {self.__host}:{self.__port} closed.")
+                    )
             self.__pending_requests = {}
