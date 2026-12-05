@@ -15,7 +15,7 @@ from typing import Any, cast
 
 import pytest
 
-from tinkerforge_async import FunctionNotSupportedError, InvalidParameterError, IPConnectionAsync
+from tinkerforge_async import DisconnectedDevice, FunctionNotSupportedError, InvalidParameterError, IPConnectionAsync
 from tinkerforge_async.brick_master import BrickMaster
 from tinkerforge_async.bricklet_temperature_v2 import BrickletTemperatureV2
 from tinkerforge_async.devices import Device, Event
@@ -735,9 +735,7 @@ def test_devices_without_driver_are_skipped(caplog: pytest.LogCaptureFixture) ->
 
     def responder(_request: Packet) -> bytes:
         unknown = enumeration(EnumerationType.AVAILABLE.value, device=9999)
-        # A device that was disconnected, does not report its type any more
-        disconnected = enumeration(EnumerationType.DISCONNECTED.value, connected_uid=b"", position="\0", device=0)
-        return unknown.pack() + disconnected.pack() + enumeration(EnumerationType.AVAILABLE.value).pack()
+        return unknown.pack() + enumeration(EnumerationType.AVAILABLE.value).pack()
 
     async def scenario() -> list[tuple[EnumerationType, Device]]:
         async with FakeBrickd(responder) as brickd, IPConnectionAsync(HOST, brickd.port) as connection:
@@ -746,7 +744,29 @@ def test_devices_without_driver_are_skipped(caplog: pytest.LogCaptureFixture) ->
     [(_, device)] = run(scenario())
     assert isinstance(device, BrickletTemperatureV2)
     assert "No driver for device id '9999' found." in caplog.text
-    assert "No driver for device id 'None' found." in caplog.text
+
+
+def test_disconnected_devices_are_reported(caplog: pytest.LogCaptureFixture) -> None:
+    """
+    A device that was disconnected does not report its type any more, only its uid. It is reported as a
+    DisconnectedDevice, so that the application can shut down the tasks of that uid. The filter by uid applies as well.
+    """
+
+    def responder(_request: Packet) -> bytes:
+        other = enumeration(EnumerationType.DISCONNECTED.value, b"21", connected_uid=b"", position="\0", device=0)
+        disconnected = enumeration(EnumerationType.DISCONNECTED.value, connected_uid=b"", position="\0", device=0)
+        return other.pack() + disconnected.pack()
+
+    async def scenario() -> tuple[IPConnectionAsync, list[tuple[EnumerationType, Device]]]:
+        async with FakeBrickd(responder) as brickd, IPConnectionAsync(HOST, brickd.port) as connection:
+            return connection, await enumerate_devices(brickd, connection, 1, uid=UID)
+
+    connection, [(enumeration_type, device)] = run(scenario())
+    assert enumeration_type is EnumerationType.DISCONNECTED
+    assert isinstance(device, DisconnectedDevice)
+    assert (device.uid, device.ipcon) == (UID, connection)
+    assert str(device).startswith(f"Disconnected device with uid {UID} connected at")
+    assert "No driver" not in caplog.text
 
 
 def test_an_error_while_processing_a_packet_closes_the_connection(caplog: pytest.LogCaptureFixture) -> None:

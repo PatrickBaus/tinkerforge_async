@@ -710,6 +710,17 @@ class Device:
         await self.__ipcon.disconnect()
 
 
+class DisconnectedDevice(Device):
+    """
+    A Brick or Bricklet, that was disconnected. The host only reports the uid of a disconnected device, not its type,
+    so it cannot be created by the device factory. The object identifies the device, e.g. to shut down its tasks, but
+    the device cannot be used anymore.
+    """
+
+    def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
+        super().__init__("Disconnected device", uid, ipcon)
+
+
 class DeviceWithMCU(Device):
     """
     The base class for a more advanced Brick or Bricklet with a microcontroller on board.
