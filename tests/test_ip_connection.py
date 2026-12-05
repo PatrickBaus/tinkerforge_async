@@ -741,6 +741,86 @@ def test_enumerations_are_read_from_the_call_of_read_enumeration() -> None:
     assert (second_type, bricklet.uid) == (EnumerationType.AVAILABLE, UID)
 
 
+def test_readers_fail_if_the_connection_is_lost() -> None:
+    """
+    A reader, that waits for enumerations or events, must not wait forever on a connection, that was closed by the
+    Brick Daemon. Nothing else tells a caller, that sends no requests, that it has to connect again.
+    """
+
+    async def scenario() -> None:
+        async with FakeBrickd() as brickd:
+            connection = IPConnectionAsync(HOST, brickd.port)
+            await connection.connect()
+            await brickd.wait_for_connections(1)
+            enumerations, events = connection.read_enumeration(), connection.read_events(UID)
+            brickd.send(enumeration(EnumerationType.CONNECTED.value))
+            brickd.drop_clients()
+            async with asyncio.timeout(1):
+                # What was received before the connection was lost is still delivered
+                enumeration_type, _ = await anext(enumerations)
+                assert enumeration_type is EnumerationType.CONNECTED
+                with pytest.raises(NotConnectedError, match="lost"):
+                    await anext(enumerations)
+                with pytest.raises(NotConnectedError, match="lost"):
+                    await anext(events)
+            assert not connection.is_connected
+
+            # New readers work with the next connection
+            enumerations = connection.read_enumeration()
+            await connection.connect()
+            await brickd.wait_for_connections(2)
+            brickd.send(enumeration(EnumerationType.CONNECTED.value))
+            assert len(await take(enumerations, 1)) == 1
+            await connection.disconnect()
+
+    run(scenario())
+
+
+def test_readers_fail_if_a_request_times_out() -> None:
+    """A request without a reply closes the connection. The readers are told as well."""
+
+    async def scenario() -> None:
+        async with FakeBrickd() as brickd, IPConnectionAsync(HOST, brickd.port, timeout=0.01) as connection:
+            enumerations = connection.read_enumeration()
+            with pytest.raises(TimeoutError):
+                await connection.send_request(DEVICE, GET_TEMPERATURE, response_expected=True)
+            await brickd.wait_for_packets(1)
+            async with asyncio.timeout(1):
+                with pytest.raises(NotConnectedError, match="lost"):
+                    await anext(enumerations)
+
+    run(scenario())
+
+
+def test_readers_are_not_told_if_the_caller_closes_the_connection() -> None:
+    """
+    A reader does not fail, when the caller closes the connection on purpose. This includes a caller, that reacts to
+    a lost connection faster than the connection itself: its new readers must not be told about the old connection.
+    """
+
+    async def scenario() -> list[tuple[EnumerationType, Device]]:
+        async with FakeBrickd() as brickd:
+            connection = IPConnectionAsync(HOST, brickd.port, timeout=0.01)
+            await connection.connect()
+            with pytest.raises(TimeoutError):
+                await connection.send_request(DEVICE, GET_TEMPERATURE, response_expected=True)
+            # The connection closes itself in the background, but the caller is faster
+            await connection.disconnect()
+            enumerations = connection.read_enumeration()
+            await connection.connect()
+            await brickd.wait_for_connections(2)
+            await asyncio.sleep(0.05)  # The background task is done by now
+            await connection.disconnect()
+            await connection.connect()
+            await brickd.wait_for_connections(3)
+            brickd.send(enumeration(EnumerationType.CONNECTED.value))
+            devices = await take(enumerations, 1)
+            await connection.disconnect()
+            return devices
+
+    assert len(run(scenario())) == 1
+
+
 def test_enumeration_can_be_filtered_by_uid() -> None:
     """Only the device with the uid is reported."""
 

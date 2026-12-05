@@ -187,6 +187,7 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         self.__running_tasks: set[asyncio.Task[None]] = set()
         # Hold a reference to the disconnect tasks, because the event loop only keeps weak references to tasks.
         self.__disconnect_tasks: set[asyncio.Task[None]] = set()
+        self.__connection_lost = False  # The connection was not closed by the caller, the readers are to be told
 
         self.__logger = logging.getLogger(__name__)
         self.__logger.setLevel(logging.WARNING)  # Only log really important messages
@@ -338,7 +339,8 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         Returns
         -------
         AsyncGenerator of tuple of HeaderPayload and bytes
-            The generator that yields the header and the payload of the callbacks
+            The generator that yields the header and the payload of the callbacks. It raises a `NotConnectedError`, if
+            the connection is lost.
         """
         return self.__event_bus.register(f"/events/{uid}")
 
@@ -367,7 +369,10 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         Returns
         -------
         AsyncGenerator of tuple of EnumerationType and Device
-            The generator that yields the type of the enumeration and the device
+            The generator that yields the type of the enumeration and the device. It raises a `NotConnectedError`, if
+            the connection is lost, e.g. closed by the host or after a request timed out. The devices have to be
+            enumerated again with a new reader, once the connection is established again. It does not fail, if the
+            connection is closed by the caller.
         """
         return self.__read_enumeration(self.__event_bus.register("/enumerations"), uid)
 
@@ -584,9 +589,11 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
 
     def __schedule_disconnect(self) -> None:
         """
-        Disconnect in the background. This must not be awaited by the tasks that are canceled by `disconnect()`, e.g.
-        the main loop, so the disconnect task is kept separate from `self.__running_tasks`.
+        The connection is lost. Disconnect in the background. This must not be awaited by the tasks that are canceled
+        by `disconnect()`, e.g. the main loop, so the disconnect task is kept separate from `self.__running_tasks`.
+        `disconnect()` tells the readers, that the connection is lost.
         """
+        self.__connection_lost = True
         task = asyncio.create_task(self.disconnect())
         self.__disconnect_tasks.add(task)
         task.add_done_callback(self.__disconnect_tasks.discard)
@@ -722,7 +729,9 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
 
     async def disconnect(self) -> None:
         """
-        Cancel all running tasks. The cleanup will be done by the __main_loop.
+        Cancel all running tasks. The cleanup will be done by the __main_loop. The readers created by `read_events()`
+        and `read_enumeration()` keep listening and can be used with the next connection. They only fail with a
+        `NotConnectedError`, if the connection was lost, i.e. not closed by the caller.
         Note: Always schedule this as a task, because if the caller is a
         running task, it will cancel it.
         """
@@ -741,9 +750,17 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
                 pass
             finally:
                 self.__running_tasks.clear()
-            if self.is_connected:
-                await self.__close_transport()
-                self.__logger.info("Tinkerforge IP connection (%s:%i) closed.", self.__host, self.__port)
+            try:
+                if self.is_connected:
+                    await self.__close_transport()
+                    self.__logger.info("Tinkerforge IP connection (%s:%i) closed.", self.__host, self.__port)
+            finally:
+                if self.__connection_lost:
+                    # The readers of enumerations and events would wait forever, and a caller that sends no requests
+                    # would never learn, that it has to connect again. They are told while the lock is held, i.e. before
+                    # the next connection is established, so that this only concerns the readers of the lost connection.
+                    self.__connection_lost = False
+                    self.__event_bus.fail(NotConnectedError("Tinkerforge IP Connection lost."))
 
     async def __close_transport(self) -> None:
         # Flush data

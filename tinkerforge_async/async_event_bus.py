@@ -9,6 +9,13 @@ from typing import Any
 from weakref import WeakSet
 
 
+class _Failure:  # pylint: disable=too-few-public-methods
+    """An error in the queue of a listener, that is raised by the listener instead of yielding an event."""
+
+    def __init__(self, error: BaseException) -> None:
+        self.error = error
+
+
 class EventBus:
     """
     An event bus that is using the async generator syntax for distributing events.
@@ -57,10 +64,17 @@ class EventBus:
         -------
         Any
             The events
+
+        Raises
+        ------
+        BaseException
+            The error passed to `fail()`
         """
         try:
             while "listening":
                 event = await queue.get()
+                if isinstance(event, _Failure):
+                    raise event.error
                 yield event
         finally:
             self.__listeners[event_name].discard(queue)
@@ -93,3 +107,16 @@ class EventBus:
         for queue in tuple(self.__listeners.get(event_name, ())):
             queue.put_nowait(event)
         self.__prune(event_name)  # The listeners, that were never iterated, do not clean up after themselves
+
+    def fail(self, error: BaseException) -> None:
+        """
+        Raise an error in all listeners of all events, e.g. because the source of the events is gone and the listeners
+        would wait forever. The events published before are delivered first. The listeners end with the error.
+
+        Parameters
+        ----------
+        error: BaseException
+            The error to raise
+        """
+        for event_name in tuple(self.__listeners):
+            self.publish(event_name, _Failure(error))
