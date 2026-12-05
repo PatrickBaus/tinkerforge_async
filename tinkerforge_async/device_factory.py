@@ -168,6 +168,7 @@ class DeviceClass(Protocol):  # pylint: disable=too-few-public-methods
     """
 
     DEVICE_IDENTIFIER: DeviceIdentifier
+    DEVICE_DISPLAY_NAME: str
 
     def __call__(self, uid: int, ipcon: IPConnectionAsync) -> Device: ...
 

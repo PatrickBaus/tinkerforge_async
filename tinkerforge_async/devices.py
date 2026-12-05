@@ -345,6 +345,8 @@ class Device:
 
     # Every Brick and Bricklet is identified by its type, when it is enumerated
     DEVICE_IDENTIFIER: ClassVar[DeviceIdentifier]
+    # The human-readable name of the type, e.g. "Humidity Bricklet 2.0"
+    DEVICE_DISPLAY_NAME: ClassVar[str]
     # The following attributes are defined by every device with callbacks. See `read_events()`.
     CallbackID: ClassVar[Any]
     CALLBACK_FORMATS: ClassVar[Mapping[Any, str]]
