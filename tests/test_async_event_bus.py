@@ -1,7 +1,11 @@
 """Tests for the event bus, that distributes the packets of the IP connection to the devices."""
 
 import asyncio
+import gc
+import weakref
 from typing import Any
+
+import pytest
 
 from tinkerforge_async.async_event_bus import EventBus
 
@@ -96,3 +100,63 @@ def test_a_cancelled_listener_is_removed() -> None:
         return listener.cancelled()
 
     assert run(scenario())
+
+
+def test_a_listener_is_registered_when_register_is_called() -> None:
+    """
+    A listener must not miss the events, that are published before it is iterated for the first time. It can register,
+    then trigger the events, and read them afterwards.
+    """
+
+    async def scenario() -> list[str]:
+        bus = EventBus()
+        listener = bus.register("/events/1")
+        bus.publish("/events/1", "early")
+        await asyncio.sleep(0)
+        bus.publish("/events/1", "later")
+        return await take(listener, 2)
+
+    assert run(scenario()) == ["early", "later"]
+
+
+class Event:  # pylint: disable=too-few-public-methods
+    """An event, that can be referenced weakly."""
+
+
+def test_a_listener_that_is_never_iterated_is_removed() -> None:
+    """A listener, that was registered and then dropped without ever being iterated, must not collect events."""
+
+    async def scenario() -> bool:
+        bus = EventBus()
+        bus.register("/events/1")  # The listener is dropped at once
+        gc.collect()
+        event = Event()
+        reference = weakref.ref(event)
+        bus.publish("/events/1", event)
+        del event
+        gc.collect()
+        return reference() is None
+
+    assert run(scenario())
+
+
+def test_all_listeners_can_be_told_to_raise() -> None:
+    """An error is raised by all listeners of all events, after the events published before it. They are removed."""
+
+    async def scenario() -> list[str]:
+        bus = EventBus()
+        first, second = bus.register("/events/1"), bus.register("/events/2")
+        bus.publish("/events/1", "delivered")
+        bus.fail(ConnectionError("lost"))
+        assert await anext(first) == "delivered"
+        for listener in (first, second):
+            with pytest.raises(ConnectionError, match="lost"):
+                await anext(listener)
+
+        # The listeners that failed are gone, and the bus can be used again
+        bus.publish("/events/1", "lost")
+        listener = bus.register("/events/1")
+        bus.publish("/events/1", "again")
+        return await take(listener, 1)
+
+    assert run(scenario()) == ["again"]
