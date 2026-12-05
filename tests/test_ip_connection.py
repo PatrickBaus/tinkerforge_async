@@ -440,6 +440,32 @@ def test_pending_requests_fail_if_the_connection_is_closed() -> None:
     run(scenario())
 
 
+@pytest.mark.parametrize("cause", ["closed by the host", "transport failed"])
+def test_pending_requests_fail_if_the_connection_is_lost(cause: str) -> None:
+    """
+    A request without timeout must not wait forever, if the host closes the connection, or if the socket fails, e.g.
+    because the operating system declared the host dead. The transport is closed by then, but the request is told.
+    """
+
+    async def scenario() -> None:
+        async with FakeBrickd() as brickd, IPConnectionAsync(HOST, brickd.port) as connection:
+            connection.timeout = None
+            request = asyncio.create_task(connection.send_request(DEVICE, GET_TEMPERATURE, response_expected=True))
+            await brickd.wait_for_packets(1)
+            if cause == "closed by the host":
+                brickd.drop_clients()
+            else:
+                getattr(connection, "_IPConnectionAsync__writer").transport.abort()
+            async with asyncio.timeout(1):
+                with pytest.raises(
+                    NotConnectedError, match=f"^Tinkerforge IP Connection to {HOST}:{brickd.port} closed"
+                ):
+                    await request
+            assert not connection.is_connected
+
+    run(scenario())
+
+
 def test_replies_to_other_requests_are_dropped() -> None:
     """A reply with a sequence number, that nobody is waiting for, is ignored."""
 
