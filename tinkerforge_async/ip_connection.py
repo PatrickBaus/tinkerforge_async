@@ -925,7 +925,9 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
             finally:
                 self.__running_tasks.clear()
             try:
-                if self.is_connected:
+                # The transport may have failed already, if the connection was lost. It is cleaned up all the same, so
+                # that the pending requests fail.
+                if self.__writer is not None:
                     await self.__close_transport()
                     self.__logger.info("Tinkerforge IP connection (%s:%i) closed.", self.__host, self.__port)
             finally:
@@ -942,10 +944,13 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         # Flush data
         assert self.__writer is not None
         try:
-            self.__writer.write_eof()
-            await self.__writer.drain()
-            self.__writer.close()
-            await self.__writer.wait_closed()
+            # A transport, that is closing, has failed or was closed by the host. There is nothing left to flush and
+            # wait_closed() would raise the error, that closed it.
+            if not self.__writer.is_closing():
+                self.__writer.write_eof()
+                await self.__writer.drain()
+                self.__writer.close()
+                await self.__writer.wait_closed()
         except OSError as exc:
             if exc.errno == errno.ENOTCONN:
                 pass  # Socket is no longer connected, so we can't send the EOF.
