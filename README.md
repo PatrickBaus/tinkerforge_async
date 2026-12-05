@@ -214,7 +214,7 @@ Some design choices of the original Tinkerforge API are overly complex. I theref
 ## Design Changes
 - Only Python 3 is supported (3.12+)
  - Replaced threads with an async event loop
- - Completely rewritten how responses from bricks/bricklets work. All setters now have a `response_expected` parameter, which is set to `True` by default. If there is an error when calling the function, it will then raise an exception - either an `AttributeError` if the function is unknown, or a `ValueError` if one or more parameters are invalid.
+ - Completely rewritten how responses from bricks/bricklets work. All setters now have a `response_expected` parameter, which is set to `True` by default. If there is an error when calling the function, it will then raise an exception - either a `FunctionNotSupportedError` (a subclass of `AttributeError`) if the function is unknown to the device, e.g. while a Bricklet is in bootloader mode, or an `InvalidParameterError` (a subclass of `ValueError`) if one or more parameters are invalid.
 
    Old style:
    ```python

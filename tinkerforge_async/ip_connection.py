@@ -37,6 +37,20 @@ class InvalidDataError(ValueError):
     """
 
 
+class FunctionNotSupportedError(AttributeError):
+    """
+    Raised if the device rejects a request, because it does not support the function, e.g. because the firmware is too
+    old or a Bricklet is in bootloader mode, while it is flashed. It is an AttributeError for backwards compatibility.
+    """
+
+
+class InvalidParameterError(ValueError):
+    """
+    Raised if the device rejects a request, because a parameter is invalid. It is a ValueError for backwards
+    compatibility.
+    """
+
+
 class NetworkUnreachableError(ConnectionError):
     """
     Raised if the network is unreachable. Error number errno.ENETUNREACH (101) or errno.EHOSTUNREACH (113).
@@ -474,9 +488,11 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
                     if header.flags is Flags.OK:
                         future.set_result((header, payload))
                     elif header.flags is Flags.FUNCTION_NOT_SUPPORTED:
-                        future.set_exception(AttributeError(f"Function not supported: {header.function_id}."))
+                        future.set_exception(
+                            FunctionNotSupportedError(f"Function not supported: {header.function_id}.")
+                        )
                     elif header.flags is Flags.INVALID_PARAMETER:
-                        future.set_exception(ValueError("Invalid parameter."))
+                        future.set_exception(InvalidParameterError("Invalid parameter."))
                     else:
                         future.set_result((header, payload))
             except KeyError:
