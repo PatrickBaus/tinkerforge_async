@@ -21,7 +21,7 @@ from typing import Literal, Self, overload, override
 
 from .async_event_bus import EventBus
 from .device_factory import device_factory
-from .devices import Device, DeviceIdentifier, _FunctionID
+from .devices import Device, DeviceIdentifier, DisconnectedDevice, _FunctionID
 from .ip_connection_helper import base58decode, pack_payload, unpack_payload
 
 
@@ -335,10 +335,16 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
         # The event bus never runs out of events, so the loop is only left when the generator is closed
         async for data in self.__event_bus.register("/enumerations"):  # pragma: no branch
             if uid is None or uid == data.uid:
-                try:
-                    yield data.enumeration_type, device_factory.get(self, data.device_id, data.uid)
-                except ValueError:
-                    self.__logger.warning("No driver for device id '%s' found.", data.device_id)
+                if data.enumeration_type is EnumerationType.DISCONNECTED:
+                    # A disconnected device does not report its type, so it cannot be created by the factory
+                    yield data.enumeration_type, DisconnectedDevice(data.uid, self)
+                else:
+                    try:
+                        device = device_factory.get(self, data.device_id, data.uid)
+                    except ValueError:
+                        self.__logger.warning("No driver for device id '%s' found.", data.device_id)
+                    else:
+                        yield data.enumeration_type, device
 
     async def enumerate(self) -> None:
         """
