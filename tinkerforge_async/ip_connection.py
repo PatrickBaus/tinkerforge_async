@@ -14,6 +14,7 @@ import os
 import struct
 from asyncio import StreamReader, StreamWriter
 from collections.abc import AsyncGenerator
+from contextlib import aclosing
 from dataclasses import dataclass
 from enum import Enum, Flag, unique
 from types import TracebackType
@@ -324,27 +325,71 @@ class IPConnectionAsync:  # pylint: disable=too-many-instance-attributes
             enumeration_type,
         )
 
-    async def read_events(self, uid: int) -> AsyncGenerator[tuple[HeaderPayload, bytes], None]:
-        data: tuple[HeaderPayload, bytes]
-        # The event bus never runs out of events, so the loop is only left when the generator is closed
-        async for data in self.__event_bus.register(f"/events/{uid}"):  # pragma: no branch
-            yield data
+    def read_events(self, uid: int) -> AsyncGenerator[tuple[HeaderPayload, bytes], None]:
+        """
+        Read the callbacks of the device with the given uid. The reader listens from the call of this function on, not
+        only from its first iteration, see `read_enumeration()`.
 
-    async def read_enumeration(self, uid: int | None = None) -> AsyncGenerator[tuple[EnumerationType, Device], None]:
+        Parameters
+        ----------
+        uid: int
+            The uid of the device
+
+        Returns
+        -------
+        AsyncGenerator of tuple of HeaderPayload and bytes
+            The generator that yields the header and the payload of the callbacks
+        """
+        return self.__event_bus.register(f"/events/{uid}")
+
+    def read_enumeration(self, uid: int | None = None) -> AsyncGenerator[tuple[EnumerationType, Device], None]:
+        """
+        Read the enumerations of the devices: The answers to `enumerate()` (`EnumerationType.AVAILABLE`), and the
+        enumerations sent by devices that were connected (`EnumerationType.CONNECTED`) or disconnected
+        (`EnumerationType.DISCONNECTED`) on their own.
+
+        The reader listens from the call of this function on, not only from its first iteration. All enumerations
+        received in between are queued, so none is missed, if the reader is created before the enumeration is requested:
+
+        >>> enumerations = connection.read_enumeration()
+        >>> await connection.enumerate()
+        >>> async for enumeration_type, device in enumerations: ...
+
+        A device answers the request, or, if it is not ready yet, announces itself later as connected. Either way its
+        enumeration arrives after the reader started to listen. The reader may even be created before the connection is
+        established.
+
+        Parameters
+        ----------
+        uid: int, optional
+            Only report the device with this uid
+
+        Returns
+        -------
+        AsyncGenerator of tuple of EnumerationType and Device
+            The generator that yields the type of the enumeration and the device
+        """
+        return self.__read_enumeration(self.__event_bus.register("/enumerations"), uid)
+
+    async def __read_enumeration(
+        self, enumerations: AsyncGenerator[EnumerationPayload, None], uid: int | None
+    ) -> AsyncGenerator[tuple[EnumerationType, Device], None]:
         data: EnumerationPayload
-        # The event bus never runs out of events, so the loop is only left when the generator is closed
-        async for data in self.__event_bus.register("/enumerations"):  # pragma: no branch
-            if uid is None or uid == data.uid:
-                if data.enumeration_type is EnumerationType.DISCONNECTED:
-                    # A disconnected device does not report its type, so it cannot be created by the factory
-                    yield data.enumeration_type, DisconnectedDevice(data.uid, self)
-                else:
-                    try:
-                        device = device_factory.get(self, data.device_id, data.uid)
-                    except ValueError:
-                        self.__logger.warning("No driver for device id '%s' found.", data.device_id)
+        # aclosing() removes the listener from the event bus, when this generator is closed
+        async with aclosing(enumerations):
+            # The event bus never runs out of events, so the loop is only left when the generator is closed
+            async for data in enumerations:  # pragma: no branch
+                if uid is None or uid == data.uid:
+                    if data.enumeration_type is EnumerationType.DISCONNECTED:
+                        # A disconnected device does not report its type, so it cannot be created by the factory
+                        yield data.enumeration_type, DisconnectedDevice(data.uid, self)
                     else:
-                        yield data.enumeration_type, device
+                        try:
+                            device = device_factory.get(self, data.device_id, data.uid)
+                        except ValueError:
+                            self.__logger.warning("No driver for device id '%s' found.", data.device_id)
+                        else:
+                            yield data.enumeration_type, device
 
     async def enumerate(self) -> None:
         """

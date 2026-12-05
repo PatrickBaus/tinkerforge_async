@@ -6,6 +6,7 @@ generators to deliver messages.
 import asyncio
 from collections.abc import AsyncGenerator
 from typing import Any
+from weakref import WeakSet
 
 
 class EventBus:
@@ -15,37 +16,67 @@ class EventBus:
     """
 
     def __init__(self) -> None:
-        self.__listeners: dict[str, set[asyncio.Queue[Any]]] = {}
+        # The queues are referenced weakly. A queue is owned by the generator of its listener and vanishes with it.
+        self.__listeners: dict[str, WeakSet[asyncio.Queue[Any]]] = {}
 
-    async def register(self, event_name: str) -> AsyncGenerator[Any, None]:
+    def register(self, event_name: str) -> AsyncGenerator[Any, None]:
         """
-        The async generator that yields events subscribed to `event_name`.
+        Listen for the events called `event_name`. The listener is registered when this function is called, not when
+        the generator is iterated for the first time. All events published from then on are queued for the listener, so
+        that it can register, then trigger the events, e.g. by a request, and read them afterwards without missing one.
+
+        The listener is removed when the generator is closed. A generator that is never iterated cannot be closed, it
+        is removed when it is garbage collected.
 
         Parameters
         ----------
         event_name: str
             The type of event to listen for.
 
+        Returns
+        -------
+        AsyncGenerator
+            The generator that yields the events
+        """
+        queue: asyncio.Queue[Any] = asyncio.Queue()
+        self.__listeners.setdefault(event_name, WeakSet()).add(queue)
+        return self.__listen(event_name, queue)
+
+    async def __listen(self, event_name: str, queue: asyncio.Queue[Any]) -> AsyncGenerator[Any, None]:
+        """
+        Yield the events of a listener and remove the listener, when the generator is closed.
+
+        Parameters
+        ----------
+        event_name: str
+            The type of event the listener is registered for.
+        queue: asyncio.Queue
+            The queue of the listener
+
         Yields
         -------
         Any
             The events
         """
-        queue: asyncio.Queue[Any] = asyncio.Queue()
-        if self.__listeners.get(event_name, None) is None:
-            self.__listeners[event_name] = {queue}
-        else:
-            self.__listeners[event_name].add(queue)
-
         try:
             while "listening":
                 event = await queue.get()
                 yield event
         finally:
-            # Cleanup
-            self.__listeners[event_name].remove(queue)
-            if len(self.__listeners[event_name]) == 0:
-                del self.__listeners[event_name]
+            self.__listeners[event_name].discard(queue)
+            self.__prune(event_name)
+
+    def __prune(self, event_name: str) -> None:
+        """
+        Remove an event, if nobody listens for it any more.
+
+        Parameters
+        ----------
+        event_name: str
+            The type of event
+        """
+        if not self.__listeners.get(event_name, True):
+            del self.__listeners[event_name]
 
     def publish(self, event_name: str, event: Any) -> None:
         """
@@ -58,6 +89,7 @@ class EventBus:
         event: any
             The data to be published.
         """
-        listener_queues: set[asyncio.Queue[Any]] = self.__listeners.get(event_name, set())
-        for queue in listener_queues:
+        # Copy the queues, because a listener that is garbage collected, is removed from the set at any time
+        for queue in tuple(self.__listeners.get(event_name, ())):
             queue.put_nowait(event)
+        self.__prune(event_name)  # The listeners, that were never iterated, do not clean up after themselves

@@ -715,6 +715,32 @@ def test_enumeration_creates_the_devices() -> None:
     assert brick.uid == 58
 
 
+def test_enumerations_are_read_from_the_call_of_read_enumeration() -> None:
+    """
+    No enumeration is lost between the call of `read_enumeration()` and its first iteration, so a caller can listen
+    first, then request the enumeration, and read the answers afterwards. A device, that answers at once, or that
+    announces itself at the same time, must not be missed.
+    """
+
+    def responder(request: Packet) -> Packet:
+        # The reply to a request is sent after the enumeration, so the enumeration was processed when it arrives
+        return enumeration(EnumerationType.AVAILABLE.value) if request.uid == 0 else reply(request)
+
+    async def scenario() -> list[tuple[EnumerationType, Device]]:
+        async with FakeBrickd(responder) as brickd:
+            connection = IPConnectionAsync(HOST, brickd.port)
+            enumerations = connection.read_enumeration()  # Listen, even before the connection is established
+            async with connection:
+                brickd.send(enumeration(EnumerationType.CONNECTED.value, b"21", b"0", "0", 13))
+                await connection.enumerate()
+                await connection.send_request(DEVICE, GET_TEMPERATURE, response_expected=True)
+                return await take(enumerations, 2)
+
+    (first_type, brick), (second_type, bricklet) = run(scenario())
+    assert (first_type, brick.uid) == (EnumerationType.CONNECTED, 58)
+    assert (second_type, bricklet.uid) == (EnumerationType.AVAILABLE, UID)
+
+
 def test_enumeration_can_be_filtered_by_uid() -> None:
     """Only the device with the uid is reported."""
 
