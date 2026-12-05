@@ -5,7 +5,7 @@
 | Name                                                             |    Stmts |     Miss |   Branch |   BrPart |    Cover |   Missing |
 |----------------------------------------------------------------- | -------: | -------: | -------: | -------: | -------: | --------: |
 | tinkerforge\_async/\_\_init\_\_.py                               |        6 |        0 |        0 |        0 |     100% |           |
-| tinkerforge\_async/async\_event\_bus.py                          |       22 |        0 |        4 |        0 |     100% |           |
+| tinkerforge\_async/async\_event\_bus.py                          |       33 |        0 |        8 |        0 |     100% |           |
 | tinkerforge\_async/brick\_dc.py                                  |      207 |        0 |        6 |        0 |     100% |           |
 | tinkerforge\_async/brick\_esp32.py                               |       18 |        0 |        0 |        0 |     100% |           |
 | tinkerforge\_async/brick\_esp32\_ethernet.py                     |       18 |        0 |        0 |        0 |     100% |           |
@@ -164,11 +164,11 @@
 | tinkerforge\_async/device\_factory.py                            |      312 |        0 |        2 |        0 |     100% |           |
 | tinkerforge\_async/devices.py                                    |      434 |        0 |       34 |        0 |     100% |           |
 | tinkerforge\_async/helper.py                                     |       49 |        0 |       16 |        0 |     100% |           |
-| tinkerforge\_async/ip\_connection.py                             |      326 |        0 |       72 |        0 |     100% |           |
+| tinkerforge\_async/ip\_connection.py                             |      335 |        0 |       72 |        0 |     100% |           |
 | tinkerforge\_async/ip\_connection\_helper.py                     |       85 |        0 |       48 |        0 |     100% |           |
 | tinkerforge\_async/quantities.py                                 |       27 |        0 |        0 |        0 |     100% |           |
 | tinkerforge\_async/streams.py                                    |       76 |        0 |       34 |        0 |     100% |           |
-| **TOTAL**                                                        | **22446** |    **0** | **1342** |    **0** | **100%** |           |
+| **TOTAL**                                                        | **22466** |    **0** | **1346** |    **0** | **100%** |           |
 
 
 ## Setup coverage badge
