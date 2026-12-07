@@ -23,7 +23,7 @@ from .devices import (
 )
 from .devices import ThresholdOption as Threshold
 from .devices import _FunctionID
-from .helper import Duration, join, ms_to_seconds, seconds_to_ms
+from .helper import Duration, _Failure, join, ms_to_seconds, seconds_to_ms
 from .ip_connection_helper import pack_payload, unpack_payload
 from .quantities import Quantity
 
@@ -94,18 +94,28 @@ class EdgeType(Enum):
 @dataclass
 class _EdgeCounter:
     """
-    The callback configuration of the edge counter of a channel. The Bricklet has no callback for it, so it is polled
-    by `BrickletIO4V2.read_events()` while its events are read.
+    The callback configuration of the edge counter of a channel and the readers of its events. The Bricklet has no
+    callback for it, so it is polled while its events are read by `BrickletIO4V2.read_events()`.
     """
 
     period: Decimal = Decimal(0)
     value_has_to_change: bool = False
-    # Set, when the configuration is changed. It is replaced by a new event then, so a reader, that waits for it, has
-    # to get the event before it reads the configuration.
+    # Set, when the configuration is changed. It is replaced by a new event then, so the poller, that waits for it,
+    # has to get the event before it reads the configuration.
     changed: asyncio.Event = field(default_factory=asyncio.Event)
-    # Held by the reader, that polls the counter. The counter is reset by every reading, so two readers would take
-    # the edges away from each other.
-    reader: asyncio.Lock = field(default_factory=asyncio.Lock)
+    # The queues of the readers. Each holds the latest reading, that its reader has not read yet, or the error, that
+    # ended the polling.
+    readers: set[asyncio.Queue[Event | _Failure]] = field(default_factory=set)
+    # The task, that polls the counter for all readers. It only exists, while there is a reader. A single task polls
+    # the counter, because the counter is reset by every reading, so two would take the edges away from each other.
+    poller: asyncio.Task[None] | None = None
+
+    def publish(self, item: Event | _Failure) -> None:
+        """Pass a reading, or the error that ended the polling, to all readers. It replaces an unread reading."""
+        for queue in self.readers:
+            if queue.full():
+                queue.get_nowait()
+            queue.put_nowait(item)
 
 
 class GetConfiguration(NamedTuple):
@@ -457,9 +467,10 @@ class BrickletIO4V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         edge counter are read. The payload of an event is the number of edges since the previous reading. The first
         reading only resets the counter, so the first event is available after `period` * 2.
 
-        The counter is not polled, while nobody reads its events. Only one reader is served per channel, another
-        reader of the same channel waits until the first one is closed. An error of the connection, e.g. a
-        `NotConnectedError`, is raised by `read_events()`.
+        The counter is not polled, while nobody reads its events. All readers of a channel get the same events: the
+        counter is polled once for all of them, so they do not take the edges away from each other. A reader, that is
+        added later, gets the events from then on. An error of the connection, e.g. a `NotConnectedError`, is raised
+        by `read_events()` of all readers.
 
         Parameters
         ----------
@@ -733,29 +744,19 @@ class BrickletIO4V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         enable, time_between_capture = unpack_payload(payload, "! H")
         return GetCaptureInputCallbackConfiguration(enable, TIME_BETWEEN_CAPTURE.to_si(time_between_capture))
 
-    async def __read_edge_counter(self, channel: int) -> AsyncGenerator[Event, None]:
+    async def __poll_edge_counter(self, channel: int) -> None:
         """
-        Poll the edge counter of a channel as configured by `set_edge_count_callback_configuration()` and yield its
-        readings. The counter is only polled while this generator is iterated, so nothing is left behind, when the
-        reader is closed. A new configuration is applied at once.
+        Poll the edge counter of a channel as configured by `set_edge_count_callback_configuration()` and pass its
+        readings to the readers of its events. A new configuration is applied at once. This is the task of
+        `__read_edge_counter()`, which runs while there is a reader. If it fails, the error is passed to the readers.
 
         Parameters
         ----------
         channel: int
             The channel of the edge counter
-
-        Yields
-        ------
-        Event
-            The number of edges since the previous reading
-
-        Raises
-        ------
-        ConnectionError
-            If the connection is lost
         """
         counter = self.__edge_counters[channel]
-        async with counter.reader:
+        try:
             while "not cancelled":
                 # Get the event first. A configuration, that is set from now on, sets this event.
                 changed = counter.changed
@@ -777,13 +778,56 @@ class BrickletIO4V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
                         break
                     if synced and not (value_has_to_change and previous_value == value):
                         previous_value = value
-                        yield Event(self, sid=channel + 5, function_id=CallbackID.EDGE_COUNT, payload=value)
+                        counter.publish(Event(self, sid=channel + 5, function_id=CallbackID.EDGE_COUNT, payload=value))
                     synced = True
                     try:
                         async with asyncio.timeout_at(next_reading):
                             await changed.wait()
                     except TimeoutError:
                         pass  # The period is over, read the counter again
+        except Exception as exc:  # pylint: disable=broad-exception-caught  # Forwarded to the readers
+            counter.publish(_Failure(exc))
+
+    async def __read_edge_counter(self, channel: int) -> AsyncGenerator[Event, None]:
+        """
+        Yield the readings of the edge counter of a channel. The counter is polled by a task, that is shared by all
+        readers of the channel, so they all get the same events. It is started with the first reader and stopped
+        with the last one, so nothing is left behind, when the readers are closed. A reader, that is added later,
+        gets the events from then on.
+
+        Parameters
+        ----------
+        channel: int
+            The channel of the edge counter
+
+        Yields
+        ------
+        Event
+            The number of edges since the previous reading
+
+        Raises
+        ------
+        ConnectionError
+            If the connection is lost
+        """
+        counter = self.__edge_counters[channel]
+        queue: asyncio.Queue[Event | _Failure] = asyncio.Queue(maxsize=1)
+        counter.readers.add(queue)
+        if counter.poller is None or counter.poller.done():  # A poller, that is done, has failed
+            counter.poller = asyncio.create_task(self.__poll_edge_counter(channel))
+        try:
+            while "not cancelled":
+                item = await queue.get()
+                if isinstance(item, _Failure):
+                    raise item.exception
+                yield item
+        finally:
+            counter.readers.discard(queue)
+            if not counter.readers and counter.poller is not None:
+                # Forget the poller before waiting for it, so a new reader does not rely on a poller, that is ending
+                poller, counter.poller = counter.poller, None
+                poller.cancel()
+                await asyncio.gather(poller, return_exceptions=True)
 
     async def __read_callback_events(
         self,

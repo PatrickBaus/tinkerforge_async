@@ -459,39 +459,79 @@ def test_a_new_edge_count_configuration_is_applied_while_the_events_are_read(
     run(scenario())
 
 
-def test_only_one_reader_polls_an_edge_counter(bricklet: BrickletIO4V2, connection: FakeConnection) -> None:
+def test_all_readers_of_an_edge_counter_get_the_same_events(
+    bricklet: BrickletIO4V2, connection: FakeConnection
+) -> None:
     """
-    The counter is reset by every reading, so two readers would take the edges away from each other. The second reader
-    waits, until the first one is closed.
+    The counter is reset by every reading, so it is polled once for all readers. They do not take the edges away from
+    each other. A reader, that is added later, gets the events from then on, without resetting the counter itself.
     """
-    connection.reply(FunctionID.GET_EDGE_COUNT, "I", 2)
+    for count in range(1000):
+        connection.reply(FunctionID.GET_EDGE_COUNT, "I", count)
 
     async def scenario() -> None:
+        tasks = asyncio.all_tasks()
         await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
-        first = bricklet.read_events(sids=(5,))
-        await asyncio.wait_for(anext(first), 5)
-        async with reading(bricklet, sids=(5,)) as second:
-            await asyncio.wait_for(anext(first), 5)
-            assert not second
-            await first.aclose()
-            await events_read(second, 1)
+        async with reading(bricklet, sids=(5,)) as first:
+            await events_read(first, 3)
+            async with reading(bricklet, sids=(5,)) as second:
+                await events_read(second, 3)
+                await asyncio.sleep(0)  # Both readers have read the latest event
+                assert second == first[-len(second) :]
+                assert second[0].payload > 1  # It joined, it did not start over
+            # The first reader goes on, when the second one is closed
+            count = len(first)
+            await events_read(first, count + 2)
+        # Every reading was requested once, and was passed on: 1, 2, 3, ...
+        payloads = [event.payload for event in first]
+        assert payloads == list(range(1, len(payloads) + 1))
+        assert asyncio.all_tasks() == tasks  # The poller is stopped with the last reader
 
     run(scenario())
+
+
+def test_a_slow_reader_skips_edge_counts(bricklet: BrickletIO4V2, connection: FakeConnection) -> None:
+    """
+    A reading, that was not read, is replaced by the next one, so a slow reader does not work off a backlog of
+    outdated events. Only the readings, that were already on their way to the reader, are still delivered.
+    """
+    for count in range(1000):
+        connection.reply(FunctionID.GET_EDGE_COUNT, "I", count)
+
+    async def scenario() -> list[int]:
+        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+        async with aclosing(bricklet.read_events(sids=(5,))) as stream:
+            async with asyncio.timeout(5):
+                payloads = [(await anext(stream)).payload]
+                await requests_sent(connection, len(connection.requests) + 10)
+                return payloads + [(await anext(stream)).payload for _ in range(4)]
+
+    payloads = run(scenario())
+    assert payloads == sorted(payloads)
+    assert payloads[-1] - payloads[0] >= 8  # Ten readings were taken, but only four more events were read
 
 
 def test_an_error_of_the_edge_counter_is_raised_by_the_reader(
     bricklet: BrickletIO4V2, connection: FakeConnection
 ) -> None:
     """
-    If the connection is lost, the reader of the events fails. The error is not lost in a task, where it would be
-    reported as "Task exception was never retrieved", while the reader waits forever.
+    If the connection is lost, all readers of the events fail. The error is not lost in a task, where it would be
+    reported as "Task exception was never retrieved", while the readers wait forever. A new reader polls again.
     """
     connection.fail(FunctionID.GET_EDGE_COUNT, NotConnectedError("Tinkerforge IP Connection not connected."))
 
-    async def scenario() -> None:
-        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+    async def read() -> None:
         with pytest.raises(NotConnectedError):
             await take(bricklet.read_events(sids=(5,)), 1)
+
+    async def scenario() -> None:
+        tasks = asyncio.all_tasks()
+        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+        await asyncio.gather(read(), read())
+        assert len(connection.requests) == 1
+        await read()
+        assert len(connection.requests) == 2
+        assert asyncio.all_tasks() == tasks
 
     run(scenario())
 
