@@ -490,11 +490,8 @@ def test_all_readers_of_an_edge_counter_get_the_same_events(
     run(scenario())
 
 
-def test_a_slow_reader_skips_edge_counts(bricklet: BrickletIO4V2, connection: FakeConnection) -> None:
-    """
-    A reading, that was not read, is replaced by the next one, so a slow reader does not work off a backlog of
-    outdated events. Only the readings, that were already on their way to the reader, are still delivered.
-    """
+def test_a_slow_reader_gets_all_edge_counts(bricklet: BrickletIO4V2, connection: FakeConnection) -> None:
+    """The readings, that were not read yet, are kept for the reader, like the callbacks of the other devices."""
     for count in range(1000):
         connection.reply(FunctionID.GET_EDGE_COUNT, "I", count)
 
@@ -504,11 +501,9 @@ def test_a_slow_reader_skips_edge_counts(bricklet: BrickletIO4V2, connection: Fa
             async with asyncio.timeout(5):
                 payloads = [(await anext(stream)).payload]
                 await requests_sent(connection, len(connection.requests) + 10)
-                return payloads + [(await anext(stream)).payload for _ in range(4)]
+                return payloads + [(await anext(stream)).payload for _ in range(9)]
 
-    payloads = run(scenario())
-    assert payloads == sorted(payloads)
-    assert payloads[-1] - payloads[0] >= 8  # Ten readings were taken, but only four more events were read
+    assert run(scenario()) == list(range(1, 11))
 
 
 def test_an_error_of_the_edge_counter_is_raised_by_the_reader(

@@ -103,18 +103,16 @@ class _EdgeCounter:
     # Set, when the configuration is changed. It is replaced by a new event then, so the poller, that waits for it,
     # has to get the event before it reads the configuration.
     changed: asyncio.Event = field(default_factory=asyncio.Event)
-    # The queues of the readers. Each holds the latest reading, that its reader has not read yet, or the error, that
-    # ended the polling.
+    # The queues of the readers. Each holds the readings, that its reader has not read yet, and the error, that ended
+    # the polling. They are not limited, like the queues of the callbacks of the IP connection, so no reading is lost.
     readers: set[asyncio.Queue[Event | _Failure]] = field(default_factory=set)
     # The task, that polls the counter for all readers. It only exists, while there is a reader. A single task polls
     # the counter, because the counter is reset by every reading, so two would take the edges away from each other.
     poller: asyncio.Task[None] | None = None
 
     def publish(self, item: Event | _Failure) -> None:
-        """Pass a reading, or the error that ended the polling, to all readers. It replaces an unread reading."""
+        """Pass a reading, or the error that ended the polling, to all readers."""
         for queue in self.readers:
-            if queue.full():
-                queue.get_nowait()
             queue.put_nowait(item)
 
 
@@ -469,8 +467,9 @@ class BrickletIO4V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
 
         The counter is not polled, while nobody reads its events. All readers of a channel get the same events: the
         counter is polled once for all of them, so they do not take the edges away from each other. A reader, that is
-        added later, gets the events from then on. An error of the connection, e.g. a `NotConnectedError`, is raised
-        by `read_events()` of all readers.
+        added later, gets the events from then on. A reader, that falls behind, does not lose events: they are kept
+        until it reads them, like the callbacks of the other devices. An error of the connection, e.g. a
+        `NotConnectedError`, is raised by `read_events()` of all readers.
 
         Parameters
         ----------
@@ -811,7 +810,7 @@ class BrickletIO4V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
             If the connection is lost
         """
         counter = self.__edge_counters[channel]
-        queue: asyncio.Queue[Event | _Failure] = asyncio.Queue(maxsize=1)
+        queue: asyncio.Queue[Event | _Failure] = asyncio.Queue()
         counter.readers.add(queue)
         if counter.poller is None or counter.poller.done():  # A poller, that is done, has failed
             counter.poller = asyncio.create_task(self.__poll_edge_counter(channel))
