@@ -23,6 +23,7 @@ repos:
     rev: a4325452c78e8296e792485f8d447ead5d9f8f09  # frozen: 1.21.0
     hooks:
     -   id: blacken-docs
+        args: [ --line-length=120 ]
 -   repo: https://github.com/PyCQA/isort
     rev: 9f905615631c545f5aea2516508109350d1d2f7d  # frozen: 9.0.2
     hooks:
