@@ -86,7 +86,7 @@
 | tinkerforge\_async/bricklet\_industrial\_quad\_relay.py          |       78 |        0 |        0 |        0 |     100% |           |
 | tinkerforge\_async/bricklet\_industrial\_quad\_relay\_v2.py      |       76 |        0 |        0 |        0 |     100% |           |
 | tinkerforge\_async/bricklet\_io4.py                              |      137 |        0 |        2 |        0 |     100% |           |
-| tinkerforge\_async/bricklet\_io4\_v2.py                          |      284 |        0 |       88 |        0 |     100% |           |
+| tinkerforge\_async/bricklet\_io4\_v2.py                          |      286 |        0 |       90 |        0 |     100% |           |
 | tinkerforge\_async/bricklet\_io16.py                             |      204 |        0 |       60 |        0 |     100% |           |
 | tinkerforge\_async/bricklet\_io16\_v2.py                         |      154 |        0 |        4 |        0 |     100% |           |
 | tinkerforge\_async/bricklet\_isolator.py                         |       74 |        0 |        2 |        0 |     100% |           |
@@ -168,7 +168,7 @@
 | tinkerforge\_async/ip\_connection\_helper.py                     |       85 |        0 |       48 |        0 |     100% |           |
 | tinkerforge\_async/quantities.py                                 |       27 |        0 |        0 |        0 |     100% |           |
 | tinkerforge\_async/streams.py                                    |       76 |        0 |       34 |        0 |     100% |           |
-| **TOTAL**                                                        | **22524** |    **0** | **1358** |    **0** | **100%** |           |
+| **TOTAL**                                                        | **22526** |    **0** | **1360** |    **0** | **100%** |           |
 
 
 ## Setup coverage badge
