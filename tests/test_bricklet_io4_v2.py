@@ -203,6 +203,7 @@ REJECTED = [
     ("set_input_value_callback_configuration", (4,)),
     ("get_input_value_callback_configuration", (4,)),
     ("set_edge_count_callback_configuration", (4,)),
+    ("set_edge_count_callback_configuration", (0, -1)),
     ("set_monoflop", (4, True, 1)),
     ("get_monoflop", (4,)),
     ("get_edge_count", (4,)),

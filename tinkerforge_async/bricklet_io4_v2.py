@@ -468,6 +468,8 @@ class BrickletIO4V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         """
         if channel not in (0, 1, 2, 3):
             raise ValueError(f"Invalid argument: expected channel in (0, 1, 2, 3), got channel={channel!r}")
+        if period < 0:
+            raise ValueError(f"Invalid argument: expected period >= 0, got period={period!r}")
 
         async with self.__counter_queue[channel]["lock"]:
             task = self.__counter_queue[channel]["task"]
