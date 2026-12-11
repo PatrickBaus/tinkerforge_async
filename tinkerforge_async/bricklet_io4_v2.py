@@ -828,7 +828,7 @@ class BrickletIO4V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
                 poller.cancel()
                 await asyncio.gather(poller, return_exceptions=True)
 
-    async def __read_callback_events(
+    async def __read_callback_events(  # pylint: disable=too-many-branches
         self,
         events: set[CallbackID],
         sids: tuple[int, ...] | list[int],
