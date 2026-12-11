@@ -61,6 +61,10 @@ dev = [
 max-line-length = 120
 disable = "missing-class-docstring,missing-function-docstring"
 
+[tool.pylint.'BASIC']
+# The device classes re-export enums like InfoLEDConfig or SBAS as type aliases, so allow acronyms in their names
+typealias-rgx = "^_{0,2}(?!T[A-Z]|Type)[A-Z][A-Za-z0-9]*$"
+
 [tool.pylint.'MAIN']
 py-version = "3.12"
 load-plugins = "pylint.extensions.docparams"
