@@ -5,10 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Readme &#8212; tinkerforge_async v3.2.3.dev2 documentation</title>
+    <title>Readme &#8212; tinkerforge_async v3.2.3.dev3 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/nature.css?v=279e0f84" />
-    <script src="_static/documentation_options.js?v=bf6437be"></script>
+    <script src="_static/documentation_options.js?v=1b1cb3a7"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -28,7 +28,7 @@
         <li class="right" >
           <a href="index.html" title="Welcome to tinkerforge_async’s documentation!"
              accesskey="P">previous</a> |</li>
-        <li class="nav-item nav-item-0"><a href="index.html">tinkerforge_async v3.2.3.dev2 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="index.html">tinkerforge_async v3.2.3.dev3 documentation</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Readme</a></li> 
       </ul>
     </div>  
@@ -800,6 +800,15 @@ pip<span class="w"> </span>install<span class="w"> </span>tinkerforge-async
 </div>
 </li>
 <li><p>Added the concept of secondary ids (<code class="docutils literal notranslate"><span class="pre">sid</span></code>). By default, the secondary id is <code class="docutils literal notranslate"><span class="pre">0</span></code>. If there is more than one sensor on the bricklet, they will have a <code class="docutils literal notranslate"><span class="pre">sid</span></code> value of 1,2, etc. This is especially useful for sensors like the <a class="reference external" href="https://www.tinkerforge.com/en/doc/Hardware/Bricklets/Industrial_Dual_Analog_In_V2.html">Industrial Dual Analog In Bricklet 2.0</a>, which returns its two channels via the same callback.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">device_factory.devices</span></code> lists the supported Bricks and Bricklets: a read-only mapping of their <code class="docutils literal notranslate"><span class="pre">DeviceIdentifier</span></code> to their class. The class lists the channels of the device (<code class="docutils literal notranslate"><span class="pre">CHANNELS</span></code>, <code class="docutils literal notranslate"><span class="pre">SID_TO_CALLBACK</span></code>), so a program can show the channels of a device type without creating a device:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">tinkerforge_async.device_factory</span><span class="w"> </span><span class="kn">import</span> <span class="n">device_factory</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">tinkerforge_async.devices</span><span class="w"> </span><span class="kn">import</span> <span class="n">DeviceIdentifier</span>
+
+<span class="n">device</span> <span class="o">=</span> <span class="n">device_factory</span><span class="o">.</span><span class="n">devices</span><span class="p">[</span><span class="n">DeviceIdentifier</span><span class="o">.</span><span class="n">BRICKLET_TEMPERATURE_V2</span><span class="p">]</span>
+<span class="nb">print</span><span class="p">(</span><span class="n">device</span><span class="o">.</span><span class="n">DEVICE_DISPLAY_NAME</span><span class="p">,</span> <span class="p">[(</span><span class="n">channel</span><span class="o">.</span><span class="n">sid</span><span class="p">,</span> <span class="n">channel</span><span class="o">.</span><span class="n">getter</span><span class="p">)</span> <span class="k">for</span> <span class="n">channel</span> <span class="ow">in</span> <span class="n">device</span><span class="o">.</span><span class="n">CHANNELS</span><span class="p">])</span>
+</pre></div>
+</div>
+</li>
 <li><p>New functions:</p>
 <p><code class="docutils literal notranslate"><span class="pre">BrickMaster.set_wpa_enterprise_username(username)</span></code>: Set the WPA enterprise username without calling <code class="docutils literal notranslate"><span class="pre">BrickMaster.set_wifi_certificate()</span></code>. Takes a <code class="docutils literal notranslate"><span class="pre">string</span></code> instead of an array of <code class="docutils literal notranslate"><span class="pre">int</span></code>.
 <code class="docutils literal notranslate"><span class="pre">BrickMaster.set_wpa_enterprise_password(password)</span></code>: Set the WPA enterprise password without calling <code class="docutils literal notranslate"><span class="pre">BrickMaster.set_wifi_certificate()</span></code>. Takes a <code class="docutils literal notranslate"><span class="pre">string</span></code> instead of an array of <code class="docutils literal notranslate"><span class="pre">int</span></code>.
@@ -964,7 +973,7 @@ after a tag get a development version like <code class="docutils literal notrans
         <li class="right" >
           <a href="index.html" title="Welcome to tinkerforge_async’s documentation!"
              >previous</a> |</li>
-        <li class="nav-item nav-item-0"><a href="index.html">tinkerforge_async v3.2.3.dev2 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="index.html">tinkerforge_async v3.2.3.dev3 documentation</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Readme</a></li> 
       </ul>
     </div>
