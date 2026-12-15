@@ -5,10 +5,10 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Readme &#8212; tinkerforge_async v3.2.3.dev1 documentation</title>
+    <title>Readme &#8212; tinkerforge_async v3.2.3.dev2 documentation</title>
     <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
     <link rel="stylesheet" type="text/css" href="_static/nature.css?v=279e0f84" />
-    <script src="_static/documentation_options.js?v=889cbdd4"></script>
+    <script src="_static/documentation_options.js?v=bf6437be"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
@@ -28,7 +28,7 @@
         <li class="right" >
           <a href="index.html" title="Welcome to tinkerforge_async’s documentation!"
              accesskey="P">previous</a> |</li>
-        <li class="nav-item nav-item-0"><a href="index.html">tinkerforge_async v3.2.3.dev1 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="index.html">tinkerforge_async v3.2.3.dev2 documentation</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Readme</a></li> 
       </ul>
     </div>  
@@ -53,9 +53,26 @@
 <p>This is a reimplementation of the Tinkerforge Python bindings (<a class="reference external" href="https://www.tinkerforge.com/en/doc/Software/API_Bindings_Python.html">original Python bindings</a>) using Python 3 asyncio. The original bindings used threads to manage the blocking operations. A much cleaner implementation is possible using the <code class="docutils literal notranslate"><span class="pre">await</span></code> syntax from asyncio.</p>
 <p><strong>Note: This API implementation is not an official Tinkerforge implementation. I am in no way affiliated with the Tinkerforge GmbH. Use at your own risk. If you find any bugs, please report them.</strong></p>
 <p>The library is fully type-hinted.</p>
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+<section id="contents">
+<h3>Contents<a class="headerlink" href="#contents" title="Link to this heading">¶</a></h3>
+<ul class="simple">
+<li><p><a class="reference internal" href="#supported-bricksbricklets"><span class="xref myst">Supported Bricks/Bricklets</span></a></p></li>
+<li><p><a class="reference internal" href="#generated-bricks-and-bricklets"><span class="xref myst">Generated Bricks and Bricklets</span></a></p></li>
+<li><p><a class="reference internal" href="#documentation"><span class="xref myst">Documentation</span></a></p></li>
+<li><p><a class="reference internal" href="#setup"><span class="xref myst">Setup</span></a></p></li>
+<li><p><a class="reference internal" href="#changes-made-to-the-api"><span class="xref myst">Changes made to the API</span></a></p></li>
+<li><p><a class="reference internal" href="#design-changes"><span class="xref myst">Design Changes</span></a></p></li>
+<li><p><a class="reference internal" href="#setup-1"><span class="xref myst">Setup</span></a></p></li>
+<li><p><a class="reference internal" href="#versioning"><span class="xref myst">Versioning</span></a></p></li>
+<li><p><a class="reference internal" href="#authors"><span class="xref myst">Authors</span></a></p></li>
+<li><p><a class="reference internal" href="#license"><span class="xref myst">License</span></a></p></li>
+</ul>
+<!-- END doctoc -->
 </section>
 <section id="supported-bricks-bricklets">
-<h2>Supported Bricks/Bricklets<a class="headerlink" href="#supported-bricks-bricklets" title="Link to this heading">¶</a></h2>
+<h3>Supported Bricks/Bricklets<a class="headerlink" href="#supported-bricks-bricklets" title="Link to this heading">¶</a></h3>
 <table class="docutils align-default">
 <thead>
 <tr class="row-odd"><th class="head"><p>Brick</p></th>
@@ -670,6 +687,7 @@
 </table>
 <p><em>Tested</em> means tested with the hardware. The other devices are tested against the protocol only, see below.
 Devices marked <em>(discontinued)</em> are no longer sold by Tinkerforge.</p>
+</section>
 <section id="generated-bricks-and-bricklets">
 <h3>Generated Bricks and Bricklets<a class="headerlink" href="#generated-bricks-and-bricklets" title="Link to this heading">¶</a></h3>
 <p>The modules of the Bricks and Bricklets without a check mark in the <em>Tested</em> column were generated from the
@@ -703,9 +721,8 @@ find the current state of the documentation. I use the
 <a class="reference external" href="https://numpydoc.readthedocs.io/en/latest/format.html">Numpydoc</a> style for documentation and
 <a class="reference external" href="https://www.sphinx-doc.org/en/master/index.html">Sphinx</a> for compiling it.</p>
 </section>
-</section>
 <section id="setup">
-<h2>Setup<a class="headerlink" href="#setup" title="Link to this heading">¶</a></h2>
+<h3>Setup<a class="headerlink" href="#setup" title="Link to this heading">¶</a></h3>
 <p>To install the library in a virtual environment (always use venvs with every project):</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>env<span class="w">  </span><span class="c1"># virtual environment, optional</span>
 <span class="nb">source</span><span class="w"> </span>env/bin/activate<span class="w">  </span><span class="c1"># only if the virtual environment is used</span>
@@ -714,8 +731,9 @@ pip<span class="w"> </span>install<span class="w"> </span>tinkerforge-async
 </div>
 </section>
 <section id="changes-made-to-the-api">
-<h2>Changes made to the API<a class="headerlink" href="#changes-made-to-the-api" title="Link to this heading">¶</a></h2>
+<h3>Changes made to the API<a class="headerlink" href="#changes-made-to-the-api" title="Link to this heading">¶</a></h3>
 <p>Some design choices of the original Tinkerforge API are overly complex. I therefore replaced them with a simpler and more intuitive approach. A list of things that were changed can be found below:</p>
+</section>
 <section id="design-changes">
 <h3>Design Changes<a class="headerlink" href="#design-changes" title="Link to this heading">¶</a></h3>
 <ul>
@@ -837,15 +855,15 @@ pip<span class="w"> </span>install<span class="w"> </span>tinkerforge-async
 </li>
 </ul>
 </section>
-</section>
 <section id="id1">
-<h2>Setup<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h2>
+<h3>Setup<a class="headerlink" href="#id1" title="Link to this heading">¶</a></h3>
 <p>There are currently no packages available at the PyPi repository. To install the module, clone the repository and run:</p>
 <div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>python3<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span>env<span class="w">  </span><span class="c1"># virtual environment, optional</span>
 <span class="nb">source</span><span class="w"> </span>env/bin/activate<span class="w">  </span><span class="c1"># only if the virtual environment is used</span>
 python3<span class="w"> </span>setup.py<span class="w"> </span>install
 </pre></div>
 </div>
+</section>
 <section id="versioning">
 <h3>Versioning<a class="headerlink" href="#versioning" title="Link to this heading">¶</a></h3>
 <p>I use <a class="reference external" href="http://semver.org/">SemVer</a> for versioning. For the versions available, see the
@@ -884,18 +902,15 @@ after a tag get a development version like <code class="docutils literal notrans
     <h3><a href="index.html">Table of Contents</a></h3>
     <ul>
 <li><a class="reference internal" href="#">Readme</a><ul>
-<li><a class="reference internal" href="#tinkerforgeasync">TinkerforgeAsync</a></li>
-<li><a class="reference internal" href="#supported-bricks-bricklets">Supported Bricks/Bricklets</a><ul>
+<li><a class="reference internal" href="#tinkerforgeasync">TinkerforgeAsync</a><ul>
+<li><a class="reference internal" href="#contents">Contents</a></li>
+<li><a class="reference internal" href="#supported-bricks-bricklets">Supported Bricks/Bricklets</a></li>
 <li><a class="reference internal" href="#generated-bricks-and-bricklets">Generated Bricks and Bricklets</a></li>
 <li><a class="reference internal" href="#documentation">Documentation</a></li>
-</ul>
-</li>
 <li><a class="reference internal" href="#setup">Setup</a></li>
-<li><a class="reference internal" href="#changes-made-to-the-api">Changes made to the API</a><ul>
+<li><a class="reference internal" href="#changes-made-to-the-api">Changes made to the API</a></li>
 <li><a class="reference internal" href="#design-changes">Design Changes</a></li>
-</ul>
-</li>
-<li><a class="reference internal" href="#id1">Setup</a><ul>
+<li><a class="reference internal" href="#id1">Setup</a></li>
 <li><a class="reference internal" href="#versioning">Versioning</a></li>
 <li><a class="reference internal" href="#authors">Authors</a></li>
 <li><a class="reference internal" href="#license">License</a></li>
@@ -949,7 +964,7 @@ after a tag get a development version like <code class="docutils literal notrans
         <li class="right" >
           <a href="index.html" title="Welcome to tinkerforge_async’s documentation!"
              >previous</a> |</li>
-        <li class="nav-item nav-item-0"><a href="index.html">tinkerforge_async v3.2.3.dev1 documentation</a> &#187;</li>
+        <li class="nav-item nav-item-0"><a href="index.html">tinkerforge_async v3.2.3.dev2 documentation</a> &#187;</li>
         <li class="nav-item nav-item-this"><a href="">Readme</a></li> 
       </ul>
     </div>
