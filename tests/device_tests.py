@@ -1,10 +1,10 @@
 """The tests that are the same for all Bricks and Bricklets. They are driven by tables in the test modules."""
 
 from collections.abc import Mapping, Sequence
-from typing import Any, Protocol
+from typing import Any, Protocol, cast
 
 from tinkerforge_async.device_factory import DeviceClass, device_factory
-from tinkerforge_async.devices import Channel, DeviceIdentifier
+from tinkerforge_async.devices import Channel
 
 from .fake_connection import Call, FakeConnection, check, check_rejected
 
@@ -29,8 +29,7 @@ class RegisteredDevice(DeviceClass, Protocol):  # pylint: disable=too-few-public
 
 def registered_devices() -> list[RegisteredDevice]:
     """All Bricks and Bricklets, that are registered with the device factory."""
-    devices: dict[DeviceIdentifier, RegisteredDevice] = getattr(device_factory, "_DeviceFactory__available_devices")
-    return list(devices.values())
+    return [cast(RegisteredDevice, device) for device in device_factory.devices.values()]
 
 
 class DeviceTests:

@@ -64,3 +64,14 @@ def test_register() -> None:
     factory.register(BrickletTemperatureV2)
     device = factory.get(connection, DeviceIdentifier.BRICKLET_TEMPERATURE_V2, UID)
     assert isinstance(device, BrickletTemperatureV2)
+
+
+def test_devices() -> None:
+    """The registered devices are listed by their identifier, the list is read-only."""
+    factory = DeviceFactory()
+    assert not factory.devices
+    factory.register(BrickletTemperatureV2)
+    assert dict(factory.devices) == {DeviceIdentifier.BRICKLET_TEMPERATURE_V2: BrickletTemperatureV2}
+    with pytest.raises(TypeError):
+        factory.devices[DeviceIdentifier.BRICK_MASTER] = BrickMaster  # type: ignore[index]
+    assert set(device_factory.devices) == set(DeviceIdentifier)
