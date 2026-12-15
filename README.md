@@ -13,6 +13,22 @@ This is a reimplementation of the Tinkerforge Python bindings ([original Python 
 
 The library is fully type-hinted.
 
+<!-- START doctoc generated TOC please keep comment here to allow auto update -->
+<!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
+
+- [Supported Bricks/Bricklets](#supported-bricksbricklets)
+  - [Generated Bricks and Bricklets](#generated-bricks-and-bricklets)
+  - [Documentation](#documentation)
+- [Setup](#setup)
+- [Changes made to the API](#changes-made-to-the-api)
+  - [Design Changes](#design-changes)
+- [Setup](#setup-1)
+  - [Versioning](#versioning)
+  - [Authors](#authors)
+  - [License](#license)
+
+<!-- END doctoc -->
+
 # Supported Bricks/Bricklets
 
 | Brick                                                                                                | Supported          | Tested             |
