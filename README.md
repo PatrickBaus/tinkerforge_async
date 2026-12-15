@@ -16,20 +16,22 @@ The library is fully type-hinted.
 <!-- START doctoc generated TOC please keep comment here to allow auto update -->
 <!-- DON'T EDIT THIS SECTION, INSTEAD RE-RUN doctoc TO UPDATE -->
 
+## Contents
+
 - [Supported Bricks/Bricklets](#supported-bricksbricklets)
-  - [Generated Bricks and Bricklets](#generated-bricks-and-bricklets)
-  - [Documentation](#documentation)
+- [Generated Bricks and Bricklets](#generated-bricks-and-bricklets)
+- [Documentation](#documentation)
 - [Setup](#setup)
 - [Changes made to the API](#changes-made-to-the-api)
-  - [Design Changes](#design-changes)
+- [Design Changes](#design-changes)
 - [Setup](#setup-1)
-  - [Versioning](#versioning)
-  - [Authors](#authors)
-  - [License](#license)
+- [Versioning](#versioning)
+- [Authors](#authors)
+- [License](#license)
 
 <!-- END doctoc -->
 
-# Supported Bricks/Bricklets
+## Supported Bricks/Bricklets
 
 | Brick                                                                                                | Supported          | Tested             |
 |------------------------------------------------------------------------------------------------------|--------------------|--------------------|
@@ -218,7 +220,7 @@ find the current state of the documentation. I use the
 [Numpydoc](https://numpydoc.readthedocs.io/en/latest/format.html) style for documentation and
 [Sphinx](https://www.sphinx-doc.org/en/master/index.html) for compiling it.
 
-# Setup
+## Setup
 To install the library in a virtual environment (always use venvs with every project):
 ```bash
 python3 -m venv env  # virtual environment, optional
@@ -226,7 +228,7 @@ source env/bin/activate  # only if the virtual environment is used
 pip install tinkerforge-async
 ```
 
-# Changes made to the API
+## Changes made to the API
 Some design choices of the original Tinkerforge API are overly complex. I therefore replaced them with a simpler and more intuitive approach. A list of things that were changed can be found below:
 ## Design Changes
 - Only Python 3 is supported (3.12+)
@@ -334,7 +336,7 @@ Some design choices of the original Tinkerforge API are overly complex. I theref
 - ### [Segment Display 4x7 Bricklet 2.0](https://www.tinkerforge.com/en/doc/Hardware/Bricklets/Segment_Display_4x7_V2.html)
    - `BrickletSegmentDisplay4x7V2.set_segments()` takes a `list`/`tuple` of 4 `int` instead of digit0, digit1, digit2, digit3. This is the same API as the older [Segment Display 4x7 Bricklet](https://www.tinkerforge.com/en/doc/Hardware/Bricklets/Segment_Display_4x7.html).
 
-# Setup
+## Setup
 There are currently no packages available at the PyPi repository. To install the module, clone the repository and run:
 ```bash
 python3 -m venv env  # virtual environment, optional
