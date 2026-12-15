@@ -4,7 +4,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any, Protocol, cast
 
 from tinkerforge_async.device_factory import DeviceClass, device_factory
-from tinkerforge_async.devices import Channel, DeviceIdentifier
+from tinkerforge_async.devices import Channel
 
 from .fake_connection import Call, FakeConnection, check, check_rejected
 
