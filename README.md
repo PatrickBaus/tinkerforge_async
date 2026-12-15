@@ -296,6 +296,14 @@ Some design choices of the original Tinkerforge API are overly complex. I theref
    ```
 
  - Added the concept of secondary ids (`sid`). By default, the secondary id is `0`. If there is more than one sensor on the bricklet, they will have a `sid` value of 1,2, etc. This is especially useful for sensors like the [Industrial Dual Analog In Bricklet 2.0](https://www.tinkerforge.com/en/doc/Hardware/Bricklets/Industrial_Dual_Analog_In_V2.html), which returns its two channels via the same callback.
+ - `device_factory.devices` lists the supported Bricks and Bricklets: a read-only mapping of their `DeviceIdentifier` to their class. The class lists the channels of the device (`CHANNELS`, `SID_TO_CALLBACK`), so a program can show the channels of a device type without creating a device:
+   ```python
+   from tinkerforge_async.device_factory import device_factory
+   from tinkerforge_async.devices import DeviceIdentifier
+
+   device = device_factory.devices[DeviceIdentifier.BRICKLET_TEMPERATURE_V2]
+   print(device.DEVICE_DISPLAY_NAME, [(channel.sid, channel.getter) for channel in device.CHANNELS])
+   ```
  - New functions:
 
    `BrickMaster.set_wpa_enterprise_username(username)`: Set the WPA enterprise username without calling `BrickMaster.set_wifi_certificate()`. Takes a `string` instead of an array of `int`.

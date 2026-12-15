@@ -5,6 +5,8 @@ their device id
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
+from types import MappingProxyType
 from typing import TYPE_CHECKING, Any, Protocol
 
 from .brick_dc import BrickDC
@@ -155,7 +157,7 @@ from .bricklet_voltage import BrickletVoltage
 from .bricklet_voltage_current import BrickletVoltageCurrent
 from .bricklet_voltage_current_v2 import BrickletVoltageCurrentV2
 from .bricklet_xmc1400_breakout import BrickletXMC1400Breakout
-from .devices import DeviceIdentifier
+from .devices import Channel, DeviceIdentifier
 
 if TYPE_CHECKING:
     from .devices import Device
@@ -169,6 +171,14 @@ class DeviceClass(Protocol):  # pylint: disable=too-few-public-methods
 
     DEVICE_IDENTIFIER: DeviceIdentifier
     DEVICE_DISPLAY_NAME: str
+
+    @property
+    def CHANNELS(self) -> Sequence[Channel]:  # pylint: disable=invalid-name
+        """The channels of the device, see `Device.CHANNELS`."""
+
+    @property
+    def SID_TO_CALLBACK(self) -> Mapping[int, Sequence[Any]]:  # pylint: disable=invalid-name
+        """The callbacks of each sid, see `Device.SID_TO_CALLBACK`."""
 
     def __call__(self, uid: int, ipcon: IPConnectionAsync) -> Device: ...
 
@@ -187,6 +197,14 @@ class DeviceFactory:
         Register a new Brick or Bricklet with the factory
         """
         self.__available_devices[device.DEVICE_IDENTIFIER] = device
+
+    @property
+    def devices(self) -> Mapping[DeviceIdentifier, DeviceClass]:
+        """
+        The registered Bricks and Bricklets by their device identifier, a read-only view. Use it to list the supported
+        devices and their channels (`CHANNELS`, `SID_TO_CALLBACK`) without creating a device.
+        """
+        return MappingProxyType(self.__available_devices)
 
     def get(
         self, ipcon: IPConnectionAsync, device_id: DeviceIdentifier | int | None, uid: int, *_args: Any, **_kwargs: Any
