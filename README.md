@@ -244,7 +244,7 @@ Some design choices of the original Tinkerforge API are overly complex. I theref
    New style:
    ```python
    bricklet = BrickletHumidity(UID, ipcon)
-   await bricklet.set_humidity_callback_period(1, response_expected=True)  # Raises an exception if unsuccessful
+   await bricklet.set_humidity_callback_period(period=1, response_expected=True)  # Raises an exception if unsuccessful
    ```
  - Replaced all constants with Enums and enforced their use using assertions. This will allow beginners to spot their mistakes earlier and make the code more readable, including any debug output statements.
 
