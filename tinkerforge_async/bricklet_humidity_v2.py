@@ -125,12 +125,13 @@ class BrickletHumidityV2(BrickletWithMCU):
 
         self.api_version = (2, 0, 2)
 
-    async def get_value(self, sid: int) -> Decimal:
-        return cast(Decimal, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal:
+        return cast(Decimal, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -140,12 +141,18 @@ class BrickletHumidityV2(BrickletWithMCU):
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_humidity(self) -> Decimal:
         """
@@ -162,8 +169,9 @@ class BrickletHumidityV2(BrickletWithMCU):
         )
         return HUMIDITY.to_si(unpack_payload(payload, "H"))
 
-    async def set_humidity_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_humidity_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -255,8 +263,9 @@ class BrickletHumidityV2(BrickletWithMCU):
         )
         return TEMPERATURE.to_si(unpack_payload(payload, "h"))
 
-    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -330,7 +339,7 @@ class BrickletHumidityV2(BrickletWithMCU):
         return AdvancedCallbackConfiguration(ms_to_seconds(period), value_has_to_change, option, minimum, maximum)
 
     async def set_heater_configuration(
-        self, heater_config: HeaterConfig | int = HeaterConfig.DISABLED, response_expected: bool = True
+        self, *, heater_config: HeaterConfig | int = HeaterConfig.DISABLED, response_expected: bool = True
     ) -> None:
         """
         Enables/disables the heater. The heater can be used to dry the sensor in
@@ -360,6 +369,7 @@ class BrickletHumidityV2(BrickletWithMCU):
 
     async def set_moving_average_configuration(
         self,
+        *,
         moving_average_length_humidity: int = 5,
         moving_average_length_temperature: int = 5,
         response_expected: bool = True,
@@ -419,7 +429,7 @@ class BrickletHumidityV2(BrickletWithMCU):
         return GetMovingAverageConfiguration(*unpack_payload(payload, "H H"))
 
     async def set_samples_per_second(
-        self, sps: SamplesPerSecond | int = SamplesPerSecond.SPS_1, response_expected: bool = True
+        self, *, sps: SamplesPerSecond | int = SamplesPerSecond.SPS_1, response_expected: bool = True
     ) -> None:
         """
         Sets the samples per second that are gathered by the humidity/temperature sensor HDC1080.

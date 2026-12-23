@@ -30,14 +30,16 @@ async def run_example(bricklet: BrickletAmbientLightV2) -> None:
         await bricklet.set_configuration(**new_config)
 
         print("Set callback period to", 1, "s")
-        await bricklet.set_illuminance_callback_period(1)
+        await bricklet.set_illuminance_callback_period(period=1)
         print("Get callback period:", await bricklet.get_illuminance_callback_period())
         print("Set bricklet debounce period to", 1, "s")
-        await bricklet.set_debounce_period(1)
+        await bricklet.set_debounce_period(debounce_period=1)
         print("Get bricklet debounce period:", await bricklet.get_debounce_period())
         print("Set threshold to >1 lux and wait for callbacks")
         # We use a low illuminance on purpose, so that the callback will be triggered
-        await bricklet.set_illuminance_callback_threshold(bricklet.ThresholdOption.GREATER_THAN, 0.1, 0)
+        await bricklet.set_illuminance_callback_threshold(
+            option=bricklet.ThresholdOption.GREATER_THAN, minimum=0.1, maximum=0
+        )
         print("Illuminance threshold:", await bricklet.get_illuminance_callback_threshold())
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         print("Disabling threshold callback")

@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_piezo_speaker import BrickletPiezoSpeaker
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletPiezoSpeaker
 FunctionID = BrickletPiezoSpeaker.FunctionID
@@ -39,7 +39,7 @@ CALLS: list[Call] = [
     Call("calibrate", FunctionID.CALIBRATE, (), reply=("!", (True,)), result=True),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("beep", (12345, Decimal("585"))),
     ("beep", (DEVICE.BeepDuration.INFINITE, Decimal("7101"))),
     ("morse_code", ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", Decimal("585"))),

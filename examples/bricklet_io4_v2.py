@@ -28,14 +28,14 @@ async def run_example_generic(bricklet: BrickletWithMCU) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -74,15 +74,15 @@ async def run_example(bricklet: BrickletIO4V2) -> None:  # pylint: disable=too-m
         print("Channel configs:\n", *[f"{i}: {channel}\n" for i, channel in enumerate(channel_configs)])
 
         print("Driving all channels LOW")
-        await bricklet.set_value((False, False, False, False))
+        await bricklet.set_value(value=(False, False, False, False))
         print("Output values:", await bricklet.get_value())
         print("Driving all channel 1 HIGH")
-        await bricklet.set_selected_value(1, True)
+        await bricklet.set_selected_value(channel=1, value=True)
         print("Output values:", await bricklet.get_value())
 
         print("Enabling monoflop, going HIGH for 1 second")
-        await bricklet.set_monoflop(0, True, 1)
-        print("Monoflop status:", await bricklet.get_monoflop(0))
+        await bricklet.set_monoflop(channel=0, value=True, time=1)
+        print("Monoflop status:", await bricklet.get_monoflop(channel=0))
         await asyncio.sleep(1)
 
         print("Triggering an error, because we want to enable edge counting on an output")
@@ -99,7 +99,7 @@ async def run_example(bricklet: BrickletIO4V2) -> None:  # pylint: disable=too-m
             ]
         )  # Set all pins to "input with pull-up"
         await bricklet.set_input_value_callback_configuration(channel=2, period=0.1, value_has_to_change=False)
-        print("Callback configuration for channel 2:", await bricklet.get_input_value_callback_configuration(2))
+        print("Callback configuration for channel 2:", await bricklet.get_input_value_callback_configuration(channel=2))
         await bricklet.set_all_input_value_callback_configuration(period=0.1, value_has_to_change=False)
         print("Callback configuration for all inputs:", await bricklet.get_all_input_value_callback_configuration())
         await asyncio.sleep(0.5)
@@ -108,7 +108,7 @@ async def run_example(bricklet: BrickletIO4V2) -> None:  # pylint: disable=too-m
 
         print("Enabling edge counting on channel 2")
         await bricklet.set_edge_count_configuration(channel=2, edge_type=bricklet.EdgeType.BOTH, debounce=0.001)
-        print("Edge counting config:", await bricklet.get_edge_count_configuration(2))
+        print("Edge counting config:", await bricklet.get_edge_count_configuration(channel=2))
         print("Enabling edge count callback with 0.5 s period")
         await bricklet.set_edge_count_callback_configuration(channel=2, period=0.5)
         print("Toggling channel 2")
@@ -118,12 +118,12 @@ async def run_example(bricklet: BrickletIO4V2) -> None:  # pylint: disable=too-m
         await bricklet.set_edge_count_callback_configuration(channel=2)
         print("Disabled edge count callback")
         await asyncio.sleep(0.5)
-        print("Edges:", await bricklet.get_edge_count(2))
+        print("Edges:", await bricklet.get_edge_count(channel=2))
 
         print("Enabling PWM on channel 3")
         await bricklet.set_configuration(channel=3, direction=bricklet.Direction.OUT, value=False)
         await bricklet.set_pwm_configuration(channel=3, frequency=10, duty_cycle=0.5)
-        print("PWM configuration:", await bricklet.get_pwm_configuration(3))
+        print("PWM configuration:", await bricklet.get_pwm_configuration(channel=3))
         await asyncio.sleep(1)
 
         # Test the generic features of the bricklet. These are available with all

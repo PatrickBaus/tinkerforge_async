@@ -166,12 +166,13 @@ class BrickletThermocoupleV2(BrickletWithMCU):
             f"(uid={self.uid}, ipcon={self.ipcon!r}, sensor_type={self.sensor_type})"
         )
 
-    async def get_value(self, sid: int) -> Decimal | GetErrorState:
-        return cast(Decimal | GetErrorState, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal | GetErrorState:
+        return cast(Decimal | GetErrorState, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -181,13 +182,19 @@ class BrickletThermocoupleV2(BrickletWithMCU):
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         # Only the temperature (sid 0) has a callback configuration. The error state is always reported.
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_temperature(self) -> Decimal:
         """
@@ -208,8 +215,9 @@ class BrickletThermocoupleV2(BrickletWithMCU):
         )
         return self.__value_to_si(unpack_payload(payload, "i"))
 
-    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -282,6 +290,7 @@ class BrickletThermocoupleV2(BrickletWithMCU):
 
     async def set_configuration(
         self,
+        *,
         averaging: Averaging = Averaging.AVERAGING_16,
         sensor_type: SensorType = SensorType.TYPE_K,
         line_filter: LineFilter = LineFilter.FREQUENCY_50HZ,

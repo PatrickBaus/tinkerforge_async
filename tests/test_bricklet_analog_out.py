@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_analog_out import BrickletAnalogOut
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, chunk, read_events, request, run, summary
 
 DEVICE = BrickletAnalogOut
 FunctionID = BrickletAnalogOut.FunctionID
@@ -20,23 +20,29 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {"SET_VOLTAGE": 1, "GET_VOLTAGE": 2, "SE
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {}
 
 CALLS: list[Call] = [
-    Call("set_voltage", FunctionID.SET_VOLTAGE, (Decimal("0.003"),), sent=("H", (3,))),
-    Call("set_voltage", FunctionID.SET_VOLTAGE, (Decimal("0.003"), False), sent=("H", (3,)), response_expected=False),
+    Call("set_voltage", FunctionID.SET_VOLTAGE, {"voltage": Decimal("0.003")}, sent=("H", (3,))),
+    Call(
+        "set_voltage",
+        FunctionID.SET_VOLTAGE,
+        {"voltage": Decimal("0.003"), "response_expected": False},
+        sent=("H", (3,)),
+        response_expected=False,
+    ),
     Call("get_voltage", FunctionID.GET_VOLTAGE, (), reply=("H", (3,)), result=Decimal("0.003")),
-    Call("set_mode", FunctionID.SET_MODE, (DEVICE.Mode.MODE_500K_TO_GROUND,), sent=("B", (3,))),
+    Call("set_mode", FunctionID.SET_MODE, {"mode": DEVICE.Mode.MODE_500K_TO_GROUND}, sent=("B", (3,))),
     Call(
         "set_mode",
         FunctionID.SET_MODE,
-        (DEVICE.Mode.MODE_500K_TO_GROUND, False),
+        {"mode": DEVICE.Mode.MODE_500K_TO_GROUND, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
     Call("get_mode", FunctionID.GET_MODE, (), reply=("B", (3,)), result=DEVICE.Mode.MODE_500K_TO_GROUND),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_voltage", (Decimal("5.001"),)),
-    ("set_mode", (12345,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_voltage", {"voltage": Decimal("5.001")}),
+    ("set_mode", {"mode": 12345}),
 ]
 
 

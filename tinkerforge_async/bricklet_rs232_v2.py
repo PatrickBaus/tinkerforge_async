@@ -221,7 +221,7 @@ class BrickletRS232V2(BrickletWithMCU):
             )
         return cast(int, bytes_written)
 
-    async def set_read_callback(self, enable: bool = False, response_expected: bool = True) -> None:
+    async def set_read_callback(self, *, enable: bool = False, response_expected: bool = True) -> None:
         """
         Enables/Disables the :cb:`Read` callback. When enabled, it will disable the :cb:`Frame Readable` callback.
 
@@ -247,8 +247,9 @@ class BrickletRS232V2(BrickletWithMCU):
 
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         baudrate: int = 115200,
         parity: Parity | int = Parity.NONE,
         stopbits: StopBits | int = StopBits.ONE,
@@ -300,7 +301,7 @@ class BrickletRS232V2(BrickletWithMCU):
         )
 
     async def set_buffer_config(
-        self, send_buffer_size: int = 5120, receive_buffer_size: int = 5120, response_expected: bool = True
+        self, *, send_buffer_size: int = 5120, receive_buffer_size: int = 5120, response_expected: bool = True
     ) -> None:
         """
         Sets the send and receive buffer size in byte. In total the buffers have to be
@@ -369,7 +370,7 @@ class BrickletRS232V2(BrickletWithMCU):
         return GetErrorCount(*unpack_payload(payload, "I I"))
 
     async def set_frame_readable_callback_configuration(
-        self, frame_size: int = 0, response_expected: bool = True
+        self, *, frame_size: int = 0, response_expected: bool = True
     ) -> None:
         """
         Configures the :cb:`Frame Readable` callback. The frame size is the number of bytes, that have to be readable to

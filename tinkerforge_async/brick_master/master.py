@@ -170,7 +170,7 @@ class BrickMaster(
         return CURRENT.to_si(unpack_payload(payload, "H"))
 
     async def set_extension_type(
-        self, extension: ExtensionPosition, exttype: ExtensionType | int, response_expected: bool = True
+        self, *, extension: ExtensionPosition, exttype: ExtensionType | int, response_expected: bool = True
     ) -> None:
         """
         Writes the extension type to the EEPROM of a specified extension.
@@ -204,7 +204,7 @@ class BrickMaster(
             response_expected=response_expected,
         )
 
-    async def get_extension_type(self, extension: int) -> ExtensionType:
+    async def get_extension_type(self, *, extension: int) -> ExtensionType:
         """
         Returns the type for a given extension as set by :func:`Set Extension Type`.
         """
@@ -226,7 +226,7 @@ class BrickMaster(
 
         return VOLTAGE.to_si(unpack_payload(payload, "H"))
 
-    async def set_stack_current_callback_period(self, period: Duration, response_expected: bool = True) -> None:
+    async def set_stack_current_callback_period(self, *, period: Duration, response_expected: bool = True) -> None:
         """
         Sets the period in s with which the :cb:`Stack Current` callback is triggered periodically. A value of 0 turns
         the callback off.
@@ -256,7 +256,7 @@ class BrickMaster(
 
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_stack_voltage_callback_period(self, period: Duration, response_expected: bool = True) -> None:
+    async def set_stack_voltage_callback_period(self, *, period: Duration, response_expected: bool = True) -> None:
         """
         Sets the period in s with which the :cb:`Stack Voltage` callback is triggered periodically. A value of 0 turns
         the callback off.
@@ -287,7 +287,7 @@ class BrickMaster(
 
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_usb_voltage_callback_period(self, period: Duration, response_expected: bool = True) -> None:
+    async def set_usb_voltage_callback_period(self, *, period: Duration, response_expected: bool = True) -> None:
         """
         Sets the period in s with which the :cb:`USB Voltage` callback is triggered periodically. A value of 0 turns
         the callback off.
@@ -319,6 +319,7 @@ class BrickMaster(
 
     async def set_stack_current_callback_threshold(
         self,
+        *,
         option: Threshold | str,
         minimum: float | Decimal,
         maximum: float | Decimal,
@@ -379,6 +380,7 @@ class BrickMaster(
 
     async def set_stack_voltage_callback_threshold(
         self,
+        *,
         option: Threshold | str,
         minimum: float | Decimal,
         maximum: float | Decimal,
@@ -439,6 +441,7 @@ class BrickMaster(
 
     async def set_usb_voltage_callback_threshold(
         self,
+        *,
         option: Threshold | str,
         minimum: float | Decimal,
         maximum: float | Decimal,
@@ -497,7 +500,9 @@ class BrickMaster(
             VOLTAGE.to_si(maximum),
         )
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+    ) -> None:
         """
         Sets the period in s with which the threshold callbacks
 
@@ -520,7 +525,7 @@ class BrickMaster(
         await self.ipcon.send_request(
             device=self,
             function_id=FunctionID.SET_DEBOUNCE_PERIOD,
-            data=pack_payload((seconds_to_ms(debounce),), "I"),
+            data=pack_payload((seconds_to_ms(debounce_period),), "I"),
             response_expected=response_expected,
         )
 
@@ -538,6 +543,7 @@ class BrickMaster(
 
     async def set_spitfp_baudrate_config(
         self,
+        *,
         enable_dynamic_baudrate: bool = True,
         minimum_dynamic_baudrate: int = 400000,
         response_expected: bool = True,
@@ -586,7 +592,7 @@ class BrickMaster(
         )
         return GetSPITFPBaudrateConfig(*unpack_payload(payload, "! I"))
 
-    async def get_send_timeout_count(self, communication_method: ConnectionType | int) -> int:
+    async def get_send_timeout_count(self, *, communication_method: ConnectionType | int) -> int:
         """
         Returns the timeout count for the different communication methods.
 
@@ -609,7 +615,7 @@ class BrickMaster(
         return cast(int, unpack_payload(payload, "I"))
 
     async def set_spitfp_baudrate(
-        self, bricklet_port: Port, baudrate: int = 1400000, response_expected: bool = True
+        self, *, bricklet_port: Port, baudrate: int = 1400000, response_expected: bool = True
     ) -> None:
         """
         Sets the baudrate for a specific Bricklet port ('a' - 'd'). The
@@ -641,7 +647,7 @@ class BrickMaster(
             response_expected=response_expected,
         )
 
-    async def get_spitfp_baudrate(self, bricklet_port: Port) -> int:
+    async def get_spitfp_baudrate(self, *, bricklet_port: Port) -> int:
         """
         Returns the baudrate for a given Bricklet port, see :func:`Set SPITFP Baudrate`.
 
@@ -658,7 +664,7 @@ class BrickMaster(
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def get_spitfp_error_count(self, bricklet_port: Port) -> GetSPITFPErrorCount:
+    async def get_spitfp_error_count(self, *, bricklet_port: Port) -> GetSPITFPErrorCount:
         """
         Returns the error count for the communication between Brick and Bricklet.
 
@@ -727,7 +733,7 @@ class BrickMaster(
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_protocol1_bricklet_name(self, bricklet_port: Port) -> GetProtocol1BrickletName:
+    async def get_protocol1_bricklet_name(self, *, bricklet_port: Port) -> GetProtocol1BrickletName:
         """
         Returns the firmware and protocol version and the name of the Bricklet for a
         given port.
@@ -747,7 +753,7 @@ class BrickMaster(
         return GetProtocol1BrickletName(*unpack_payload(payload, "B 3B 40s"))
 
     async def set_bricklet_xmc_flash_config(
-        self, config: int, parameter1: int, parameter2: int, data: bytes | Sequence[int]
+        self, *, config: int, parameter1: int, parameter2: int, data: bytes | Sequence[int]
     ) -> SetBrickletXMCFlashConfig:
         """
         This function is for internal use to flash the initial
@@ -773,7 +779,7 @@ class BrickMaster(
         return_value, return_data = unpack_payload(payload, "I 60B")
         return SetBrickletXMCFlashConfig(return_value, tuple(return_data))
 
-    async def set_bricklet_xmc_flash_data(self, data: bytes | Sequence[int]) -> int:
+    async def set_bricklet_xmc_flash_data(self, *, data: bytes | Sequence[int]) -> int:
         """
         This function is for internal use to flash the initial
         bootstrapper and bootloader to the Bricklets.
@@ -797,7 +803,7 @@ class BrickMaster(
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def set_bricklets_enabled(self, bricklets_enabled: bool, response_expected: bool = True) -> None:
+    async def set_bricklets_enabled(self, *, bricklets_enabled: bool, response_expected: bool = True) -> None:
         """
         This function is only available in Master Brick hardware version >= 3.0.
 

@@ -29,12 +29,12 @@ async def run_example(brick: BrickHATZero) -> None:
 
         # Enable the callbacks of the sids [0] with a period of 1 s
         for sid in [0]:
-            await brick.set_callback_configuration(sid, period=1)
-            print(f"Callback configuration of sid {sid}:", await brick.get_callback_configuration(sid))
+            await brick.set_callback_configuration(sid=sid, period=1)
+            print(f"Callback configuration of sid {sid}:", await brick.get_callback_configuration(sid=sid))
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         # Disable the callbacks
         for sid in [0]:
-            await brick.set_callback_configuration(sid)
+            await brick.set_callback_configuration(sid=sid)
     finally:
         callback_task.cancel()
 

@@ -167,7 +167,7 @@ class BrickletDMX(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
             CallbackID.FRAME: StreamAssembler(),
         }
 
-    async def set_dmx_mode(self, dmx_mode: DMXMode | int = DMXMode.MASTER, response_expected: bool = True) -> None:
+    async def set_dmx_mode(self, *, dmx_mode: DMXMode | int = DMXMode.MASTER, response_expected: bool = True) -> None:
         """
         Sets the DMX mode to either master or slave.
 
@@ -328,7 +328,7 @@ class BrickletDMX(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         return ReadFrameResult(result.frame_number, bytes(data))
 
     async def set_frame_duration(
-        self, frame_duration: Duration = Decimal("0.1"), response_expected: bool = True
+        self, *, frame_duration: Duration = Decimal("0.1"), response_expected: bool = True
     ) -> None:
         """
         Sets the duration of a frame.
@@ -375,6 +375,7 @@ class BrickletDMX(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
 
     async def set_communication_led_config(
         self,
+        *,
         config: CommunicationLEDConfig | int = CommunicationLEDConfig.SHOW_COMMUNICATION,
         response_expected: bool = True,
     ) -> None:
@@ -403,7 +404,7 @@ class BrickletDMX(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         return CommunicationLEDConfig(unpack_payload(payload, "B"))
 
     async def set_error_led_config(
-        self, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_ERROR, response_expected: bool = True
+        self, *, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_ERROR, response_expected: bool = True
     ) -> None:
         """
         Sets the error LED configuration.
@@ -434,6 +435,7 @@ class BrickletDMX(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
 
     async def set_frame_callback_config(
         self,
+        *,
         frame_started_callback_enabled: bool = True,
         frame_available_callback_enabled: bool = True,
         frame_callback_enabled: bool = False,

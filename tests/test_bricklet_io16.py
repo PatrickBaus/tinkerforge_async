@@ -27,39 +27,45 @@ OutputConfiguration = BrickletIO16.OutputConfiguration
 EdgeType = BrickletIO16.EdgeType
 
 CALLS = [
-    Call("set_port", FunctionID.SET_PORT, (Port.A, 0b10101010), sent=("c B", (b"a", 0b10101010))),
+    Call("set_port", FunctionID.SET_PORT, {"port": Port.A, "value_mask": 0b10101010}, sent=("c B", (b"a", 0b10101010))),
     # The port may be given as a string in upper or lower case
-    Call("set_port", FunctionID.SET_PORT, ("B", 255, False), sent=("c B", (b"b", 255)), response_expected=False),
-    Call("get_port", FunctionID.GET_PORT, (Port.B,), sent=("c", (b"b",)), reply=("B", (0b1111,)), result=0b1111),
-    Call("get_port", FunctionID.GET_PORT, ("a",), sent=("c", (b"a",)), reply=("B", (0,)), result=0),
+    Call(
+        "set_port",
+        FunctionID.SET_PORT,
+        {"port": "B", "value_mask": 255, "response_expected": False},
+        sent=("c B", (b"b", 255)),
+        response_expected=False,
+    ),
+    Call("get_port", FunctionID.GET_PORT, {"port": Port.B}, sent=("c", (b"b",)), reply=("B", (0b1111,)), result=0b1111),
+    Call("get_port", FunctionID.GET_PORT, {"port": "a"}, sent=("c", (b"a",)), reply=("B", (0,)), result=0),
     Call(
         "set_port_configuration",
         FunctionID.SET_PORT_CONFIGURATION,
-        (Port.A, 0b11, Direction.IN),
+        {"port": Port.A, "selection_mask": 0b11, "direction": Direction.IN},
         sent=("c B c !", (b"a", 0b11, b"i", False)),
     ),
     Call(
         "set_port_configuration",
         FunctionID.SET_PORT_CONFIGURATION,
-        ("b", 255, "i", InputConfiguration.PULL_UP),
+        {"port": "b", "selection_mask": 255, "direction": "i", "value": InputConfiguration.PULL_UP},
         sent=("c B c !", (b"b", 255, b"i", True)),
     ),
     Call(
         "set_port_configuration",
         FunctionID.SET_PORT_CONFIGURATION,
-        ("b", 1, "o", OutputConfiguration.LOW),
+        {"port": "b", "selection_mask": 1, "direction": "o", "value": OutputConfiguration.LOW},
         sent=("c B c !", (b"b", 1, b"o", False)),
     ),
     Call(
         "set_port_configuration",
         FunctionID.SET_PORT_CONFIGURATION,
-        ("a", 1, Direction.OUT, True),
+        {"port": "a", "selection_mask": 1, "direction": Direction.OUT, "value": True},
         sent=("c B c !", (b"a", 1, b"o", True)),
     ),
     Call(
         "get_port_configuration",
         FunctionID.GET_PORT_CONFIGURATION,
-        (Port.A,),
+        {"port": Port.A},
         sent=("c", (b"a",)),
         reply=("B B", (0b1100, 0b0101)),
         result=GetPortConfiguration(0b1100, 0b0101),
@@ -67,36 +73,55 @@ CALLS = [
     Call(
         "get_port_configuration",
         FunctionID.GET_PORT_CONFIGURATION,
-        ("B",),
+        {"port": "B"},
         sent=("c", (b"b",)),
         reply=("B B", (0, 0)),
         result=GetPortConfiguration(0, 0),
     ),
     Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, sent=("I", (100,))),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (2,), sent=("I", (2000,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": 2}, sent=("I", (2000,))),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, reply=("I", (100,)), result=Decimal("0.1")),
-    Call("set_port_interrupt", FunctionID.SET_PORT_INTERRUPT, (Port.A, 0b11), sent=("c B", (b"a", 0b11))),
-    Call("set_port_interrupt", FunctionID.SET_PORT_INTERRUPT, ("b", 0), sent=("c B", (b"b", 0))),
     Call(
-        "get_port_interrupt", FunctionID.GET_PORT_INTERRUPT, (Port.A,), sent=("c", (b"a",)), reply=("B", (3,)), result=3
+        "set_port_interrupt",
+        FunctionID.SET_PORT_INTERRUPT,
+        {"port": Port.A, "interrupt_mask": 0b11},
+        sent=("c B", (b"a", 0b11)),
     ),
-    Call("get_port_interrupt", FunctionID.GET_PORT_INTERRUPT, ("b",), sent=("c", (b"b",)), reply=("B", (0,)), result=0),
+    Call(
+        "set_port_interrupt", FunctionID.SET_PORT_INTERRUPT, {"port": "b", "interrupt_mask": 0}, sent=("c B", (b"b", 0))
+    ),
+    Call(
+        "get_port_interrupt",
+        FunctionID.GET_PORT_INTERRUPT,
+        {"port": Port.A},
+        sent=("c", (b"a",)),
+        reply=("B", (3,)),
+        result=3,
+    ),
+    Call(
+        "get_port_interrupt",
+        FunctionID.GET_PORT_INTERRUPT,
+        {"port": "b"},
+        sent=("c", (b"b",)),
+        reply=("B", (0,)),
+        result=0,
+    ),
     Call(
         "set_port_monoflop",
         FunctionID.SET_PORT_MONOFLOP,
-        (Port.A, 0b11, 0b01, Decimal("1.5")),
+        {"port": Port.A, "selection_mask": 0b11, "value_mask": 0b01, "time": Decimal("1.5")},
         sent=("c B B I", (b"a", 0b11, 0b01, 1500)),
     ),
     Call(
         "set_port_monoflop",
         FunctionID.SET_PORT_MONOFLOP,
-        ("b", 255, 0, 0),
+        {"port": "b", "selection_mask": 255, "value_mask": 0, "time": 0},
         sent=("c B B I", (b"b", 255, 0, 0)),
     ),
     Call(
         "get_port_monoflop",
         FunctionID.GET_PORT_MONOFLOP,
-        (Port.A, 7),
+        {"port": Port.A, "pin": 7},
         sent=("c B", (b"a", 7)),
         reply=("B I I", (1, 1500, 500)),
         result=GetPortMonoflop(1, Decimal("1.5"), Decimal("0.5")),
@@ -104,7 +129,7 @@ CALLS = [
     Call(
         "get_port_monoflop",
         FunctionID.GET_PORT_MONOFLOP,
-        ("b", 0),
+        {"port": "b", "pin": 0},
         sent=("c B", (b"b", 0)),
         reply=("B I I", (0, 0, 0)),
         result=GetPortMonoflop(0, Decimal(0), Decimal(0)),
@@ -112,24 +137,43 @@ CALLS = [
     Call(
         "set_selected_values",
         FunctionID.SET_SELECTED_VALUES,
-        (Port.A, 0b11, 0b01),
+        {"port": Port.A, "selection_mask": 0b11, "value_mask": 0b01},
         sent=("c B B", (b"a", 0b11, 0b01)),
     ),
-    Call("set_selected_values", FunctionID.SET_SELECTED_VALUES, ("b", 255, 255), sent=("c B B", (b"b", 255, 255))),
-    Call("get_edge_count", FunctionID.GET_EDGE_COUNT, (0,), sent=("B !", (0, False)), reply=("I", (42,)), result=42),
-    Call("get_edge_count", FunctionID.GET_EDGE_COUNT, (1, True), sent=("B !", (1, True)), reply=("I", (0,)), result=0),
-    Call("set_edge_count_config", FunctionID.SET_EDGE_COUNT_CONFIG, (0,), sent=("B B B", (0, 0, 100))),
+    Call(
+        "set_selected_values",
+        FunctionID.SET_SELECTED_VALUES,
+        {"port": "b", "selection_mask": 255, "value_mask": 255},
+        sent=("c B B", (b"b", 255, 255)),
+    ),
+    Call(
+        "get_edge_count", FunctionID.GET_EDGE_COUNT, {"pin": 0}, sent=("B !", (0, False)), reply=("I", (42,)), result=42
+    ),
+    Call(
+        "get_edge_count",
+        FunctionID.GET_EDGE_COUNT,
+        {"pin": 1, "reset_counter": True},
+        sent=("B !", (1, True)),
+        reply=("I", (0,)),
+        result=0,
+    ),
+    Call("set_edge_count_config", FunctionID.SET_EDGE_COUNT_CONFIG, {"pin": 0}, sent=("B B B", (0, 0, 100))),
     Call(
         "set_edge_count_config",
         FunctionID.SET_EDGE_COUNT_CONFIG,
-        (1, EdgeType.BOTH, Decimal("0.255")),
+        {"pin": 1, "edge_type": EdgeType.BOTH, "debounce": Decimal("0.255")},
         sent=("B B B", (1, 2, 255)),
     ),
-    Call("set_edge_count_config", FunctionID.SET_EDGE_COUNT_CONFIG, (1, 1, 0), sent=("B B B", (1, 1, 0))),
+    Call(
+        "set_edge_count_config",
+        FunctionID.SET_EDGE_COUNT_CONFIG,
+        {"pin": 1, "edge_type": 1, "debounce": 0},
+        sent=("B B B", (1, 1, 0)),
+    ),
     Call(
         "get_edge_count_config",
         FunctionID.GET_EDGE_COUNT_CONFIG,
-        (1,),
+        {"pin": 1},
         sent=("B", (1,)),
         reply=("B B", (1, 100)),
         result=GetEdgeCountConfiguration(EdgeType.FALLING, Decimal("0.1")),
@@ -137,40 +181,40 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_port", ("c", 0)),
-    ("set_port", ("a", -1)),
-    ("set_port", ("a", 256)),
-    ("set_port", ("a", 1.0)),
-    ("get_port", ("c",)),
-    ("set_port_configuration", ("c", 0, "i")),
-    ("set_port_configuration", ("a", -1, "i")),
-    ("set_port_configuration", ("a", 256, "i")),
-    ("set_port_configuration", ("a", 0, "x")),
-    ("get_port_configuration", ("c",)),
-    ("set_debounce_period", (-1,)),
-    ("set_port_interrupt", ("c", 0)),
-    ("set_port_interrupt", ("a", -1)),
-    ("set_port_interrupt", ("a", 256)),
-    ("get_port_interrupt", ("c",)),
-    ("set_port_monoflop", ("c", 0, 0, 1)),
-    ("set_port_monoflop", ("a", 256, 0, 1)),
-    ("set_port_monoflop", ("a", 0, 256, 1)),
-    ("set_port_monoflop", ("a", 0, 0, -1)),
-    ("get_port_monoflop", ("c", 0)),
-    ("get_port_monoflop", ("a", 8)),
-    ("get_port_monoflop", ("a", -1)),
-    ("set_selected_values", ("c", 0, 0)),
-    ("set_selected_values", ("a", 256, 0)),
-    ("set_selected_values", ("a", 0, 256)),
-    ("get_edge_count", (2,)),
-    ("set_edge_count_config", (2,)),
-    ("set_edge_count_config", (0, 3)),
-    ("set_edge_count_config", (0, 0, -1)),
-    ("set_edge_count_config", (0, 0, Decimal("0.256"))),
-    ("get_edge_count_config", (2,)),
+    ("set_port", {"port": "c", "value_mask": 0}),
+    ("set_port", {"port": "a", "value_mask": -1}),
+    ("set_port", {"port": "a", "value_mask": 256}),
+    ("set_port", {"port": "a", "value_mask": 1.0}),
+    ("get_port", {"port": "c"}),
+    ("set_port_configuration", {"port": "c", "selection_mask": 0, "direction": "i"}),
+    ("set_port_configuration", {"port": "a", "selection_mask": -1, "direction": "i"}),
+    ("set_port_configuration", {"port": "a", "selection_mask": 256, "direction": "i"}),
+    ("set_port_configuration", {"port": "a", "selection_mask": 0, "direction": "x"}),
+    ("get_port_configuration", {"port": "c"}),
+    ("set_debounce_period", {"debounce_period": -1}),
+    ("set_port_interrupt", {"port": "c", "interrupt_mask": 0}),
+    ("set_port_interrupt", {"port": "a", "interrupt_mask": -1}),
+    ("set_port_interrupt", {"port": "a", "interrupt_mask": 256}),
+    ("get_port_interrupt", {"port": "c"}),
+    ("set_port_monoflop", {"port": "c", "selection_mask": 0, "value_mask": 0, "time": 1}),
+    ("set_port_monoflop", {"port": "a", "selection_mask": 256, "value_mask": 0, "time": 1}),
+    ("set_port_monoflop", {"port": "a", "selection_mask": 0, "value_mask": 256, "time": 1}),
+    ("set_port_monoflop", {"port": "a", "selection_mask": 0, "value_mask": 0, "time": -1}),
+    ("get_port_monoflop", {"port": "c", "pin": 0}),
+    ("get_port_monoflop", {"port": "a", "pin": 8}),
+    ("get_port_monoflop", {"port": "a", "pin": -1}),
+    ("set_selected_values", {"port": "c", "selection_mask": 0, "value_mask": 0}),
+    ("set_selected_values", {"port": "a", "selection_mask": 256, "value_mask": 0}),
+    ("set_selected_values", {"port": "a", "selection_mask": 0, "value_mask": 256}),
+    ("get_edge_count", {"pin": 2}),
+    ("set_edge_count_config", {"pin": 2}),
+    ("set_edge_count_config", {"pin": 0, "edge_type": 3}),
+    ("set_edge_count_config", {"pin": 0, "edge_type": 0, "debounce": -1}),
+    ("set_edge_count_config", {"pin": 0, "edge_type": 0, "debounce": Decimal("0.256")}),
+    ("get_edge_count_config", {"pin": 2}),
     # The sids are the pins 0 to 15
-    ("set_callback_configuration", (16,)),
-    ("get_callback_configuration", (-1,)),
+    ("set_callback_configuration", {"sid": 16}),
+    ("get_callback_configuration", {"sid": -1}),
 ]
 
 
@@ -207,7 +251,7 @@ def test_set_callback_configuration(  # pylint: disable=too-many-arguments,too-m
 ) -> None:
     """A period other than 0 enables the interrupt of the pin. The interrupts have neither a period nor thresholds."""
     connection.reply(FunctionID.GET_PORT_INTERRUPT, "B", old_mask)
-    run(bricklet.set_callback_configuration(sid, period))
+    run(bricklet.set_callback_configuration(sid=sid, period=period))
     assert connection.requests == [
         request(FunctionID.GET_PORT_INTERRUPT, "c", port),
         request(FunctionID.SET_PORT_INTERRUPT, "c B", port, new_mask),
@@ -223,7 +267,7 @@ def test_get_callback_configuration(  # pylint: disable=too-many-arguments,too-m
 ) -> None:
     """The period is 1, if the interrupt of the pin is enabled."""
     connection.reply(FunctionID.GET_PORT_INTERRUPT, "B", mask)
-    assert run(bricklet.get_callback_configuration(sid)) == AdvancedCallbackConfiguration(
+    assert run(bricklet.get_callback_configuration(sid=sid)) == AdvancedCallbackConfiguration(
         Decimal(int(enabled)), False, None, None, None
     )
     assert connection.requests == [request(FunctionID.GET_PORT_INTERRUPT, "c", port)]

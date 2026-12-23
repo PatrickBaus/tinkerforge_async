@@ -165,7 +165,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             MILLI_VOLT.to_si(input_voltage),
         )
 
-    async def set_enable(self, servo_channel: int, enable: bool = False, response_expected: bool = True) -> None:
+    async def set_enable(self, *, servo_channel: int, enable: bool = False, response_expected: bool = True) -> None:
         """
         Enables a servo channel (0 to 9). If a servo is enabled, the configured position,
         velocity, acceleration, etc. are applied immediately.
@@ -179,7 +179,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             response_expected=response_expected,
         )
 
-    async def get_enabled(self, servo_channel: int) -> bool:
+    async def get_enabled(self, *, servo_channel: int) -> bool:
         """
         Returns *true* if the specified servo channel is enabled, *false* otherwise.
         """
@@ -193,7 +193,9 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_position(self, servo_channel: int, position: float | Decimal, response_expected: bool = True) -> None:
+    async def set_position(
+        self, *, servo_channel: int, position: float | Decimal, response_expected: bool = True
+    ) -> None:
         """
         Sets the position in °/100 for the specified servo channel.
 
@@ -217,7 +219,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             response_expected=response_expected,
         )
 
-    async def get_position(self, servo_channel: int) -> Decimal:
+    async def get_position(self, *, servo_channel: int) -> Decimal:
         """
         Returns the position of the specified servo channel as set by :func:`set_position`.
 
@@ -233,7 +235,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         )
         return CENTI_DEGREE.to_si(unpack_payload(payload, "h"))
 
-    async def get_current_position(self, servo_channel: int) -> Decimal:
+    async def get_current_position(self, *, servo_channel: int) -> Decimal:
         """
         Returns the *current* position of the specified servo channel. This may not be the
         value of :func:`set_position` if the servo is currently approaching a
@@ -251,7 +253,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         )
         return CENTI_DEGREE.to_si(unpack_payload(payload, "h"))
 
-    async def get_current_velocity(self, servo_channel: int) -> Decimal:
+    async def get_current_velocity(self, *, servo_channel: int) -> Decimal:
         """
         Returns the *current* velocity of the specified servo channel. This may not be the
         velocity specified by :func:`set_motion_configuration`. if the servo is
@@ -271,6 +273,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
 
     async def set_motion_configuration(
         self,
+        *,
         servo_channel: int,
         velocity: float | Decimal = 1000,
         acceleration: float | Decimal = 500,
@@ -304,7 +307,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             response_expected=response_expected,
         )
 
-    async def get_motion_configuration(self, servo_channel: int) -> GetMotionConfiguration:
+    async def get_motion_configuration(self, *, servo_channel: int) -> GetMotionConfiguration:
         """
         Returns the motion configuration as set by :func:`set_motion_configuration`.
 
@@ -328,6 +331,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
 
     async def set_pulse_width(
         self,
+        *,
         servo_channel: int,
         minimum: float | Decimal = Decimal("0.001"),
         maximum: float | Decimal = Decimal("0.002"),
@@ -367,7 +371,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             response_expected=response_expected,
         )
 
-    async def get_pulse_width(self, servo_channel: int) -> GetPulseWidth:
+    async def get_pulse_width(self, *, servo_channel: int) -> GetPulseWidth:
         """
         Returns the minimum and maximum pulse width for the specified servo channel as set by
         :func:`set_pulse_width`.
@@ -387,6 +391,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
 
     async def set_degree(
         self,
+        *,
         servo_channel: int,
         minimum: float | Decimal = -90,
         maximum: float | Decimal = 90,
@@ -439,7 +444,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             response_expected=response_expected,
         )
 
-    async def get_degree(self, servo_channel: int) -> GetDegree:
+    async def get_degree(self, *, servo_channel: int) -> GetDegree:
         """
         Returns the minimum and maximum degree for the specified servo channel as set by
         :func:`set_degree`.
@@ -458,7 +463,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         return GetDegree(CENTI_DEGREE.to_si(minimum), CENTI_DEGREE.to_si(maximum))
 
     async def set_period(
-        self, servo_channel: int, period: float | Decimal = Decimal("0.0195"), response_expected: bool = True
+        self, *, servo_channel: int, period: float | Decimal = Decimal("0.0195"), response_expected: bool = True
     ) -> None:
         """
         Sets the period of the specified servo channel in µs.
@@ -488,7 +493,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             response_expected=response_expected,
         )
 
-    async def get_period(self, servo_channel: int) -> Decimal:
+    async def get_period(self, *, servo_channel: int) -> Decimal:
         """
         Returns the period for the specified servo channel as set by :func:`set_period`.
         """
@@ -502,7 +507,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         )
         return MICRO_SECOND.to_si(unpack_payload(payload, "I"))
 
-    async def get_servo_current(self, servo_channel: int) -> Decimal:
+    async def get_servo_current(self, *, servo_channel: int) -> Decimal:
         """
         Returns the current consumption of the specified servo channel in A.
 
@@ -519,7 +524,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         return MILLI_AMPERE.to_si(unpack_payload(payload, "H"))
 
     async def set_servo_current_configuration(
-        self, servo_channel: int, averaging_duration: Duration = Decimal("0.255"), response_expected: bool = True
+        self, *, servo_channel: int, averaging_duration: Duration = Decimal("0.255"), response_expected: bool = True
     ) -> None:
         """
         Sets the averaging duration of the current measurement for the specified servo channel in ms.
@@ -537,7 +542,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             response_expected=response_expected,
         )
 
-    async def get_servo_current_configuration(self, servo_channel: int) -> Decimal:
+    async def get_servo_current_configuration(self, *, servo_channel: int) -> Decimal:
         """
         Returns the servo current configuration for the specified servo channel as set
         by :func:`set_servo_current_configuration`.
@@ -555,7 +560,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         return ms_to_seconds(unpack_payload(payload, "B"))
 
     async def set_input_voltage_configuration(
-        self, averaging_duration: Duration = Decimal("0.255"), response_expected: bool = True
+        self, *, averaging_duration: Duration = Decimal("0.255"), response_expected: bool = True
     ) -> None:
         """
         Sets the averaging duration of the input voltage measurement for the specified servo channel in ms.
@@ -605,7 +610,9 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_current_calibration(self, offset: Sequence[float | Decimal], response_expected: bool = True) -> None:
+    async def set_current_calibration(
+        self, *, offset: Sequence[float | Decimal], response_expected: bool = True
+    ) -> None:
         """
         Sets an offset value (in A) for each channel.
 
@@ -633,7 +640,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         return tuple(MILLI_AMPERE.to_si(item) for item in unpack_payload(payload, "10h"))
 
     async def set_position_reached_callback_configuration(
-        self, servo_channel: int, enabled: bool = False, response_expected: bool = True
+        self, *, servo_channel: int, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         Enable/Disable :attr:`CallbackID.POSITION_REACHED` callback.
@@ -647,7 +654,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             response_expected=response_expected,
         )
 
-    async def get_position_reached_callback_configuration(self, servo_channel: int) -> bool:
+    async def get_position_reached_callback_configuration(self, *, servo_channel: int) -> bool:
         """
         Returns the callback configuration as set by
         :func:`set_position_reached_callback_configuration`.

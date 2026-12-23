@@ -42,7 +42,11 @@ def test_barometer_v2_temperature_threshold_is_sent_in_raw_units() -> None:
     """283.15 K is raw 1000, the default maximum 273.15 K is the device default 0."""
     ipcon = fake_ipcon()
     device = BrickletBarometerV2(1, ipcon)
-    asyncio.run(device.set_temperature_callback_configuration(0, False, ">", Decimal("283.15")))
+    asyncio.run(
+        device.set_temperature_callback_configuration(
+            period=0, value_has_to_change=False, option=">", minimum=Decimal("283.15")
+        )
+    )
     assert struct.unpack("<I?cii", sent_payload(ipcon)) == (0, False, b">", 1000, 0)
 
 
@@ -57,7 +61,7 @@ def test_barometer_v2_generic_configuration_defaults() -> None:
     """The default thresholds of every sid are the raw value 0."""
     for sid in (0, 1, 2):
         ipcon = fake_ipcon()
-        asyncio.run(BrickletBarometerV2(1, ipcon).set_callback_configuration(sid, 1))
+        asyncio.run(BrickletBarometerV2(1, ipcon).set_callback_configuration(sid=sid, period=1))
         assert struct.unpack("<I?cii", sent_payload(ipcon)) == (1000, False, b"x", 0, 0), sid
 
 

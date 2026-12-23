@@ -125,15 +125,16 @@ class BrickletDistanceIRV2(BrickletWithMCU):  # pylint: disable=too-many-public-
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -147,15 +148,21 @@ class BrickletDistanceIRV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_distance(self) -> Decimal:
         """
@@ -170,8 +177,9 @@ class BrickletDistanceIRV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
         return MILLI_METER.to_si(unpack_payload(payload, "H"))
 
-    async def set_distance_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_distance_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -259,8 +267,9 @@ class BrickletDistanceIRV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def set_analog_value_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_analog_value_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -325,7 +334,7 @@ class BrickletDistanceIRV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
 
     async def set_moving_average_configuration(
-        self, moving_average_length: int = 25, response_expected: bool = True
+        self, *, moving_average_length: int = 25, response_expected: bool = True
     ) -> None:
         """
         Sets the length of a `moving averaging <https://en.wikipedia.org/wiki/Moving_average>`__
@@ -357,7 +366,7 @@ class BrickletDistanceIRV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         return cast(int, unpack_payload(payload, "H"))
 
     async def set_distance_led_config(
-        self, config: DistanceLEDConfig | int = DistanceLEDConfig.SHOW_DISTANCE, response_expected: bool = True
+        self, *, config: DistanceLEDConfig | int = DistanceLEDConfig.SHOW_DISTANCE, response_expected: bool = True
     ) -> None:
         """
         Configures the distance LED to be either turned off, turned on, blink in
@@ -379,7 +388,7 @@ class BrickletDistanceIRV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
         return DistanceLEDConfig(unpack_payload(payload, "B"))
 
-    async def set_sensor_type(self, sensor: SensorType | int, response_expected: bool = True) -> None:
+    async def set_sensor_type(self, *, sensor: SensorType | int, response_expected: bool = True) -> None:
         """
         Sets the sensor type.
 

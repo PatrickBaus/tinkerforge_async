@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_oled_128x64 import BrickletOLED128x64, GetDispla
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, chunk, read_events, request, run, summary
 
 DEVICE = BrickletOLED128x64
 FunctionID = BrickletOLED128x64.FunctionID
@@ -45,11 +45,16 @@ CALLS: list[Call] = [
     ),
     Call("clear_display", FunctionID.CLEAR_DISPLAY, ()),
     Call("clear_display", FunctionID.CLEAR_DISPLAY, (False,), response_expected=False),
-    Call("set_display_configuration", FunctionID.SET_DISPLAY_CONFIGURATION, (3, True), sent=("B !", (3, True))),
     Call(
         "set_display_configuration",
         FunctionID.SET_DISPLAY_CONFIGURATION,
-        (3, True, False),
+        {"contrast": 3, "invert": True},
+        sent=("B !", (3, True)),
+    ),
+    Call(
+        "set_display_configuration",
+        FunctionID.SET_DISPLAY_CONFIGURATION,
+        {"contrast": 3, "invert": True, "response_expected": False},
         sent=("B !", (3, True)),
         response_expected=False,
     ),
@@ -70,13 +75,13 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write", (([i % 256 for i in range(64)])[:-1],)),
     ("new_window", (128, 3, 3, 3)),
     ("new_window", (3, 128, 3, 3)),
     ("new_window", (3, 3, 8, 3)),
     ("new_window", (3, 3, 3, 8)),
-    ("set_display_configuration", (256, True)),
+    ("set_display_configuration", {"contrast": 256, "invert": True}),
     ("write_line", (8, 3, "abc")),
     ("write_line", (3, 26, "abc")),
     ("write_line", (3, 3, "aaaaaaaaaaaaaaaaaaaaaaaaaaa")),

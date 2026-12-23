@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallba
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletIndustrialDual020mA
 FunctionID = BrickletIndustrialDual020mA.FunctionID
@@ -31,24 +31,31 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"CURRENT": 10, "CURRENT_REACHED": 11}
 
 CALLS: list[Call] = [
-    Call("get_current", FunctionID.GET_CURRENT, (1,), sent=("B", (1,)), reply=("i", (3,)), result=Decimal("3E-9")),
+    Call(
+        "get_current",
+        FunctionID.GET_CURRENT,
+        {"sensor": 1},
+        sent=("B", (1,)),
+        reply=("i", (3,)),
+        result=Decimal("3E-9"),
+    ),
     Call(
         "set_current_callback_period",
         FunctionID.SET_CURRENT_CALLBACK_PERIOD,
-        (1, Decimal("0.003")),
+        {"sensor": 1, "period": Decimal("0.003")},
         sent=("B I", (1, 3)),
     ),
     Call(
         "set_current_callback_period",
         FunctionID.SET_CURRENT_CALLBACK_PERIOD,
-        (1, Decimal("0.003"), False),
+        {"sensor": 1, "period": Decimal("0.003"), "response_expected": False},
         sent=("B I", (1, 3)),
         response_expected=False,
     ),
     Call(
         "get_current_callback_period",
         FunctionID.GET_CURRENT_CALLBACK_PERIOD,
-        (1,),
+        {"sensor": 1},
         sent=("B", (1,)),
         reply=("I", (3,)),
         result=Decimal("0.003"),
@@ -56,63 +63,85 @@ CALLS: list[Call] = [
     Call(
         "set_current_callback_threshold",
         FunctionID.SET_CURRENT_CALLBACK_THRESHOLD,
-        (1, "o", Decimal("3E-9"), Decimal("3E-9")),
+        {"sensor": 1, "option": "o", "minimum": Decimal("3E-9"), "maximum": Decimal("3E-9")},
         sent=("B c i i", (1, "o", 3, 3)),
     ),
     Call(
         "set_current_callback_threshold",
         FunctionID.SET_CURRENT_CALLBACK_THRESHOLD,
-        (1, "o", Decimal("3E-9"), Decimal("3E-9"), False),
+        {
+            "sensor": 1,
+            "option": "o",
+            "minimum": Decimal("3E-9"),
+            "maximum": Decimal("3E-9"),
+            "response_expected": False,
+        },
         sent=("B c i i", (1, "o", 3, 3)),
         response_expected=False,
     ),
     Call(
         "get_current_callback_threshold",
         FunctionID.GET_CURRENT_CALLBACK_THRESHOLD,
-        (1,),
+        {"sensor": 1},
         sent=("B", (1,)),
         reply=("c i i", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("4E-9"), Decimal("5E-9")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("set_sample_rate", FunctionID.SET_SAMPLE_RATE, (DEVICE.SampleRate.SAMPLE_RATE_4_SPS,), sent=("B", (3,))),
+    Call(
+        "set_sample_rate", FunctionID.SET_SAMPLE_RATE, {"rate": DEVICE.SampleRate.SAMPLE_RATE_4_SPS}, sent=("B", (3,))
+    ),
     Call(
         "set_sample_rate",
         FunctionID.SET_SAMPLE_RATE,
-        (DEVICE.SampleRate.SAMPLE_RATE_4_SPS, False),
+        {"rate": DEVICE.SampleRate.SAMPLE_RATE_4_SPS, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
     Call(
         "get_sample_rate", FunctionID.GET_SAMPLE_RATE, (), reply=("B", (3,)), result=DEVICE.SampleRate.SAMPLE_RATE_4_SPS
     ),
-    Call("get_value", FunctionID.GET_CURRENT, (0,), sent=("B", (0,)), reply=("i", (3,)), result=Decimal("3E-9")),
-    Call("get_value", FunctionID.GET_CURRENT, (1,), sent=("B", (1,)), reply=("i", (3,)), result=Decimal("3E-9")),
+    Call("get_value", FunctionID.GET_CURRENT, {"sid": 0}, sent=("B", (0,)), reply=("i", (3,)), result=Decimal("3E-9")),
+    Call("get_value", FunctionID.GET_CURRENT, {"sid": 1}, sent=("B", (1,)), reply=("i", (3,)), result=Decimal("3E-9")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("get_current", (2,)),
-    ("set_current_callback_period", (2, Decimal("0.003"))),
-    ("set_current_callback_period", (1, Decimal("4294967.296"))),
-    ("get_current_callback_period", (2,)),
-    ("set_current_callback_threshold", (2, "o", Decimal("3E-9"), Decimal("3E-9"))),
-    ("set_current_callback_threshold", (1, "?", Decimal("3E-9"), Decimal("3E-9"))),
-    ("set_current_callback_threshold", (1, "o", Decimal("2.147483648"), Decimal("3E-9"))),
-    ("set_current_callback_threshold", (1, "o", Decimal("3E-9"), Decimal("2.147483648"))),
-    ("get_current_callback_threshold", (2,)),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_sample_rate", (12345,)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("get_current", {"sensor": 2}),
+    ("set_current_callback_period", {"sensor": 2, "period": Decimal("0.003")}),
+    ("set_current_callback_period", {"sensor": 1, "period": Decimal("4294967.296")}),
+    ("get_current_callback_period", {"sensor": 2}),
+    (
+        "set_current_callback_threshold",
+        {"sensor": 2, "option": "o", "minimum": Decimal("3E-9"), "maximum": Decimal("3E-9")},
+    ),
+    (
+        "set_current_callback_threshold",
+        {"sensor": 1, "option": "?", "minimum": Decimal("3E-9"), "maximum": Decimal("3E-9")},
+    ),
+    (
+        "set_current_callback_threshold",
+        {"sensor": 1, "option": "o", "minimum": Decimal("2.147483648"), "maximum": Decimal("3E-9")},
+    ),
+    (
+        "set_current_callback_threshold",
+        {"sensor": 1, "option": "o", "minimum": Decimal("3E-9"), "maximum": Decimal("2.147483648")},
+    ),
+    ("get_current_callback_threshold", {"sensor": 2}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
+    ("set_sample_rate", {"rate": 12345}),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 
@@ -138,7 +167,16 @@ class TestRequests(DeviceTests):
 
 def test_callback_configuration_of_sid_0(device: BrickletIndustrialDual020mA, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(0, 1, True, Threshold.OUTSIDE, Decimal("3E-9"), Decimal("4E-9")))
+    run(
+        device.set_callback_configuration(
+            sid=0,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("3E-9"),
+            maximum=Decimal("4E-9"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_CURRENT_CALLBACK_PERIOD, "B I", *(0, 1000)),
@@ -149,14 +187,23 @@ def test_callback_configuration_of_sid_0(device: BrickletIndustrialDual020mA, co
     connection.requests.clear()
     connection.reply(FunctionID.GET_CURRENT_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_CURRENT_CALLBACK_THRESHOLD, "c i i", "o", 3, 4)
-    assert run(device.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("3E-9"), Decimal("4E-9")
     )
 
 
 def test_callback_configuration_of_sid_1(device: BrickletIndustrialDual020mA, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(1, 1, True, Threshold.OUTSIDE, Decimal("3E-9"), Decimal("4E-9")))
+    run(
+        device.set_callback_configuration(
+            sid=1,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("3E-9"),
+            maximum=Decimal("4E-9"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_CURRENT_CALLBACK_PERIOD, "B I", *(1, 1000)),
@@ -167,7 +214,7 @@ def test_callback_configuration_of_sid_1(device: BrickletIndustrialDual020mA, co
     connection.requests.clear()
     connection.reply(FunctionID.GET_CURRENT_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_CURRENT_CALLBACK_THRESHOLD, "c i i", "o", 3, 4)
-    assert run(device.get_callback_configuration(1)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=1)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("3E-9"), Decimal("4E-9")
     )
 

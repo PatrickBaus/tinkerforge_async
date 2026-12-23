@@ -159,13 +159,13 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
 
         self.api_version = (2, 0, 3)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
-    async def set_velocity(self, velocity: float | Decimal = 0, response_expected: bool = True) -> None:
+    async def set_velocity(self, *, velocity: float | Decimal = 0, response_expected: bool = True) -> None:
         """
         Sets the velocity of the motor. Whereas -32767 is full speed backward,
         0 is stop and 32767 is full speed forward. Depending on the
@@ -213,7 +213,10 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         return PERCENT_100_32767.to_si(unpack_payload(payload, "h"))
 
     async def set_acceleration(
-        self, acceleration: float | Decimal = Decimal("30.51850947599719229712820826"), response_expected: bool = True
+        self,
+        *,
+        acceleration: float | Decimal = Decimal("30.51850947599719229712820826"),
+        response_expected: bool = True,
     ) -> None:
         """
         Sets the acceleration of the motor. It is given in *velocity/s*. An
@@ -249,7 +252,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         )
         return PERCENT_PER_SECOND_100_32767.to_si(unpack_payload(payload, "H"))
 
-    async def set_pwm_frequency(self, frequency: float | Decimal = 15000, response_expected: bool = True) -> None:
+    async def set_pwm_frequency(self, *, frequency: float | Decimal = 15000, response_expected: bool = True) -> None:
         """
         Sets the frequency of the PWM with which the motor is driven.
         Often a high frequency
@@ -374,7 +377,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_minimum_voltage(self, voltage: float | Decimal = 6, response_expected: bool = True) -> None:
+    async def set_minimum_voltage(self, *, voltage: float | Decimal = 6, response_expected: bool = True) -> None:
         """
         Sets the minimum voltage, below which the :attr:`CallbackID.UNDER_VOLTAGE` callback
         is triggered. The minimum possible value that works with the DC Brick is 6V.
@@ -405,7 +408,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
     async def set_drive_mode(
-        self, mode: DriveMode | int = DriveMode.DRIVE_BRAKE, response_expected: bool = True
+        self, *, mode: DriveMode | int = DriveMode.DRIVE_BRAKE, response_expected: bool = True
     ) -> None:
         """
         Sets the drive mode. Possible modes are:
@@ -440,7 +443,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         )
         return DriveMode(unpack_payload(payload, "B"))
 
-    async def set_current_velocity_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_current_velocity_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets a period with which the :attr:`CallbackID.CURRENT_VELOCITY` callback is triggered.
         A period of 0 turns the callback off.
@@ -465,6 +468,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
 
     async def set_spitfp_baudrate_config(
         self,
+        *,
         enable_dynamic_baudrate: bool = True,
         minimum_dynamic_baudrate: int = 400000,
         response_expected: bool = True,
@@ -496,7 +500,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         enable_dynamic_baudrate, minimum_dynamic_baudrate = unpack_payload(payload, "! I")
         return GetSPITFPBaudrateConfig(enable_dynamic_baudrate, minimum_dynamic_baudrate)
 
-    async def get_send_timeout_count(self, communication_method: CommunicationMethod | int) -> int:
+    async def get_send_timeout_count(self, *, communication_method: CommunicationMethod | int) -> int:
         """
         Returns the timeout count for the different communication methods.
 
@@ -512,7 +516,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         return cast(int, unpack_payload(payload, "I"))
 
     async def set_spitfp_baudrate(
-        self, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
+        self, *, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
     ) -> None:
         """
         Sets the baudrate for a specific Bricklet port. If you want to increase the throughput of Bricklets you can
@@ -528,7 +532,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
             response_expected=response_expected,
         )
 
-    async def get_spitfp_baudrate(self, bricklet_port: Port | str) -> int:
+    async def get_spitfp_baudrate(self, *, bricklet_port: Port | str) -> int:
         """
         Returns the baudrate for a given Bricklet port, see :func:`set_spitfp_baudrate`.
         """
@@ -540,7 +544,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def get_spitfp_error_count(self, bricklet_port: Port | str) -> GetSPITFPErrorCount:
+    async def get_spitfp_error_count(self, *, bricklet_port: Port | str) -> GetSPITFPErrorCount:
         """
         Returns the error count for the communication between Brick and Bricklet. The errors counts are for errors that
         occur on the Brick side.
@@ -583,7 +587,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_protocol1_bricklet_name(self, port: Port | str) -> GetProtocol1BrickletName:
+    async def get_protocol1_bricklet_name(self, *, port: Port | str) -> GetProtocol1BrickletName:
         """
         Returns the firmware and protocol version and the name of the Bricklet for a given port.
         """

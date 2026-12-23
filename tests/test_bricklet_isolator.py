@@ -19,12 +19,14 @@ STATISTICS = ("I I H 8s", (1000, 2000, 2113, b"21"))
 
 CALLS = [
     Call("get_statistics", FunctionID.GET_STATISTICS, reply=STATISTICS, result=GetStatistics(1000, 2000, 2113, 58)),
-    Call("get_value", FunctionID.GET_STATISTICS, (0,), reply=STATISTICS, result=GetStatistics(1000, 2000, 2113, 58)),
+    Call(
+        "get_value", FunctionID.GET_STATISTICS, {"sid": 0}, reply=STATISTICS, result=GetStatistics(1000, 2000, 2113, 58)
+    ),
     Call("set_spitfp_baudrate_config", FunctionID.SET_SPITFP_BAUDRATE_CONFIG, sent=("! I", (True, 400000))),
     Call(
         "set_spitfp_baudrate_config",
         FunctionID.SET_SPITFP_BAUDRATE_CONFIG,
-        (False, 2000000, False),
+        {"enable_dynamic_baudrate": False, "minimum_dynamic_baudrate": 2000000, "response_expected": False},
         sent=("! I", (False, 2000000)),
         response_expected=False,
     ),
@@ -35,7 +37,7 @@ CALLS = [
         result=GetSPITFPBaudrateConfig(True, 400000),
     ),
     Call("set_spitfp_baudrate", FunctionID.SET_SPITFP_BAUDRATE, sent=("I", (1400000,))),
-    Call("set_spitfp_baudrate", FunctionID.SET_SPITFP_BAUDRATE, (400000,), sent=("I", (400000,))),
+    Call("set_spitfp_baudrate", FunctionID.SET_SPITFP_BAUDRATE, {"baudrate": 400000}, sent=("I", (400000,))),
     Call("get_spitfp_baudrate", FunctionID.GET_SPITFP_BAUDRATE, reply=("I", (1400000,)), result=1400000),
     Call(
         "get_isolator_spitfp_error_count",
@@ -51,14 +53,22 @@ CALLS = [
     Call(
         "set_statistics_callback_configuration",
         FunctionID.SET_STATISTICS_CALLBACK_CONFIGURATION,
-        (Decimal("0.5"), True),
+        {"period": Decimal("0.5"), "value_has_to_change": True},
         sent=("I !", (500, True)),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_STATISTICS_CALLBACK_CONFIGURATION,
         # option, minimum and maximum are ignored, because the statistics have no thresholds
-        (0, 2, True, "x", None, None, False),
+        {
+            "sid": 0,
+            "period": 2,
+            "value_has_to_change": True,
+            "option": "x",
+            "minimum": None,
+            "maximum": None,
+            "response_expected": False,
+        },
         sent=("I !", (2000, True)),
         response_expected=False,
     ),
@@ -71,18 +81,18 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_STATISTICS_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (0, False)),
         result=SimpleCallbackConfiguration(Decimal(0), False),
     ),
 ]
 
 REJECTED = [
-    ("set_statistics_callback_configuration", (-1,)),
+    ("set_statistics_callback_configuration", {"period": -1}),
     # There is only the sid 0
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

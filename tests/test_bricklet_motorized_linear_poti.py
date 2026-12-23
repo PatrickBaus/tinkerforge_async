@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletMotorizedLinearPoti
 FunctionID = BrickletMotorizedLinearPoti.FunctionID
@@ -34,13 +34,20 @@ CALLS: list[Call] = [
     Call(
         "set_position_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
         sent=("I ! c H H", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_position_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3, False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": 3,
+            "maximum": 3,
+            "response_expected": False,
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -54,13 +61,13 @@ CALLS: list[Call] = [
     Call(
         "set_motor_position",
         FunctionID.SET_MOTOR_POSITION,
-        (3, DEVICE.DriveMode.SMOOTH, True),
+        {"position": 3, "drive_mode": DEVICE.DriveMode.SMOOTH, "hold_position": True},
         sent=("H B !", (3, 1, True)),
     ),
     Call(
         "set_motor_position",
         FunctionID.SET_MOTOR_POSITION,
-        (3, DEVICE.DriveMode.SMOOTH, True, False),
+        {"position": 3, "drive_mode": DEVICE.DriveMode.SMOOTH, "hold_position": True, "response_expected": False},
         sent=("H B !", (3, 1, True)),
         response_expected=False,
     ),
@@ -76,13 +83,13 @@ CALLS: list[Call] = [
     Call(
         "set_position_reached_callback_configuration",
         FunctionID.SET_POSITION_REACHED_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_position_reached_callback_configuration",
         FunctionID.SET_POSITION_REACHED_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enabled": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -93,32 +100,44 @@ CALLS: list[Call] = [
         reply=("!", (True,)),
         result=True,
     ),
-    Call("get_value", FunctionID.GET_POSITION, (0,), reply=("H", (3,)), result=3),
+    Call("get_value", FunctionID.GET_POSITION, {"sid": 0}, reply=("H", (3,)), result=3),
     Call(
         "set_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, 3, 4),
+        {"sid": 0, "period": 1, "value_has_to_change": True, "option": Threshold.OUTSIDE, "minimum": 3, "maximum": 4},
         sent=("I ! c H H", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_POSITION_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c H H", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_position_callback_configuration", (Decimal("4294967.296"), True, "o", 3, 3)),
-    ("set_position_callback_configuration", (Decimal("0.003"), True, "?", 3, 3)),
-    ("set_position_callback_configuration", (Decimal("0.003"), True, "o", 65536, 3)),
-    ("set_position_callback_configuration", (Decimal("0.003"), True, "o", 3, 65536)),
-    ("set_motor_position", (101, DEVICE.DriveMode.SMOOTH, True)),
-    ("set_motor_position", (3, 12345, True)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_position_callback_configuration",
+        {"period": Decimal("4294967.296"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_position_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "?", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_position_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 65536, "maximum": 3},
+    ),
+    (
+        "set_position_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 65536},
+    ),
+    ("set_motor_position", {"position": 101, "drive_mode": DEVICE.DriveMode.SMOOTH, "hold_position": True}),
+    ("set_motor_position", {"position": 3, "drive_mode": 12345, "hold_position": True}),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

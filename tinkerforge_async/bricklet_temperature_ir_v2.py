@@ -100,15 +100,16 @@ class BrickletTemperatureIRV2(BrickletWithMCU):  # pylint: disable=too-many-publ
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -122,15 +123,21 @@ class BrickletTemperatureIRV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_ambient_temperature(self) -> Decimal:
         """
@@ -143,8 +150,9 @@ class BrickletTemperatureIRV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return DECI_DEGREE_CELSIUS.to_si(unpack_payload(payload, "h"))
 
-    async def set_ambient_temperature_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_ambient_temperature_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -233,8 +241,9 @@ class BrickletTemperatureIRV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return DECI_DEGREE_CELSIUS.to_si(unpack_payload(payload, "h"))
 
-    async def set_object_temperature_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_object_temperature_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -307,7 +316,7 @@ class BrickletTemperatureIRV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             DECI_DEGREE_CELSIUS.to_si(maximum),
         )
 
-    async def set_emissivity(self, emissivity: float | Decimal = 1, response_expected: bool = True) -> None:
+    async def set_emissivity(self, *, emissivity: float | Decimal = 1, response_expected: bool = True) -> None:
         """
         Sets the `emissivity <https://en.wikipedia.org/wiki/Emissivity>`__ that is
         used to calculate the surface temperature as returned by

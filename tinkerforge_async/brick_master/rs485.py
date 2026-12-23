@@ -49,7 +49,7 @@ class Rs485Extension(Device):
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_rs485_address(self, address: int, response_expected: bool = True) -> None:
+    async def set_rs485_address(self, *, address: int, response_expected: bool = True) -> None:
         """
         Sets the address (0-255) belonging to the RS485 Extension.
 
@@ -77,7 +77,7 @@ class Rs485Extension(Device):
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def __set_rs485_slave_address(self, num: int, address: int, response_expected: bool = True) -> None:
+    async def __set_rs485_slave_address(self, *, num: int, address: int, response_expected: bool = True) -> None:
         """
         Sets up to 255 slave addresses. Valid addresses are in range 1-255. 0 has a special meaning, it is used as list
         terminator and not allowed as normal slave address. The address numeration (via ``num`` parameter) has to be
@@ -102,7 +102,7 @@ class Rs485Extension(Device):
             response_expected=response_expected,
         )
 
-    async def set_rs485_slave_addresses(self, addresses: Iterable[int], response_expected: bool = True) -> None:
+    async def set_rs485_slave_addresses(self, *, addresses: Iterable[int], response_expected: bool = True) -> None:
         """
         Sets up to 255 slave addresses. Valid addresses are in range 1-255. For example: If you use the RS485 Extension
         in Master mode (i.e. the stack has a USB connection) and you want to talk to three other RS485 stacks with the
@@ -124,11 +124,12 @@ class Rs485Extension(Device):
             raise ValueError(f"Invalid argument: expected len(addresses) < 255, got addresses={addresses!r}")
 
         coros = [
-            self.__set_rs485_slave_address(index, address, response_expected) for index, address in enumerate(addresses)
+            self.__set_rs485_slave_address(num=index, address=address, response_expected=response_expected)
+            for index, address in enumerate(addresses)
         ]
         await asyncio.gather(*coros)
 
-    async def __get_rs485_slave_address(self, num: int) -> int:
+    async def __get_rs485_slave_address(self, *, num: int) -> int:
         """
         Returns the slave address for a given ``num`` as set by
         :func:`Set RS485 Slave Address`.
@@ -146,10 +147,10 @@ class Rs485Extension(Device):
         """
         Returns the slave addresses as a tuple.
         """
-        addresses = [await self.__get_rs485_slave_address(0)]
+        addresses = [await self.__get_rs485_slave_address(num=0)]
         index = 1
         while addresses[-1] != 0:
-            addresses.append(await self.__get_rs485_slave_address(index))
+            addresses.append(await self.__get_rs485_slave_address(num=index))
             index += 1
         return tuple(addresses[:-1])  # strip the trailing [0], because it is the delimiter
 
@@ -167,7 +168,7 @@ class Rs485Extension(Device):
         return cast(int, unpack_payload(payload, "H"))
 
     async def set_rs485_configuration(
-        self, speed: int, parity: Rs485Parity, stopbits: int, response_expected: bool = True
+        self, *, speed: int, parity: Rs485Parity, stopbits: int, response_expected: bool = True
     ) -> None:
         """
         Sets the configuration of the RS485 Extension. Speed is given in baud. The

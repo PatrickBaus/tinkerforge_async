@@ -81,6 +81,7 @@ class BrickletSegmentDisplay4x7V2(BrickletWithMCU):
 
     async def set_segments(
         self,
+        *,
         segments: tuple[int, int, int, int] = (0, 0, 0, 0),
         colon: tuple[bool, bool] = (False, False),
         tick: bool = False,
@@ -124,7 +125,7 @@ class BrickletSegmentDisplay4x7V2(BrickletWithMCU):
         )
         return GetSegments(*unpack_payload(payload, "4B 2! !"))
 
-    async def set_brightness(self, brightness: int = 7, response_expected: bool = True) -> None:
+    async def set_brightness(self, *, brightness: int = 7, response_expected: bool = True) -> None:
         """
         The brightness can be set between 0 (dark) and 7 (bright).
 
@@ -149,7 +150,7 @@ class BrickletSegmentDisplay4x7V2(BrickletWithMCU):
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def set_numeric_value(self, value: Iterable[int], response_expected: bool = True) -> None:
+    async def set_numeric_value(self, *, value: Iterable[int], response_expected: bool = True) -> None:
         """
         Sets a numeric value for each of the digits. The values can be between
         -2 and 15. They represent:
@@ -175,7 +176,7 @@ class BrickletSegmentDisplay4x7V2(BrickletWithMCU):
             response_expected=response_expected,
         )
 
-    async def set_selected_segment(self, segment: int, value: bool, response_expected: bool = True) -> None:
+    async def set_selected_segment(self, *, segment: int, value: bool, response_expected: bool = True) -> None:
         """
         Turns one specified segment on or off.
 
@@ -196,7 +197,7 @@ class BrickletSegmentDisplay4x7V2(BrickletWithMCU):
             response_expected=response_expected,
         )
 
-    async def get_selected_segment(self, segment: int) -> bool:
+    async def get_selected_segment(self, *, segment: int) -> bool:
         """
         Returns the value of a single segment.
         """

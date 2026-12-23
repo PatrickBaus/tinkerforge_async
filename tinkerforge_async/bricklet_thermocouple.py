@@ -195,15 +195,16 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
             return round(Decimal(str(value)) * G32_GAIN)
         return TEMPERATURE.from_si(value)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -217,15 +218,21 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_temperature(self) -> Decimal:
         """
@@ -242,7 +249,7 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
         )
         return self.__value_to_si(unpack_payload(payload, "i"))
 
-    async def set_temperature_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_temperature_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.TEMPERATURE` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -270,6 +277,7 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
 
     async def set_temperature_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = Decimal("273.15"),
         maximum: float | Decimal = Decimal("273.15"),
@@ -315,7 +323,9 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
         option, minimum, maximum = unpack_payload(payload, "c i i")
         return BasicCallbackConfiguration(Threshold(option), self.__value_to_si(minimum), self.__value_to_si(maximum))
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+    ) -> None:
         """
         Sets the period with which the threshold callback
 
@@ -327,10 +337,10 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
 
         keeps being reached.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
-        debounce_raw = seconds_to_ms(debounce)
-        check_range("debounce", debounce_raw, 0, 4294967295, debounce)
+        debounce_raw = seconds_to_ms(debounce_period)
+        check_range("debounce_period", debounce_raw, 0, 4294967295, debounce_period)
         await self.ipcon.send_request(
             device=self,
             function_id=FunctionID.SET_DEBOUNCE_PERIOD,
@@ -342,7 +352,7 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
         """
         Returns the debounce period as set by :func:`set_debounce_period`.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
         _, payload = await self.ipcon.send_request(
             device=self, function_id=FunctionID.GET_DEBOUNCE_PERIOD, response_expected=True
@@ -351,6 +361,7 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
 
     async def set_configuration(
         self,
+        *,
         averaging: Averaging | int = Averaging.AVERAGING_16,
         thermocouple_type: SensorType | int = SensorType.TYPE_K,
         filter_: FilterOption | int = FilterOption.FILTER_OPTION_50HZ,

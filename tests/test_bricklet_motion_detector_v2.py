@@ -13,26 +13,37 @@ CallbackID = BrickletMotionDetectorV2.CallbackID
 
 CALLS = [
     Call("get_motion_detected", FunctionID.GET_MOTION_DETECTED, reply=("B", (1,)), result=True),
-    Call("get_value", FunctionID.GET_MOTION_DETECTED, (0,), reply=("B", (0,)), result=False),
+    Call("get_value", FunctionID.GET_MOTION_DETECTED, {"sid": 0}, reply=("B", (0,)), result=False),
     Call("set_sensitivity", FunctionID.SET_SENSITIVITY, sent=("B", (50,))),
-    Call("set_sensitivity", FunctionID.SET_SENSITIVITY, (100, False), sent=("B", (100,)), response_expected=False),
+    Call(
+        "set_sensitivity",
+        FunctionID.SET_SENSITIVITY,
+        {"sensitivity": 100, "response_expected": False},
+        sent=("B", (100,)),
+        response_expected=False,
+    ),
     Call("get_sensitivity", FunctionID.GET_SENSITIVITY, reply=("B", (50,)), result=50),
     Call("set_indicator", FunctionID.SET_INDICATOR, sent=("B B B", (0, 0, 0))),
-    Call("set_indicator", FunctionID.SET_INDICATOR, (1, 2, 255), sent=("B B B", (1, 2, 255))),
+    Call(
+        "set_indicator",
+        FunctionID.SET_INDICATOR,
+        {"top_left": 1, "top_right": 2, "bottom": 255},
+        sent=("B B B", (1, 2, 255)),
+    ),
     Call("get_indicator", FunctionID.GET_INDICATOR, reply=("B B B", (1, 2, 255)), result=GetIndicator(1, 2, 255)),
 ]
 
 REJECTED = [
-    ("set_sensitivity", (-1,)),
-    ("set_sensitivity", (101,)),
-    ("set_indicator", (-1, 0, 0)),
-    ("set_indicator", (256, 0, 0)),
-    ("set_indicator", (0, -1, 0)),
-    ("set_indicator", (0, 256, 0)),
-    ("set_indicator", (0, 0, -1)),
-    ("set_indicator", (0, 0, 256)),
+    ("set_sensitivity", {"sensitivity": -1}),
+    ("set_sensitivity", {"sensitivity": 101}),
+    ("set_indicator", {"top_left": -1, "top_right": 0, "bottom": 0}),
+    ("set_indicator", {"top_left": 256, "top_right": 0, "bottom": 0}),
+    ("set_indicator", {"top_left": 0, "top_right": -1, "bottom": 0}),
+    ("set_indicator", {"top_left": 0, "top_right": 256, "bottom": 0}),
+    ("set_indicator", {"top_left": 0, "top_right": 0, "bottom": -1}),
+    ("set_indicator", {"top_left": 0, "top_right": 0, "bottom": 256}),
     # Only the sid 0 has a value. The sid 1 is the event, that the detection cycle ended.
-    ("get_value", (1,)),
+    ("get_value", {"sid": 1}),
 ]
 
 

@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_tilt import BrickletTilt
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletTilt
 FunctionID = BrickletTilt.FunctionID
@@ -37,11 +37,13 @@ CALLS: list[Call] = [
         reply=("!", (True,)),
         result=True,
     ),
-    Call("get_value", FunctionID.GET_TILT_STATE, (0,), reply=("B", (2,)), result=DEVICE.TiltState.CLOSED_VIBRATING),
+    Call(
+        "get_value", FunctionID.GET_TILT_STATE, {"sid": 0}, reply=("B", (2,)), result=DEVICE.TiltState.CLOSED_VIBRATING
+    ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("get_value", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("get_value", {"sid": 1}),
 ]
 
 

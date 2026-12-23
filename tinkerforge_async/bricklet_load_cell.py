@@ -139,15 +139,16 @@ class BrickletLoadCell(Device):  # pylint: disable=too-many-public-methods,too-f
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -161,15 +162,21 @@ class BrickletLoadCell(Device):  # pylint: disable=too-many-public-methods,too-f
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_weight(self) -> Decimal:
         """
@@ -186,7 +193,7 @@ class BrickletLoadCell(Device):  # pylint: disable=too-many-public-methods,too-f
         )
         return GRAM.to_si(unpack_payload(payload, "i"))
 
-    async def set_weight_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_weight_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.WEIGHT` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -214,6 +221,7 @@ class BrickletLoadCell(Device):  # pylint: disable=too-many-public-methods,too-f
 
     async def set_weight_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = 0,
         maximum: float | Decimal = 0,
@@ -259,7 +267,9 @@ class BrickletLoadCell(Device):  # pylint: disable=too-many-public-methods,too-f
         option, minimum, maximum = unpack_payload(payload, "c i i")
         return BasicCallbackConfiguration(Threshold(option), GRAM.to_si(minimum), GRAM.to_si(maximum))
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+    ) -> None:
         """
         Sets the period with which the threshold callback
 
@@ -271,10 +281,10 @@ class BrickletLoadCell(Device):  # pylint: disable=too-many-public-methods,too-f
 
         keeps being reached.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
-        debounce_raw = seconds_to_ms(debounce)
-        check_range("debounce", debounce_raw, 0, 4294967295, debounce)
+        debounce_raw = seconds_to_ms(debounce_period)
+        check_range("debounce_period", debounce_raw, 0, 4294967295, debounce_period)
         await self.ipcon.send_request(
             device=self,
             function_id=FunctionID.SET_DEBOUNCE_PERIOD,
@@ -286,14 +296,14 @@ class BrickletLoadCell(Device):  # pylint: disable=too-many-public-methods,too-f
         """
         Returns the debounce period as set by :func:`set_debounce_period`.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
         _, payload = await self.ipcon.send_request(
             device=self, function_id=FunctionID.GET_DEBOUNCE_PERIOD, response_expected=True
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_moving_average(self, average: int = 4, response_expected: bool = True) -> None:
+    async def set_moving_average(self, *, average: int = 4, response_expected: bool = True) -> None:
         """
         Sets the length of a `moving averaging <https://en.wikipedia.org/wiki/Moving_average>`__
         for the weight value.
@@ -371,7 +381,7 @@ class BrickletLoadCell(Device):  # pylint: disable=too-many-public-methods,too-f
         await self.ipcon.send_request(device=self, function_id=FunctionID.TARE, response_expected=response_expected)
 
     async def set_configuration(
-        self, rate: Rate | int = Rate.RATE_10HZ, gain: Gain | int = Gain.GAIN_128X, response_expected: bool = True
+        self, *, rate: Rate | int = Rate.RATE_10HZ, gain: Gain | int = Gain.GAIN_128X, response_expected: bool = True
     ) -> None:
         """
         The measurement rate and gain are configurable.

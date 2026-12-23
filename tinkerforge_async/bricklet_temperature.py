@@ -104,12 +104,13 @@ class BrickletTemperature(Device):
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> Decimal:
-        return cast(Decimal, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal:
+        return cast(Decimal, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -119,12 +120,18 @@ class BrickletTemperature(Device):
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_temperature(self) -> Decimal:
         """
@@ -140,7 +147,7 @@ class BrickletTemperature(Device):
         )
         return TEMPERATURE.to_si(unpack_payload(payload, "h"))
 
-    async def set_temperature_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_temperature_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period in s with which the :cb:`Temperature` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -171,6 +178,7 @@ class BrickletTemperature(Device):
 
     async def set_temperature_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = CELSIUS_ZERO,
         maximum: float | Decimal = CELSIUS_ZERO,
@@ -217,7 +225,7 @@ class BrickletTemperature(Device):
         return BasicCallbackConfiguration(option, minimum, maximum)
 
     async def set_debounce_period(
-        self, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
     ) -> None:
         """
         Sets the period in s with which the threshold callback
@@ -253,7 +261,7 @@ class BrickletTemperature(Device):
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_i2c_mode(self, mode: I2cOption | int = I2cOption.FAST, response_expected: bool = True) -> None:
+    async def set_i2c_mode(self, *, mode: I2cOption | int = I2cOption.FAST, response_expected: bool = True) -> None:
         """
         Sets the I2C mode. Possible modes are:
 

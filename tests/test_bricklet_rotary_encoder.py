@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallba
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletRotaryEncoder
 FunctionID = BrickletRotaryEncoder.FunctionID
@@ -30,12 +30,17 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"COUNT": 8, "COUNT_REACHED": 9, "PRESSED": 11, "RELEASED": 12}
 
 CALLS: list[Call] = [
-    Call("get_count", FunctionID.GET_COUNT, (True,), sent=("!", (True,)), reply=("i", (3,)), result=3),
-    Call("set_count_callback_period", FunctionID.SET_COUNT_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call("get_count", FunctionID.GET_COUNT, {"reset": True}, sent=("!", (True,)), reply=("i", (3,)), result=3),
     Call(
         "set_count_callback_period",
         FunctionID.SET_COUNT_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_count_callback_period",
+        FunctionID.SET_COUNT_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -49,13 +54,13 @@ CALLS: list[Call] = [
     Call(
         "set_count_callback_threshold",
         FunctionID.SET_COUNT_CALLBACK_THRESHOLD,
-        ("o", 3, 3),
+        {"option": "o", "minimum": 3, "maximum": 3},
         sent=("c i i", ("o", 3, 3)),
     ),
     Call(
         "set_count_callback_threshold",
         FunctionID.SET_COUNT_CALLBACK_THRESHOLD,
-        ("o", 3, 3, False),
+        {"option": "o", "minimum": 3, "maximum": 3, "response_expected": False},
         sent=("c i i", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -66,11 +71,13 @@ CALLS: list[Call] = [
         reply=("c i i", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("4"), Decimal("5")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -78,14 +85,14 @@ CALLS: list[Call] = [
     Call("is_pressed", FunctionID.IS_PRESSED, (), reply=("!", (True,)), result=True),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_count_callback_period", (Decimal("4294967.296"),)),
-    ("set_count_callback_threshold", ("?", 3, 3)),
-    ("set_count_callback_threshold", ("o", 2147483648, 3)),
-    ("set_count_callback_threshold", ("o", 3, 2147483648)),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_callback_configuration", (3,)),
-    ("get_callback_configuration", (3,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_count_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_count_callback_threshold", {"option": "?", "minimum": 3, "maximum": 3}),
+    ("set_count_callback_threshold", {"option": "o", "minimum": 2147483648, "maximum": 3}),
+    ("set_count_callback_threshold", {"option": "o", "minimum": 3, "maximum": 2147483648}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 
@@ -111,7 +118,11 @@ class TestRequests(DeviceTests):
 
 def test_callback_configuration_of_sid_0(device: BrickletRotaryEncoder, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(0, 1, True, Threshold.OUTSIDE, 3, 4))
+    run(
+        device.set_callback_configuration(
+            sid=0, period=1, value_has_to_change=True, option=Threshold.OUTSIDE, minimum=3, maximum=4
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_COUNT_CALLBACK_PERIOD, "I", *(1000,)),
@@ -122,7 +133,7 @@ def test_callback_configuration_of_sid_0(device: BrickletRotaryEncoder, connecti
     connection.requests.clear()
     connection.reply(FunctionID.GET_COUNT_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_COUNT_CALLBACK_THRESHOLD, "c i i", "o", 3, 4)
-    assert run(device.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")
     )
 

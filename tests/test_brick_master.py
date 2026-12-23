@@ -32,20 +32,20 @@ CALLS = [
     Call(
         "set_extension_type",
         FunctionID.SET_EXTENSION_TYPE,
-        (ExtensionPosition.TOP, ExtensionType.ETHERNET),
+        {"extension": ExtensionPosition.TOP, "exttype": ExtensionType.ETHERNET},
         sent=("B I", (1, 4)),
     ),
     Call(
         "set_extension_type",
         FunctionID.SET_EXTENSION_TYPE,
-        (0, 2, False),
+        {"extension": 0, "exttype": 2, "response_expected": False},
         sent=("B I", (0, 2)),
         response_expected=False,
     ),
     Call(
         "get_extension_type",
         FunctionID.GET_EXTENSION_TYPE,
-        (1,),
+        {"extension": 1},
         sent=("B", (1,)),
         reply=("I", (5,)),
         result=ExtensionType.WIFI2,
@@ -53,7 +53,7 @@ CALLS = [
     Call(
         "set_stack_current_callback_period",
         FunctionID.SET_STACK_CURRENT_CALLBACK_PERIOD,
-        (Decimal("0.5"),),
+        {"period": Decimal("0.5")},
         sent=("I", (500,)),
     ),
     Call(
@@ -62,14 +62,21 @@ CALLS = [
         reply=("I", (500,)),
         result=Decimal("0.5"),
     ),
-    Call("set_stack_voltage_callback_period", FunctionID.SET_STACK_VOLTAGE_CALLBACK_PERIOD, (1,), sent=("I", (1000,))),
+    Call(
+        "set_stack_voltage_callback_period",
+        FunctionID.SET_STACK_VOLTAGE_CALLBACK_PERIOD,
+        {"period": 1},
+        sent=("I", (1000,)),
+    ),
     Call(
         "get_stack_voltage_callback_period",
         FunctionID.GET_STACK_VOLTAGE_CALLBACK_PERIOD,
         reply=("I", (1000,)),
         result=Decimal(1),
     ),
-    Call("set_usb_voltage_callback_period", FunctionID.SET_USB_VOLTAGE_CALLBACK_PERIOD, (0,), sent=("I", (0,))),
+    Call(
+        "set_usb_voltage_callback_period", FunctionID.SET_USB_VOLTAGE_CALLBACK_PERIOD, {"period": 0}, sent=("I", (0,))
+    ),
     Call(
         "get_usb_voltage_callback_period",
         FunctionID.GET_USB_VOLTAGE_CALLBACK_PERIOD,
@@ -79,13 +86,13 @@ CALLS = [
     Call(
         "set_stack_current_callback_threshold",
         FunctionID.SET_STACK_CURRENT_CALLBACK_THRESHOLD,
-        (Threshold.GREATER_THAN, Decimal("1.5"), 0),
+        {"option": Threshold.GREATER_THAN, "minimum": Decimal("1.5"), "maximum": 0},
         sent=("c H H", (b">", 1500, 0)),
     ),
     Call(
         "set_stack_current_callback_threshold",
         FunctionID.SET_STACK_CURRENT_CALLBACK_THRESHOLD,
-        ("i", 0.5, 2),
+        {"option": "i", "minimum": 0.5, "maximum": 2},
         sent=("c H H", (b"i", 500, 2000)),
     ),
     Call(
@@ -97,13 +104,13 @@ CALLS = [
     Call(
         "set_stack_voltage_callback_threshold",
         FunctionID.SET_STACK_VOLTAGE_CALLBACK_THRESHOLD,
-        (Threshold.LESS_THAN, Decimal("11.5"), 0),
+        {"option": Threshold.LESS_THAN, "minimum": Decimal("11.5"), "maximum": 0},
         sent=("c H H", (b"<", 11500, 0)),
     ),
     Call(
         "set_stack_voltage_callback_threshold",
         FunctionID.SET_STACK_VOLTAGE_CALLBACK_THRESHOLD,
-        ("o", 11, 13),
+        {"option": "o", "minimum": 11, "maximum": 13},
         sent=("c H H", (b"o", 11000, 13000)),
     ),
     Call(
@@ -115,13 +122,13 @@ CALLS = [
     Call(
         "set_usb_voltage_callback_threshold",
         FunctionID.SET_USB_VOLTAGE_CALLBACK_THRESHOLD,
-        (Threshold.LESS_THAN, Decimal("4.75"), 0),
+        {"option": Threshold.LESS_THAN, "minimum": Decimal("4.75"), "maximum": 0},
         sent=("c H H", (b"<", 4750, 0)),
     ),
     Call(
         "set_usb_voltage_callback_threshold",
         FunctionID.SET_USB_VOLTAGE_CALLBACK_THRESHOLD,
-        ("x", 0, 0),
+        {"option": "x", "minimum": 0, "maximum": 0},
         sent=("c H H", (b"x", 0, 0)),
     ),
     Call(
@@ -131,13 +138,13 @@ CALLS = [
         result=BasicCallbackConfiguration(Threshold.LESS_THAN, Decimal("4.75"), Decimal(0)),
     ),
     Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, sent=("I", (100,))),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (2,), sent=("I", (2000,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": 2}, sent=("I", (2000,))),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, reply=("I", (100,)), result=Decimal("0.1")),
     Call("set_spitfp_baudrate_config", FunctionID.SET_SPITFP_BAUDRATE_CONFIG, sent=("! I", (True, 400000))),
     Call(
         "set_spitfp_baudrate_config",
         FunctionID.SET_SPITFP_BAUDRATE_CONFIG,
-        (False, 2000000),
+        {"enable_dynamic_baudrate": False, "minimum_dynamic_baudrate": 2000000},
         sent=("! I", (False, 2000000)),
     ),
     Call(
@@ -149,31 +156,48 @@ CALLS = [
     Call(
         "get_send_timeout_count",
         FunctionID.GET_SEND_TIMEOUT_COUNT,
-        (ConnectionType.RS485,),
+        {"communication_method": ConnectionType.RS485},
         sent=("B", (4,)),
         reply=("I", (7,)),
         result=7,
     ),
     Call(
-        "get_send_timeout_count", FunctionID.GET_SEND_TIMEOUT_COUNT, (1,), sent=("B", (1,)), reply=("I", (0,)), result=0
+        "get_send_timeout_count",
+        FunctionID.GET_SEND_TIMEOUT_COUNT,
+        {"communication_method": 1},
+        sent=("B", (1,)),
+        reply=("I", (0,)),
+        result=0,
     ),
-    Call("set_spitfp_baudrate", FunctionID.SET_SPITFP_BAUDRATE, (Port.A,), sent=("c I", (b"a", 1400000))),
-    Call("set_spitfp_baudrate", FunctionID.SET_SPITFP_BAUDRATE, ("d", 400000), sent=("c I", (b"d", 400000))),
+    Call(
+        "set_spitfp_baudrate", FunctionID.SET_SPITFP_BAUDRATE, {"bricklet_port": Port.A}, sent=("c I", (b"a", 1400000))
+    ),
+    Call(
+        "set_spitfp_baudrate",
+        FunctionID.SET_SPITFP_BAUDRATE,
+        {"bricklet_port": "d", "baudrate": 400000},
+        sent=("c I", (b"d", 400000)),
+    ),
     Call(
         "get_spitfp_baudrate",
         FunctionID.GET_SPITFP_BAUDRATE,
-        (Port.B,),
+        {"bricklet_port": Port.B},
         sent=("c", (b"b",)),
         reply=("I", (1400000,)),
         result=1400000,
     ),
     Call(
-        "get_spitfp_baudrate", FunctionID.GET_SPITFP_BAUDRATE, ("c",), sent=("c", (b"c",)), reply=("I", (1,)), result=1
+        "get_spitfp_baudrate",
+        FunctionID.GET_SPITFP_BAUDRATE,
+        {"bricklet_port": "c"},
+        sent=("c", (b"c",)),
+        reply=("I", (1,)),
+        result=1,
     ),
     Call(
         "get_spitfp_error_count",
         FunctionID.GET_SPITFP_ERROR_COUNT,
-        (Port.A,),
+        {"bricklet_port": Port.A},
         sent=("c", (b"a",)),
         reply=("I I I I", (1, 2, 3, 4)),
         result=GetSPITFPErrorCount(1, 2, 3, 4),
@@ -181,7 +205,7 @@ CALLS = [
     Call(
         "get_spitfp_error_count",
         FunctionID.GET_SPITFP_ERROR_COUNT,
-        ("b",),
+        {"bricklet_port": "b"},
         sent=("c", (b"b",)),
         reply=("I I I I", (0, 0, 0, 0)),
         result=GetSPITFPErrorCount(0, 0, 0, 0),
@@ -192,7 +216,7 @@ CALLS = [
     Call(
         "get_protocol1_bricklet_name",
         FunctionID.GET_PROTOCOL1_BRICKLET_NAME,
-        (Port.A,),
+        {"bricklet_port": Port.A},
         sent=("c", (b"a",)),
         reply=("B 3B 40s", (1, (2, 0, 1), b"Temperature Bricklet")),
         result=GetProtocol1BrickletName(1, (2, 0, 1), "Temperature Bricklet"),
@@ -200,7 +224,7 @@ CALLS = [
     Call(
         "get_protocol1_bricklet_name",
         FunctionID.GET_PROTOCOL1_BRICKLET_NAME,
-        ("b",),
+        {"bricklet_port": "b"},
         sent=("c", (b"b",)),
         reply=("B 3B 40s", (0, (0, 0, 0), b"")),
         result=GetProtocol1BrickletName(0, (0, 0, 0), ""),
@@ -210,7 +234,7 @@ CALLS = [
     Call(
         "set_bricklet_xmc_flash_config",
         FunctionID.SET_BRICKLET_XMC_FLASH_CONFIG,
-        (1, 2, 3, bytes(range(52))),
+        {"config": 1, "parameter1": 2, "parameter2": 3, "data": bytes(range(52))},
         sent=("I I I 52B", (1, 2, 3, list(range(52)))),
         reply=("I 60B", (7, list(range(60)))),
         result=SetBrickletXMCFlashConfig(7, tuple(range(60))),
@@ -218,16 +242,16 @@ CALLS = [
     Call(
         "set_bricklet_xmc_flash_data",
         FunctionID.SET_BRICKLET_XMC_FLASH_DATA,
-        (list(range(64)),),
+        {"data": list(range(64))},
         sent=("64B", (list(range(64)),)),
         reply=("I", (7,)),
         result=7,
     ),
-    Call("set_bricklets_enabled", FunctionID.SET_BRICKLETS_ENABLED, (True,), sent=("!", (True,))),
+    Call("set_bricklets_enabled", FunctionID.SET_BRICKLETS_ENABLED, {"bricklets_enabled": True}, sent=("!", (True,))),
     Call(
         "set_bricklets_enabled",
         FunctionID.SET_BRICKLETS_ENABLED,
-        (0, False),
+        {"bricklets_enabled": 0, "response_expected": False},
         sent=("!", (False,)),
         response_expected=False,
     ),
@@ -237,18 +261,18 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_extension_type", (2, 1)),
-    ("set_extension_type", (0, 6)),
-    ("set_stack_current_callback_threshold", ("?", 0, 0)),
-    ("set_stack_voltage_callback_threshold", ("?", 0, 0)),
-    ("set_usb_voltage_callback_threshold", ("?", 0, 0)),
-    ("get_send_timeout_count", (8,)),
-    ("set_spitfp_baudrate", ("y",)),
-    ("get_spitfp_baudrate", ("y",)),
-    ("get_spitfp_error_count", ("y",)),
-    ("get_protocol1_bricklet_name", ("y",)),
-    ("set_bricklet_xmc_flash_config", (1, 2, 3, bytes(51))),
-    ("set_bricklet_xmc_flash_data", (bytes(65),)),
+    ("set_extension_type", {"extension": 2, "exttype": 1}),
+    ("set_extension_type", {"extension": 0, "exttype": 6}),
+    ("set_stack_current_callback_threshold", {"option": "?", "minimum": 0, "maximum": 0}),
+    ("set_stack_voltage_callback_threshold", {"option": "?", "minimum": 0, "maximum": 0}),
+    ("set_usb_voltage_callback_threshold", {"option": "?", "minimum": 0, "maximum": 0}),
+    ("get_send_timeout_count", {"communication_method": 8}),
+    ("set_spitfp_baudrate", {"bricklet_port": "y"}),
+    ("get_spitfp_baudrate", {"bricklet_port": "y"}),
+    ("get_spitfp_error_count", {"bricklet_port": "y"}),
+    ("get_protocol1_bricklet_name", {"bricklet_port": "y"}),
+    ("set_bricklet_xmc_flash_config", {"config": 1, "parameter1": 2, "parameter2": 3, "data": bytes(51)}),
+    ("set_bricklet_xmc_flash_data", {"data": bytes(65)}),
 ]
 
 

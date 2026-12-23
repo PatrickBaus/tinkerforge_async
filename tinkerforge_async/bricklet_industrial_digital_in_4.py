@@ -123,7 +123,7 @@ class BrickletIndustrialDigitalIn4(Device):  # pylint: disable=too-many-public-m
         )
         return cast(int, unpack_payload(payload, "H"))
 
-    async def set_group(self, group: str | Sequence[str], response_expected: bool = True) -> None:
+    async def set_group(self, *, group: str | Sequence[str], response_expected: bool = True) -> None:
         """
         Sets a group of Digital In 4 Bricklets that should work together. You can
         find Bricklets that can be grouped together with :func:`get_available_for_group`.
@@ -172,7 +172,9 @@ class BrickletIndustrialDigitalIn4(Device):  # pylint: disable=too-many-public-m
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+    ) -> None:
         """
         Sets the debounce period of the :attr:`CallbackID.INTERRUPT` callback.
 
@@ -180,10 +182,10 @@ class BrickletIndustrialDigitalIn4(Device):  # pylint: disable=too-many-public-m
         maximal every 100ms. This is necessary if something that bounces is
         connected to the Digital In 4 Bricklet, such as a button.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
-        debounce_raw = seconds_to_ms(debounce)
-        check_range("debounce", debounce_raw, 0, 4294967295, debounce)
+        debounce_raw = seconds_to_ms(debounce_period)
+        check_range("debounce_period", debounce_raw, 0, 4294967295, debounce_period)
         await self.ipcon.send_request(
             device=self,
             function_id=FunctionID.SET_DEBOUNCE_PERIOD,
@@ -195,14 +197,14 @@ class BrickletIndustrialDigitalIn4(Device):  # pylint: disable=too-many-public-m
         """
         Returns the debounce period as set by :func:`set_debounce_period`.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
         _, payload = await self.ipcon.send_request(
             device=self, function_id=FunctionID.GET_DEBOUNCE_PERIOD, response_expected=True
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_interrupt(self, interrupt_mask: int, response_expected: bool = True) -> None:
+    async def set_interrupt(self, *, interrupt_mask: int, response_expected: bool = True) -> None:
         """
         Sets the pins on which an interrupt is activated with a bitmask.
         Interrupts are triggered on changes of the voltage level of the pin,
@@ -233,7 +235,7 @@ class BrickletIndustrialDigitalIn4(Device):  # pylint: disable=too-many-public-m
         )
         return cast(int, unpack_payload(payload, "H"))
 
-    async def get_edge_count(self, pin: int, reset_counter: bool) -> int:
+    async def get_edge_count(self, *, pin: int, reset_counter: bool) -> int:
         """
         Returns the current value of the edge counter for the selected pin. You can
         configure the edges that are counted with :func:`set_edge_count_config`.
@@ -257,6 +259,7 @@ class BrickletIndustrialDigitalIn4(Device):  # pylint: disable=too-many-public-m
 
     async def set_edge_count_config(
         self,
+        *,
         selection_mask: int,
         edge_type: EdgeType | int = EdgeType.RISING,
         debounce: Duration = Decimal("0.1"),
@@ -295,7 +298,7 @@ class BrickletIndustrialDigitalIn4(Device):  # pylint: disable=too-many-public-m
             response_expected=response_expected,
         )
 
-    async def get_edge_count_config(self, pin: int) -> GetEdgeCountConfig:
+    async def get_edge_count_config(self, *, pin: int) -> GetEdgeCountConfig:
         """
         Returns the edge type and debounce time for the selected pin as set by
         :func:`set_edge_count_config`.

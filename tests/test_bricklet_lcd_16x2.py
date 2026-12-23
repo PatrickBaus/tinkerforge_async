@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_lcd_16x2 import BrickletLCD16x2, GetConfig
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletLCD16x2
 FunctionID = BrickletLCD16x2.FunctionID
@@ -46,41 +46,54 @@ CALLS: list[Call] = [
     Call("backlight_off", FunctionID.BACKLIGHT_OFF, ()),
     Call("backlight_off", FunctionID.BACKLIGHT_OFF, (False,), response_expected=False),
     Call("is_backlight_on", FunctionID.IS_BACKLIGHT_ON, (), reply=("!", (True,)), result=True),
-    Call("set_config", FunctionID.SET_CONFIG, (True, True), sent=("! !", (True, True))),
-    Call("set_config", FunctionID.SET_CONFIG, (True, True, False), sent=("! !", (True, True)), response_expected=False),
+    Call("set_config", FunctionID.SET_CONFIG, {"cursor": True, "blinking": True}, sent=("! !", (True, True))),
+    Call(
+        "set_config",
+        FunctionID.SET_CONFIG,
+        {"cursor": True, "blinking": True, "response_expected": False},
+        sent=("! !", (True, True)),
+        response_expected=False,
+    ),
     Call("get_config", FunctionID.GET_CONFIG, (), reply=("! !", (True, True)), result=GetConfig(True, True)),
-    Call("is_button_pressed", FunctionID.IS_BUTTON_PRESSED, (2,), sent=("B", (2,)), reply=("!", (True,)), result=True),
+    Call(
+        "is_button_pressed",
+        FunctionID.IS_BUTTON_PRESSED,
+        {"button": 2},
+        sent=("B", (2,)),
+        reply=("!", (True,)),
+        result=True,
+    ),
     Call(
         "set_custom_character",
         FunctionID.SET_CUSTOM_CHARACTER,
-        (3, [i % 256 for i in range(8)]),
+        {"index": 3, "character": [i % 256 for i in range(8)]},
         sent=("B 8B", (3, [i % 256 for i in range(8)])),
     ),
     Call(
         "set_custom_character",
         FunctionID.SET_CUSTOM_CHARACTER,
-        (3, [i % 256 for i in range(8)], False),
+        {"index": 3, "character": [i % 256 for i in range(8)], "response_expected": False},
         sent=("B 8B", (3, [i % 256 for i in range(8)])),
         response_expected=False,
     ),
     Call(
         "get_custom_character",
         FunctionID.GET_CUSTOM_CHARACTER,
-        (3,),
+        {"index": 3},
         sent=("B", (3,)),
         reply=("8B", ([i % 256 for i in range(8)],)),
         result=tuple(i % 256 for i in range(8)),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write_line", (2, 3, "abc")),
     ("write_line", (1, 16, "abc")),
     ("write_line", (1, 3, "aaaaaaaaaaaaaaaaa")),
-    ("is_button_pressed", (3,)),
-    ("set_custom_character", (8, [i % 256 for i in range(8)])),
-    ("set_custom_character", (3, ([i % 256 for i in range(8)])[:-1])),
-    ("get_custom_character", (8,)),
+    ("is_button_pressed", {"button": 3}),
+    ("set_custom_character", {"index": 8, "character": [i % 256 for i in range(8)]}),
+    ("set_custom_character", {"index": 3, "character": ([i % 256 for i in range(8)])[:-1]}),
+    ("get_custom_character", {"index": 8}),
 ]
 
 

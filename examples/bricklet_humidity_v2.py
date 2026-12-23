@@ -28,14 +28,14 @@ async def run_example_generic(bricklet: BrickletWithMCU) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -52,7 +52,9 @@ async def run_example(bricklet: BrickletHumidityV2) -> None:
 
         print("Moving average configuration:", await bricklet.get_moving_average_configuration())
         print("Setting moving average to 20 samples -> 50 ms/sample * 20 samples = 1 s")
-        await bricklet.set_moving_average_configuration(20, 20)
+        await bricklet.set_moving_average_configuration(
+            moving_average_length_humidity=20, moving_average_length_temperature=20
+        )
         print("Moving average configuration:", await bricklet.get_moving_average_configuration())
 
         # Query a value
@@ -75,7 +77,7 @@ async def run_example(bricklet: BrickletHumidityV2) -> None:
         print("Set callback period to", 1, "s")
         print("Set threshold to >283.15 K and wait for callbacks")
         await bricklet.set_temperature_callback_configuration(
-            1, False, bricklet.ThresholdOption.GREATER_THAN, 10 + 273.15
+            period=1, value_has_to_change=False, option=bricklet.ThresholdOption.GREATER_THAN, minimum=10 + 273.15
         )
         print("Temperature callback configuration:", await bricklet.get_temperature_callback_configuration())
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
@@ -84,10 +86,10 @@ async def run_example(bricklet: BrickletHumidityV2) -> None:
         print("Temperature callback configuration:", await bricklet.get_temperature_callback_configuration())
 
         print("Enable both callbacks at once")
-        await bricklet.set_temperature_callback_configuration(1, False)
-        await bricklet.set_humidity_callback_configuration(1, False)
+        await bricklet.set_temperature_callback_configuration(period=1, value_has_to_change=False)
+        await bricklet.set_humidity_callback_configuration(period=1, value_has_to_change=False)
         print("Enabling heater")
-        await bricklet.set_heater_configuration(bricklet.HeaterConfig.ENABLED)
+        await bricklet.set_heater_configuration(heater_config=bricklet.HeaterConfig.ENABLED)
         print("Heater config:", await bricklet.get_heater_configuration())
         await asyncio.sleep(5)  # Wait for 2-3 callbacks
         print("Disable both callbacks and heater")

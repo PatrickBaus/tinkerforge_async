@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallba
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletUVLight
 FunctionID = BrickletUVLight.FunctionID
@@ -31,12 +31,15 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {"UV_LIGHT": 8, "UV_LIGHT_REACHED": 9}
 CALLS: list[Call] = [
     Call("get_uv_light", FunctionID.GET_UV_LIGHT, (), reply=("I", (3,)), result=Decimal("0.0003")),
     Call(
-        "set_uv_light_callback_period", FunctionID.SET_UV_LIGHT_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_uv_light_callback_period",
+        FunctionID.SET_UV_LIGHT_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_uv_light_callback_period",
         FunctionID.SET_UV_LIGHT_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -50,13 +53,13 @@ CALLS: list[Call] = [
     Call(
         "set_uv_light_callback_threshold",
         FunctionID.SET_UV_LIGHT_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.0003"), Decimal("0.0003")),
+        {"option": "o", "minimum": Decimal("0.0003"), "maximum": Decimal("0.0003")},
         sent=("c I I", ("o", 3, 3)),
     ),
     Call(
         "set_uv_light_callback_threshold",
         FunctionID.SET_UV_LIGHT_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.0003"), Decimal("0.0003"), False),
+        {"option": "o", "minimum": Decimal("0.0003"), "maximum": Decimal("0.0003"), "response_expected": False},
         sent=("c I I", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -67,27 +70,35 @@ CALLS: list[Call] = [
         reply=("c I I", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("0.0004"), Decimal("0.0005")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("get_value", FunctionID.GET_UV_LIGHT, (0,), reply=("I", (3,)), result=Decimal("0.0003")),
+    Call("get_value", FunctionID.GET_UV_LIGHT, {"sid": 0}, reply=("I", (3,)), result=Decimal("0.0003")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_uv_light_callback_period", (Decimal("4294967.296"),)),
-    ("set_uv_light_callback_threshold", ("?", Decimal("0.0003"), Decimal("0.0003"))),
-    ("set_uv_light_callback_threshold", ("o", Decimal("429496.7296"), Decimal("0.0003"))),
-    ("set_uv_light_callback_threshold", ("o", Decimal("0.0003"), Decimal("429496.7296"))),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_uv_light_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_uv_light_callback_threshold", {"option": "?", "minimum": Decimal("0.0003"), "maximum": Decimal("0.0003")}),
+    (
+        "set_uv_light_callback_threshold",
+        {"option": "o", "minimum": Decimal("429496.7296"), "maximum": Decimal("0.0003")},
+    ),
+    (
+        "set_uv_light_callback_threshold",
+        {"option": "o", "minimum": Decimal("0.0003"), "maximum": Decimal("429496.7296")},
+    ),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 
@@ -113,7 +124,16 @@ class TestRequests(DeviceTests):
 
 def test_callback_configuration_of_sid_0(device: BrickletUVLight, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(0, 1, True, Threshold.OUTSIDE, Decimal("0.0003"), Decimal("0.0004")))
+    run(
+        device.set_callback_configuration(
+            sid=0,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("0.0003"),
+            maximum=Decimal("0.0004"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_UV_LIGHT_CALLBACK_PERIOD, "I", *(1000,)),
@@ -124,7 +144,7 @@ def test_callback_configuration_of_sid_0(device: BrickletUVLight, connection: Fa
     connection.requests.clear()
     connection.reply(FunctionID.GET_UV_LIGHT_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_UV_LIGHT_CALLBACK_THRESHOLD, "c I I", "o", 3, 4)
-    assert run(device.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("0.0003"), Decimal("0.0004")
     )
 

@@ -23,7 +23,7 @@ CONFIGURATION = AdvancedCallbackConfiguration(Decimal("0.5"), True, Threshold.OU
 
 CALLS = [
     Call("get_illuminance", FunctionID.GET_ILLUMINANCE, reply=("I", (123456,)), result=Decimal("1234.56")),
-    Call("get_value", FunctionID.GET_ILLUMINANCE, (0,), reply=("I", (100,)), result=Decimal(1)),
+    Call("get_value", FunctionID.GET_ILLUMINANCE, {"sid": 0}, reply=("I", (100,)), result=Decimal(1)),
     Call(
         "set_illuminance_callback_configuration",
         FunctionID.SET_ILLUMINANCE_CALLBACK_CONFIGURATION,
@@ -32,14 +32,21 @@ CALLS = [
     Call(
         "set_illuminance_callback_configuration",
         FunctionID.SET_ILLUMINANCE_CALLBACK_CONFIGURATION,
-        (Decimal("0.5"), True, "o", Decimal("0.5"), 64000, False),
+        {
+            "period": Decimal("0.5"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.5"),
+            "maximum": 64000,
+            "response_expected": False,
+        },
         sent=("I ! c I I", (500, True, b"o", 50, 6400000)),
         response_expected=False,
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_ILLUMINANCE_CALLBACK_CONFIGURATION,
-        (0, 1, False, Threshold.LESS_THAN, 10),
+        {"sid": 0, "period": 1, "value_has_to_change": False, "option": Threshold.LESS_THAN, "minimum": 10},
         sent=("I ! c I I", (1000, False, b"<", 1000, 0)),
     ),
     Call(
@@ -51,7 +58,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_ILLUMINANCE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c I I", (500, True, "o", 50, 6400000)),
         result=CONFIGURATION,
     ),
@@ -59,10 +66,15 @@ CALLS = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (IlluminanceRange.UNLIMITED, IntegrationTime.T400MS),
+        {"illuminance_range": IlluminanceRange.UNLIMITED, "integration_time": IntegrationTime.T400MS},
         sent=("B B", (6, 7)),
     ),
-    Call("set_configuration", FunctionID.SET_CONFIGURATION, (0, 0), sent=("B B", (0, 0))),
+    Call(
+        "set_configuration",
+        FunctionID.SET_CONFIGURATION,
+        {"illuminance_range": 0, "integration_time": 0},
+        sent=("B B", (0, 0)),
+    ),
     Call(
         "get_configuration",
         FunctionID.GET_CONFIGURATION,
@@ -72,16 +84,22 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_illuminance_callback_configuration", (-1,)),
-    ("set_illuminance_callback_configuration", (1, False, "?")),
-    ("set_illuminance_callback_configuration", (1, False, "x", -1)),
-    ("set_illuminance_callback_configuration", (1, False, "x", 0, -1)),
-    ("set_configuration", (7, 0)),
-    ("set_configuration", (0, 8)),
+    ("set_illuminance_callback_configuration", {"period": -1}),
+    ("set_illuminance_callback_configuration", {"period": 1, "value_has_to_change": False, "option": "?"}),
+    (
+        "set_illuminance_callback_configuration",
+        {"period": 1, "value_has_to_change": False, "option": "x", "minimum": -1},
+    ),
+    (
+        "set_illuminance_callback_configuration",
+        {"period": 1, "value_has_to_change": False, "option": "x", "minimum": 0, "maximum": -1},
+    ),
+    ("set_configuration", {"illuminance_range": 7, "integration_time": 0}),
+    ("set_configuration", {"illuminance_range": 0, "integration_time": 8}),
     # There is only the sid 0
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

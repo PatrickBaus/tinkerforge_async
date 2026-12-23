@@ -205,7 +205,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def is_enabled(self, servo_num: int) -> bool:
+    async def is_enabled(self, *, servo_num: int) -> bool:
         """
         Returns *true* if the specified servo is enabled, *false* otherwise.
         """
@@ -216,7 +216,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_position(self, servo_num: int, position: float | Decimal, response_expected: bool = True) -> None:
+    async def set_position(self, *, servo_num: int, position: float | Decimal, response_expected: bool = True) -> None:
         """
         Sets the position for the specified servo.
 
@@ -240,7 +240,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_position(self, servo_num: int) -> Decimal:
+    async def get_position(self, *, servo_num: int) -> Decimal:
         """
         Returns the position of the specified servo as set by :func:`set_position`.
 
@@ -256,7 +256,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return CENTI_DEGREE.to_si(unpack_payload(payload, "h"))
 
-    async def get_current_position(self, servo_num: int) -> Decimal:
+    async def get_current_position(self, *, servo_num: int) -> Decimal:
         """
         Returns the *current* position of the specified servo. This may not be the
         value of :func:`set_position` if the servo is currently approaching a
@@ -275,7 +275,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         return CENTI_DEGREE.to_si(unpack_payload(payload, "h"))
 
     async def set_velocity(
-        self, servo_num: int, velocity: float | Decimal = Decimal("655.35"), response_expected: bool = True
+        self, *, servo_num: int, velocity: float | Decimal = Decimal("655.35"), response_expected: bool = True
     ) -> None:
         """
         Sets the maximum velocity of the specified servo. The velocity
@@ -297,7 +297,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_velocity(self, servo_num: int) -> Decimal:
+    async def get_velocity(self, *, servo_num: int) -> Decimal:
         """
         Returns the velocity of the specified servo as set by :func:`set_velocity`.
 
@@ -313,7 +313,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return CENTI_DEGREE_PER_SECOND.to_si(unpack_payload(payload, "H"))
 
-    async def get_current_velocity(self, servo_num: int) -> Decimal:
+    async def get_current_velocity(self, *, servo_num: int) -> Decimal:
         """
         Returns the *current* velocity of the specified servo. This may not be the
         value of :func:`set_velocity` if the servo is currently approaching a
@@ -332,7 +332,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         return CENTI_DEGREE_PER_SECOND.to_si(unpack_payload(payload, "H"))
 
     async def set_acceleration(
-        self, servo_num: int, acceleration: float | Decimal = Decimal("655.35"), response_expected: bool = True
+        self, *, servo_num: int, acceleration: float | Decimal = Decimal("655.35"), response_expected: bool = True
     ) -> None:
         """
         Sets the acceleration of the specified servo.
@@ -353,7 +353,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_acceleration(self, servo_num: int) -> Decimal:
+    async def get_acceleration(self, *, servo_num: int) -> Decimal:
         """
         Returns the acceleration for the specified servo as set by
         :func:`set_acceleration`.
@@ -370,7 +370,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return CENTI_DEGREE_PER_SECOND_SQUARED.to_si(unpack_payload(payload, "H"))
 
-    async def set_output_voltage(self, voltage: float | Decimal = 5, response_expected: bool = True) -> None:
+    async def set_output_voltage(self, *, voltage: float | Decimal = 5, response_expected: bool = True) -> None:
         """
         Sets the output voltages with which the servos are driven.
 
@@ -403,6 +403,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
 
     async def set_pulse_width(
         self,
+        *,
         servo_num: int,
         minimum: float | Decimal = Decimal("0.001"),
         maximum: float | Decimal = Decimal("0.002"),
@@ -438,7 +439,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_pulse_width(self, servo_num: int) -> GetPulseWidth:
+    async def get_pulse_width(self, *, servo_num: int) -> GetPulseWidth:
         """
         Returns the minimum and maximum pulse width for the specified servo as set by
         :func:`set_pulse_width`.
@@ -458,6 +459,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
 
     async def set_degree(
         self,
+        *,
         servo_num: int,
         minimum: float | Decimal = -90,
         maximum: float | Decimal = 90,
@@ -507,7 +509,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_degree(self, servo_num: int) -> GetDegree:
+    async def get_degree(self, *, servo_num: int) -> GetDegree:
         """
         Returns the minimum and maximum degree for the specified servo as set by
         :func:`set_degree`.
@@ -523,7 +525,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         return GetDegree(CENTI_DEGREE.to_si(minimum), CENTI_DEGREE.to_si(maximum))
 
     async def set_period(
-        self, servo_num: int, period: float | Decimal = Decimal("0.0195"), response_expected: bool = True
+        self, *, servo_num: int, period: float | Decimal = Decimal("0.0195"), response_expected: bool = True
     ) -> None:
         """
         Sets the period of the specified servo.
@@ -549,7 +551,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_period(self, servo_num: int) -> Decimal:
+    async def get_period(self, *, servo_num: int) -> Decimal:
         """
         Returns the period for the specified servo as set by :func:`set_period`.
         """
@@ -560,7 +562,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return MICRO_SECOND.to_si(unpack_payload(payload, "H"))
 
-    async def get_servo_current(self, servo_num: int) -> Decimal:
+    async def get_servo_current(self, *, servo_num: int) -> Decimal:
         """
         Returns the current consumption of the specified servo.
 
@@ -622,7 +624,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_minimum_voltage(self, voltage: float | Decimal = 5, response_expected: bool = True) -> None:
+    async def set_minimum_voltage(self, *, voltage: float | Decimal = 5, response_expected: bool = True) -> None:
         """
         Sets the minimum voltage, below which the :attr:`CallbackID.UNDER_VOLTAGE` callback
         is triggered. The minimum possible value that works with the Servo Brick is 5V.
@@ -710,6 +712,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
 
     async def set_spitfp_baudrate_config(
         self,
+        *,
         enable_dynamic_baudrate: bool = True,
         minimum_dynamic_baudrate: int = 400000,
         response_expected: bool = True,
@@ -741,7 +744,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         enable_dynamic_baudrate, minimum_dynamic_baudrate = unpack_payload(payload, "! I")
         return GetSPITFPBaudrateConfig(enable_dynamic_baudrate, minimum_dynamic_baudrate)
 
-    async def get_send_timeout_count(self, communication_method: CommunicationMethod | int) -> int:
+    async def get_send_timeout_count(self, *, communication_method: CommunicationMethod | int) -> int:
         """
         Returns the timeout count for the different communication methods.
 
@@ -757,7 +760,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         return cast(int, unpack_payload(payload, "I"))
 
     async def set_spitfp_baudrate(
-        self, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
+        self, *, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
     ) -> None:
         """
         Sets the baudrate for a specific Bricklet port. If you want to increase the throughput of Bricklets you can
@@ -773,7 +776,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_spitfp_baudrate(self, bricklet_port: Port | str) -> int:
+    async def get_spitfp_baudrate(self, *, bricklet_port: Port | str) -> int:
         """
         Returns the baudrate for a given Bricklet port, see :func:`set_spitfp_baudrate`.
         """
@@ -785,7 +788,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def get_spitfp_error_count(self, bricklet_port: Port | str) -> GetSPITFPErrorCount:
+    async def get_spitfp_error_count(self, *, bricklet_port: Port | str) -> GetSPITFPErrorCount:
         """
         Returns the error count for the communication between Brick and Bricklet. The errors counts are for errors that
         occur on the Brick side.
@@ -828,7 +831,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_protocol1_bricklet_name(self, port: Port | str) -> GetProtocol1BrickletName:
+    async def get_protocol1_bricklet_name(self, *, port: Port | str) -> GetProtocol1BrickletName:
         """
         Returns the firmware and protocol version and the name of the Bricklet for a given port.
         """

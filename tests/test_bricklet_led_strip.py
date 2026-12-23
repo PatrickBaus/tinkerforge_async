@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_led_strip import BrickletLEDStrip, GetRGBValues,
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletLEDStrip
 FunctionID = BrickletLEDStrip.FunctionID
@@ -40,7 +40,13 @@ CALLS: list[Call] = [
     Call(
         "set_rgb_values",
         FunctionID.SET_RGB_VALUES,
-        (3, 3, [i % 256 for i in range(16)], [i % 256 for i in range(16)], [i % 256 for i in range(16)]),
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(16)],
+            "g": [i % 256 for i in range(16)],
+            "b": [i % 256 for i in range(16)],
+        },
         sent=(
             "H B 16B 16B 16B",
             (3, 3, [i % 256 for i in range(16)], [i % 256 for i in range(16)], [i % 256 for i in range(16)]),
@@ -49,7 +55,14 @@ CALLS: list[Call] = [
     Call(
         "set_rgb_values",
         FunctionID.SET_RGB_VALUES,
-        (3, 3, [i % 256 for i in range(16)], [i % 256 for i in range(16)], [i % 256 for i in range(16)], False),
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(16)],
+            "g": [i % 256 for i in range(16)],
+            "b": [i % 256 for i in range(16)],
+            "response_expected": False,
+        },
         sent=(
             "H B 16B 16B 16B",
             (3, 3, [i % 256 for i in range(16)], [i % 256 for i in range(16)], [i % 256 for i in range(16)]),
@@ -59,7 +72,7 @@ CALLS: list[Call] = [
     Call(
         "get_rgb_values",
         FunctionID.GET_RGB_VALUES,
-        (3, 3),
+        {"index": 3, "length": 3},
         sent=("H B", (3, 3)),
         reply=(
             "16B 16B 16B",
@@ -69,30 +82,30 @@ CALLS: list[Call] = [
             tuple(i % 256 for i in range(16)), tuple(i % 256 for i in range(16)), tuple(i % 256 for i in range(16))
         ),
     ),
-    Call("set_frame_duration", FunctionID.SET_FRAME_DURATION, (Decimal("0.003"),), sent=("H", (3,))),
+    Call("set_frame_duration", FunctionID.SET_FRAME_DURATION, {"duration": Decimal("0.003")}, sent=("H", (3,))),
     Call(
         "set_frame_duration",
         FunctionID.SET_FRAME_DURATION,
-        (Decimal("0.003"), False),
+        {"duration": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
     Call("get_frame_duration", FunctionID.GET_FRAME_DURATION, (), reply=("H", (3,)), result=Decimal("0.003")),
     Call("get_supply_voltage", FunctionID.GET_SUPPLY_VOLTAGE, (), reply=("H", (3,)), result=Decimal("0.003")),
-    Call("set_clock_frequency", FunctionID.SET_CLOCK_FREQUENCY, (Decimal("10000"),), sent=("I", (10000,))),
+    Call("set_clock_frequency", FunctionID.SET_CLOCK_FREQUENCY, {"frequency": Decimal("10000")}, sent=("I", (10000,))),
     Call(
         "set_clock_frequency",
         FunctionID.SET_CLOCK_FREQUENCY,
-        (Decimal("10000"), False),
+        {"frequency": Decimal("10000"), "response_expected": False},
         sent=("I", (10000,)),
         response_expected=False,
     ),
     Call("get_clock_frequency", FunctionID.GET_CLOCK_FREQUENCY, (), reply=("I", (10000,)), result=Decimal("10000")),
-    Call("set_chip_type", FunctionID.SET_CHIP_TYPE, (DEVICE.ChipType.APA102,), sent=("H", (102,))),
+    Call("set_chip_type", FunctionID.SET_CHIP_TYPE, {"chip": DEVICE.ChipType.APA102}, sent=("H", (102,))),
     Call(
         "set_chip_type",
         FunctionID.SET_CHIP_TYPE,
-        (DEVICE.ChipType.APA102, False),
+        {"chip": DEVICE.ChipType.APA102, "response_expected": False},
         sent=("H", (102,)),
         response_expected=False,
     ),
@@ -100,14 +113,14 @@ CALLS: list[Call] = [
     Call(
         "set_rgbw_values",
         FunctionID.SET_RGBW_VALUES,
-        (
-            3,
-            3,
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-        ),
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(12)],
+            "g": [i % 256 for i in range(12)],
+            "b": [i % 256 for i in range(12)],
+            "w": [i % 256 for i in range(12)],
+        },
         sent=(
             "H B 12B 12B 12B 12B",
             (
@@ -123,15 +136,15 @@ CALLS: list[Call] = [
     Call(
         "set_rgbw_values",
         FunctionID.SET_RGBW_VALUES,
-        (
-            3,
-            3,
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            False,
-        ),
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(12)],
+            "g": [i % 256 for i in range(12)],
+            "b": [i % 256 for i in range(12)],
+            "w": [i % 256 for i in range(12)],
+            "response_expected": False,
+        },
         sent=(
             "H B 12B 12B 12B 12B",
             (
@@ -148,7 +161,7 @@ CALLS: list[Call] = [
     Call(
         "get_rgbw_values",
         FunctionID.GET_RGBW_VALUES,
-        (3, 3),
+        {"index": 3, "length": 3},
         sent=("H B", (3, 3)),
         reply=(
             "12B 12B 12B 12B",
@@ -166,11 +179,16 @@ CALLS: list[Call] = [
             tuple(i % 256 for i in range(12)),
         ),
     ),
-    Call("set_channel_mapping", FunctionID.SET_CHANNEL_MAPPING, (DEVICE.ChannelMapping.WBRG,), sent=("B", (225,))),
     Call(
         "set_channel_mapping",
         FunctionID.SET_CHANNEL_MAPPING,
-        (DEVICE.ChannelMapping.WBRG, False),
+        {"mapping": DEVICE.ChannelMapping.WBRG},
+        sent=("B", (225,)),
+    ),
+    Call(
+        "set_channel_mapping",
+        FunctionID.SET_CHANNEL_MAPPING,
+        {"mapping": DEVICE.ChannelMapping.WBRG, "response_expected": False},
         sent=("B", (225,)),
         response_expected=False,
     ),
@@ -198,101 +216,131 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     (
         "set_rgb_values",
-        (320, 3, [i % 256 for i in range(16)], [i % 256 for i in range(16)], [i % 256 for i in range(16)]),
-    ),
-    (
-        "set_rgb_values",
-        (3, 17, [i % 256 for i in range(16)], [i % 256 for i in range(16)], [i % 256 for i in range(16)]),
-    ),
-    (
-        "set_rgb_values",
-        (3, 3, ([i % 256 for i in range(16)])[:-1], [i % 256 for i in range(16)], [i % 256 for i in range(16)]),
+        {
+            "index": 320,
+            "length": 3,
+            "r": [i % 256 for i in range(16)],
+            "g": [i % 256 for i in range(16)],
+            "b": [i % 256 for i in range(16)],
+        },
     ),
     (
         "set_rgb_values",
-        (3, 3, [i % 256 for i in range(16)], ([i % 256 for i in range(16)])[:-1], [i % 256 for i in range(16)]),
+        {
+            "index": 3,
+            "length": 17,
+            "r": [i % 256 for i in range(16)],
+            "g": [i % 256 for i in range(16)],
+            "b": [i % 256 for i in range(16)],
+        },
     ),
     (
         "set_rgb_values",
-        (3, 3, [i % 256 for i in range(16)], [i % 256 for i in range(16)], ([i % 256 for i in range(16)])[:-1]),
-    ),
-    ("get_rgb_values", (320, 3)),
-    ("get_rgb_values", (3, 17)),
-    ("set_frame_duration", (Decimal("65.536"),)),
-    ("set_clock_frequency", (Decimal("2000001"),)),
-    ("set_chip_type", (12345,)),
-    (
-        "set_rgbw_values",
-        (
-            240,
-            3,
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-        ),
+        {
+            "index": 3,
+            "length": 3,
+            "r": ([i % 256 for i in range(16)])[:-1],
+            "g": [i % 256 for i in range(16)],
+            "b": [i % 256 for i in range(16)],
+        },
     ),
     (
-        "set_rgbw_values",
-        (
-            3,
-            13,
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-        ),
+        "set_rgb_values",
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(16)],
+            "g": ([i % 256 for i in range(16)])[:-1],
+            "b": [i % 256 for i in range(16)],
+        },
     ),
     (
-        "set_rgbw_values",
-        (
-            3,
-            3,
-            ([i % 256 for i in range(12)])[:-1],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-        ),
+        "set_rgb_values",
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(16)],
+            "g": [i % 256 for i in range(16)],
+            "b": ([i % 256 for i in range(16)])[:-1],
+        },
     ),
+    ("get_rgb_values", {"index": 320, "length": 3}),
+    ("get_rgb_values", {"index": 3, "length": 17}),
+    ("set_frame_duration", {"duration": Decimal("65.536")}),
+    ("set_clock_frequency", {"frequency": Decimal("2000001")}),
+    ("set_chip_type", {"chip": 12345}),
     (
         "set_rgbw_values",
-        (
-            3,
-            3,
-            [i % 256 for i in range(12)],
-            ([i % 256 for i in range(12)])[:-1],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-        ),
+        {
+            "index": 240,
+            "length": 3,
+            "r": [i % 256 for i in range(12)],
+            "g": [i % 256 for i in range(12)],
+            "b": [i % 256 for i in range(12)],
+            "w": [i % 256 for i in range(12)],
+        },
     ),
     (
         "set_rgbw_values",
-        (
-            3,
-            3,
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            ([i % 256 for i in range(12)])[:-1],
-            [i % 256 for i in range(12)],
-        ),
+        {
+            "index": 3,
+            "length": 13,
+            "r": [i % 256 for i in range(12)],
+            "g": [i % 256 for i in range(12)],
+            "b": [i % 256 for i in range(12)],
+            "w": [i % 256 for i in range(12)],
+        },
     ),
     (
         "set_rgbw_values",
-        (
-            3,
-            3,
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            [i % 256 for i in range(12)],
-            ([i % 256 for i in range(12)])[:-1],
-        ),
+        {
+            "index": 3,
+            "length": 3,
+            "r": ([i % 256 for i in range(12)])[:-1],
+            "g": [i % 256 for i in range(12)],
+            "b": [i % 256 for i in range(12)],
+            "w": [i % 256 for i in range(12)],
+        },
     ),
-    ("get_rgbw_values", (240, 3)),
-    ("get_rgbw_values", (3, 13)),
-    ("set_channel_mapping", (12345,)),
+    (
+        "set_rgbw_values",
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(12)],
+            "g": ([i % 256 for i in range(12)])[:-1],
+            "b": [i % 256 for i in range(12)],
+            "w": [i % 256 for i in range(12)],
+        },
+    ),
+    (
+        "set_rgbw_values",
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(12)],
+            "g": [i % 256 for i in range(12)],
+            "b": ([i % 256 for i in range(12)])[:-1],
+            "w": [i % 256 for i in range(12)],
+        },
+    ),
+    (
+        "set_rgbw_values",
+        {
+            "index": 3,
+            "length": 3,
+            "r": [i % 256 for i in range(12)],
+            "g": [i % 256 for i in range(12)],
+            "b": [i % 256 for i in range(12)],
+            "w": ([i % 256 for i in range(12)])[:-1],
+        },
+    ),
+    ("get_rgbw_values", {"index": 240, "length": 3}),
+    ("get_rgbw_values", {"index": 3, "length": 13}),
+    ("set_channel_mapping", {"mapping": 12345}),
 ]
 
 

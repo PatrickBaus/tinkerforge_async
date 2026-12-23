@@ -22,7 +22,7 @@ CONFIGURATION = AdvancedCallbackConfiguration(
 
 CALLS = [
     Call("get_temperature", FunctionID.GET_TEMPERATURE, reply=("h", (2500,)), result=Decimal("298.15")),
-    Call("get_value", FunctionID.GET_TEMPERATURE, (0,), reply=("h", (-4000,)), result=Decimal("233.15")),
+    Call("get_value", FunctionID.GET_TEMPERATURE, {"sid": 0}, reply=("h", (-4000,)), result=Decimal("233.15")),
     # The default of the thresholds is 0 °C
     Call(
         "set_temperature_callback_configuration",
@@ -32,14 +32,27 @@ CALLS = [
     Call(
         "set_temperature_callback_configuration",
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.25"), True, "i", Decimal("274.15"), 275.15, False),
+        {
+            "period": Decimal("0.25"),
+            "value_has_to_change": True,
+            "option": "i",
+            "minimum": Decimal("274.15"),
+            "maximum": 275.15,
+            "response_expected": False,
+        },
         sent=("I ! c h h", (250, True, b"i", 100, 200)),
         response_expected=False,
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.GREATER_THAN, Decimal("283.15")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.GREATER_THAN,
+            "minimum": Decimal("283.15"),
+        },
         sent=("I ! c h h", (1000, True, b">", 1000, 0)),
     ),
     Call(
@@ -51,26 +64,31 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c h h", (250, True, "i", 100, 200)),
         result=CONFIGURATION,
     ),
     Call("set_heater_configuration", FunctionID.SET_HEATER_CONFIGURATION, sent=("B", (0,))),
-    Call("set_heater_configuration", FunctionID.SET_HEATER_CONFIGURATION, (HeaterConfig.ENABLED,), sent=("B", (1,))),
-    Call("set_heater_configuration", FunctionID.SET_HEATER_CONFIGURATION, (1,), sent=("B", (1,))),
+    Call(
+        "set_heater_configuration",
+        FunctionID.SET_HEATER_CONFIGURATION,
+        {"heater_config": HeaterConfig.ENABLED},
+        sent=("B", (1,)),
+    ),
+    Call("set_heater_configuration", FunctionID.SET_HEATER_CONFIGURATION, {"heater_config": 1}, sent=("B", (1,))),
     Call(
         "get_heater_configuration", FunctionID.GET_HEATER_CONFIGURATION, reply=("B", (1,)), result=HeaterConfig.ENABLED
     ),
 ]
 
 REJECTED = [
-    ("set_temperature_callback_configuration", (-1,)),
-    ("set_temperature_callback_configuration", (1, False, "?")),
-    ("set_heater_configuration", (2,)),
+    ("set_temperature_callback_configuration", {"period": -1}),
+    ("set_temperature_callback_configuration", {"period": 1, "value_has_to_change": False, "option": "?"}),
+    ("set_heater_configuration", {"heater_config": 2}),
     # There is only the sid 0
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

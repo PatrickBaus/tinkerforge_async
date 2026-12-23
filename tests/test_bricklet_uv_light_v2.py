@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletUVLightV2
 FunctionID = BrickletUVLightV2.FunctionID
@@ -37,13 +37,26 @@ CALLS: list[Call] = [
     Call(
         "set_uva_callback_configuration",
         FunctionID.SET_UVA_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.0003"), Decimal("0.0003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0003"),
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_uva_callback_configuration",
         FunctionID.SET_UVA_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.0003"), Decimal("0.0003"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0003"),
+            "response_expected": False,
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -60,13 +73,26 @@ CALLS: list[Call] = [
     Call(
         "set_uvb_callback_configuration",
         FunctionID.SET_UVB_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.0003"), Decimal("0.0003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0003"),
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_uvb_callback_configuration",
         FunctionID.SET_UVB_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.0003"), Decimal("0.0003"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0003"),
+            "response_expected": False,
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -83,13 +109,26 @@ CALLS: list[Call] = [
     Call(
         "set_uvi_callback_configuration",
         FunctionID.SET_UVI_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("0.3")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_uvi_callback_configuration",
         FunctionID.SET_UVI_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("0.3"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+            "response_expected": False,
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -103,13 +142,13 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.IntegrationTime.INTEGRATION_TIME_800MS,),
+        {"integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_800MS},
         sent=("B", (4,)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.IntegrationTime.INTEGRATION_TIME_800MS, False),
+        {"integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_800MS, "response_expected": False},
         sent=("B", (4,)),
         response_expected=False,
     ),
@@ -120,67 +159,196 @@ CALLS: list[Call] = [
         reply=("B", (4,)),
         result=DEVICE.IntegrationTime.INTEGRATION_TIME_800MS,
     ),
-    Call("get_value", FunctionID.GET_UVA, (0,), reply=("i", (3,)), result=Decimal("0.0003")),
+    Call("get_value", FunctionID.GET_UVA, {"sid": 0}, reply=("i", (3,)), result=Decimal("0.0003")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_UVA_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("0.0003"), Decimal("0.0004")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0004"),
+        },
         sent=("I ! c i i", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_UVA_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c i i", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.0003"), Decimal("0.0004")),
     ),
-    Call("get_value", FunctionID.GET_UVB, (1,), reply=("i", (3,)), result=Decimal("0.0003")),
+    Call("get_value", FunctionID.GET_UVB, {"sid": 1}, reply=("i", (3,)), result=Decimal("0.0003")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_UVB_CALLBACK_CONFIGURATION,
-        (1, 1, True, Threshold.OUTSIDE, Decimal("0.0003"), Decimal("0.0004")),
+        {
+            "sid": 1,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0004"),
+        },
         sent=("I ! c i i", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_UVB_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I ! c i i", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.0003"), Decimal("0.0004")),
     ),
-    Call("get_value", FunctionID.GET_UVI, (2,), reply=("i", (3,)), result=Decimal("0.3")),
+    Call("get_value", FunctionID.GET_UVI, {"sid": 2}, reply=("i", (3,)), result=Decimal("0.3")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_UVI_CALLBACK_CONFIGURATION,
-        (2, 1, True, Threshold.OUTSIDE, Decimal("0.3"), Decimal("0.4")),
+        {
+            "sid": 2,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.4"),
+        },
         sent=("I ! c i i", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_UVI_CALLBACK_CONFIGURATION,
-        (2,),
+        {"sid": 2},
         reply=("I ! c i i", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.3"), Decimal("0.4")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_uva_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.0003"), Decimal("0.0003"))),
-    ("set_uva_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.0003"), Decimal("0.0003"))),
-    ("set_uva_callback_configuration", (Decimal("0.003"), True, "o", Decimal("214748.3648"), Decimal("0.0003"))),
-    ("set_uva_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.0003"), Decimal("214748.3648"))),
-    ("set_uvb_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.0003"), Decimal("0.0003"))),
-    ("set_uvb_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.0003"), Decimal("0.0003"))),
-    ("set_uvb_callback_configuration", (Decimal("0.003"), True, "o", Decimal("214748.3648"), Decimal("0.0003"))),
-    ("set_uvb_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.0003"), Decimal("214748.3648"))),
-    ("set_uvi_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.3"), Decimal("0.3"))),
-    ("set_uvi_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.3"), Decimal("0.3"))),
-    ("set_uvi_callback_configuration", (Decimal("0.003"), True, "o", Decimal("214748364.8"), Decimal("0.3"))),
-    ("set_uvi_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("214748364.8"))),
-    ("set_configuration", (12345,)),
-    ("get_value", (3,)),
-    ("set_callback_configuration", (3,)),
-    ("get_callback_configuration", (3,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_uva_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0003"),
+        },
+    ),
+    (
+        "set_uva_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0003"),
+        },
+    ),
+    (
+        "set_uva_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("214748.3648"),
+            "maximum": Decimal("0.0003"),
+        },
+    ),
+    (
+        "set_uva_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("214748.3648"),
+        },
+    ),
+    (
+        "set_uvb_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0003"),
+        },
+    ),
+    (
+        "set_uvb_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("0.0003"),
+        },
+    ),
+    (
+        "set_uvb_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("214748.3648"),
+            "maximum": Decimal("0.0003"),
+        },
+    ),
+    (
+        "set_uvb_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.0003"),
+            "maximum": Decimal("214748.3648"),
+        },
+    ),
+    (
+        "set_uvi_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_uvi_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_uvi_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("214748364.8"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_uvi_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("214748364.8"),
+        },
+    ),
+    ("set_configuration", {"integration_time": 12345}),
+    ("get_value", {"sid": 3}),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 

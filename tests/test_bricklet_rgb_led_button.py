@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_rgb_led_button import BrickletRGBLEDButton, GetC
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletRGBLEDButton
 FunctionID = BrickletRGBLEDButton.FunctionID
@@ -26,20 +26,26 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"BUTTON_STATE_CHANGED": 4}
 
 CALLS: list[Call] = [
-    Call("set_color", FunctionID.SET_COLOR, (3, 3, 3), sent=("B B B", (3, 3, 3))),
-    Call("set_color", FunctionID.SET_COLOR, (3, 3, 3, False), sent=("B B B", (3, 3, 3)), response_expected=False),
+    Call("set_color", FunctionID.SET_COLOR, {"red": 3, "green": 3, "blue": 3}, sent=("B B B", (3, 3, 3))),
+    Call(
+        "set_color",
+        FunctionID.SET_COLOR,
+        {"red": 3, "green": 3, "blue": 3, "response_expected": False},
+        sent=("B B B", (3, 3, 3)),
+        response_expected=False,
+    ),
     Call("get_color", FunctionID.GET_COLOR, (), reply=("B B B", (3, 4, 5)), result=GetColor(3, 4, 5)),
     Call("get_button_state", FunctionID.GET_BUTTON_STATE, (), reply=("B", (1,)), result=DEVICE.ButtonState.RELEASED),
     Call(
         "set_color_calibration",
         FunctionID.SET_COLOR_CALIBRATION,
-        (Decimal("3"), Decimal("3"), Decimal("3")),
+        {"red": Decimal("3"), "green": Decimal("3"), "blue": Decimal("3")},
         sent=("B B B", (3, 3, 3)),
     ),
     Call(
         "set_color_calibration",
         FunctionID.SET_COLOR_CALIBRATION,
-        (Decimal("3"), Decimal("3"), Decimal("3"), False),
+        {"red": Decimal("3"), "green": Decimal("3"), "blue": Decimal("3"), "response_expected": False},
         sent=("B B B", (3, 3, 3)),
         response_expected=False,
     ),
@@ -52,13 +58,13 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_color", (256, 3, 3)),
-    ("set_color", (3, 256, 3)),
-    ("set_color", (3, 3, 256)),
-    ("set_color_calibration", (Decimal("101"), Decimal("3"), Decimal("3"))),
-    ("set_color_calibration", (Decimal("3"), Decimal("101"), Decimal("3"))),
-    ("set_color_calibration", (Decimal("3"), Decimal("3"), Decimal("101"))),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_color", {"red": 256, "green": 3, "blue": 3}),
+    ("set_color", {"red": 3, "green": 256, "blue": 3}),
+    ("set_color", {"red": 3, "green": 3, "blue": 256}),
+    ("set_color_calibration", {"red": Decimal("101"), "green": Decimal("3"), "blue": Decimal("3")}),
+    ("set_color_calibration", {"red": Decimal("3"), "green": Decimal("101"), "blue": Decimal("3")}),
+    ("set_color_calibration", {"red": Decimal("3"), "green": Decimal("3"), "blue": Decimal("101")}),
 ]
 
 

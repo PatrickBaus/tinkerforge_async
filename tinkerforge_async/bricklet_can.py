@@ -276,6 +276,7 @@ class BrickletCAN(Device):  # pylint: disable=too-many-public-methods,too-few-pu
 
     async def set_configuration(
         self,
+        *,
         baud_rate: BaudRate | int = BaudRate.BAUD_RATE_125KBPS,
         transceiver_mode: TransceiverMode | int = TransceiverMode.NORMAL,
         write_timeout: int = 0,
@@ -329,7 +330,7 @@ class BrickletCAN(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         return GetConfiguration(BaudRate(baud_rate), TransceiverMode(transceiver_mode), write_timeout)
 
     async def set_read_filter(
-        self, mode: FilterMode | int, mask: int, filter1: int, filter2: int, response_expected: bool = True
+        self, *, mode: FilterMode | int, mask: int, filter1: int, filter2: int, response_expected: bool = True
     ) -> None:
         """
         Set the read filter configuration. This can be used to define which frames
@@ -465,7 +466,7 @@ class BrickletCAN(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         )
 
     async def set_frame_readable_callback_configuration(
-        self, enabled: bool = False, response_expected: bool = True
+        self, *, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         Enables/disables the :attr:`CallbackID.FRAME_READABLE` callback.

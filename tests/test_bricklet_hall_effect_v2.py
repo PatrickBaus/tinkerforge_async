@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletHallEffectV2
 FunctionID = BrickletHallEffectV2.FunctionID
@@ -40,13 +40,26 @@ CALLS: list[Call] = [
     Call(
         "set_magnetic_flux_density_callback_configuration",
         FunctionID.SET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.000003"), Decimal("0.000003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.000003"),
+            "maximum": Decimal("0.000003"),
+        },
         sent=("I ! c h h", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_magnetic_flux_density_callback_configuration",
         FunctionID.SET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.000003"), Decimal("0.000003"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.000003"),
+            "maximum": Decimal("0.000003"),
+            "response_expected": False,
+        },
         sent=("I ! c h h", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -59,17 +72,24 @@ CALLS: list[Call] = [
             Decimal("0.003"), True, Threshold.OUTSIDE, Decimal("0.000006"), Decimal("0.000007")
         ),
     ),
-    Call("get_counter", FunctionID.GET_COUNTER, (True,), sent=("!", (True,)), reply=("I", (3,)), result=3),
+    Call(
+        "get_counter", FunctionID.GET_COUNTER, {"reset_counter": True}, sent=("!", (True,)), reply=("I", (3,)), result=3
+    ),
     Call(
         "set_counter_config",
         FunctionID.SET_COUNTER_CONFIG,
-        (Decimal("0.000003"), Decimal("0.000003"), Decimal("0.000003")),
+        {"high_threshold": Decimal("0.000003"), "low_threshold": Decimal("0.000003"), "debounce": Decimal("0.000003")},
         sent=("h h I", (3, 3, 3)),
     ),
     Call(
         "set_counter_config",
         FunctionID.SET_COUNTER_CONFIG,
-        (Decimal("0.000003"), Decimal("0.000003"), Decimal("0.000003"), False),
+        {
+            "high_threshold": Decimal("0.000003"),
+            "low_threshold": Decimal("0.000003"),
+            "debounce": Decimal("0.000003"),
+            "response_expected": False,
+        },
         sent=("h h I", (3, 3, 3)),
         response_expected=False,
     ),
@@ -83,13 +103,13 @@ CALLS: list[Call] = [
     Call(
         "set_counter_callback_configuration",
         FunctionID.SET_COUNTER_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_counter_callback_configuration",
         FunctionID.SET_COUNTER_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -100,17 +120,24 @@ CALLS: list[Call] = [
         reply=("I !", (3, True)),
         result=SimpleCallbackConfiguration(Decimal("0.003"), True),
     ),
-    Call("get_value", FunctionID.GET_MAGNETIC_FLUX_DENSITY, (0,), reply=("h", (3,)), result=Decimal("0.000003")),
+    Call("get_value", FunctionID.GET_MAGNETIC_FLUX_DENSITY, {"sid": 0}, reply=("h", (3,)), result=Decimal("0.000003")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("0.000003"), Decimal("0.000004")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.000003"),
+            "maximum": Decimal("0.000004"),
+        },
         sent=("I ! c h h", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c h h", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(
             Decimal(1), True, Threshold.OUTSIDE, Decimal("0.000003"), Decimal("0.000004")
@@ -119,42 +146,75 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_COUNTER_CALLBACK_CONFIGURATION,
-        (1, 1, True),
+        {"sid": 1, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_COUNTER_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     (
         "set_magnetic_flux_density_callback_configuration",
-        (Decimal("4294967.296"), True, "o", Decimal("0.000003"), Decimal("0.000003")),
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.000003"),
+            "maximum": Decimal("0.000003"),
+        },
     ),
     (
         "set_magnetic_flux_density_callback_configuration",
-        (Decimal("0.003"), True, "?", Decimal("0.000003"), Decimal("0.000003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.000003"),
+            "maximum": Decimal("0.000003"),
+        },
     ),
     (
         "set_magnetic_flux_density_callback_configuration",
-        (Decimal("0.003"), True, "o", Decimal("0.032768"), Decimal("0.000003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.032768"),
+            "maximum": Decimal("0.000003"),
+        },
     ),
     (
         "set_magnetic_flux_density_callback_configuration",
-        (Decimal("0.003"), True, "o", Decimal("0.000003"), Decimal("0.032768")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.000003"),
+            "maximum": Decimal("0.032768"),
+        },
     ),
-    ("set_counter_config", (Decimal("0.032768"), Decimal("0.000003"), Decimal("0.000003"))),
-    ("set_counter_config", (Decimal("0.000003"), Decimal("0.032768"), Decimal("0.000003"))),
-    ("set_counter_config", (Decimal("0.000003"), Decimal("0.000003"), Decimal("1.000001"))),
-    ("set_counter_callback_configuration", (Decimal("4294967.296"), True)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+    (
+        "set_counter_config",
+        {"high_threshold": Decimal("0.032768"), "low_threshold": Decimal("0.000003"), "debounce": Decimal("0.000003")},
+    ),
+    (
+        "set_counter_config",
+        {"high_threshold": Decimal("0.000003"), "low_threshold": Decimal("0.032768"), "debounce": Decimal("0.000003")},
+    ),
+    (
+        "set_counter_config",
+        {"high_threshold": Decimal("0.000003"), "low_threshold": Decimal("0.000003"), "debounce": Decimal("1.000001")},
+    ),
+    ("set_counter_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

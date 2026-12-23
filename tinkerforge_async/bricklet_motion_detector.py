@@ -114,7 +114,7 @@ class BrickletMotionDetector(Device):  # pylint: disable=too-many-public-methods
         return Motion(unpack_payload(payload, "B"))
 
     async def set_status_led_config(
-        self, config: StatusLEDConfig | int = StatusLEDConfig.SHOW_STATUS, response_expected: bool = True
+        self, *, config: StatusLEDConfig | int = StatusLEDConfig.SHOW_STATUS, response_expected: bool = True
     ) -> None:
         """
         Sets the status led configuration.

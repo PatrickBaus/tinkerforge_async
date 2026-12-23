@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallba
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletVoltageCurrent
 FunctionID = BrickletVoltageCurrent.FunctionID
@@ -56,22 +56,22 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (
-            DEVICE.Averaging.AVERAGING_1024,
-            DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
-            DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
-        ),
+        {
+            "averaging": DEVICE.Averaging.AVERAGING_1024,
+            "voltage_conversion_time": DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
+            "current_conversion_time": DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
+        },
         sent=("B B B", (7, 7, 7)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (
-            DEVICE.Averaging.AVERAGING_1024,
-            DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
-            DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
-            False,
-        ),
+        {
+            "averaging": DEVICE.Averaging.AVERAGING_1024,
+            "voltage_conversion_time": DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
+            "current_conversion_time": DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
+            "response_expected": False,
+        },
         sent=("B B B", (7, 7, 7)),
         response_expected=False,
     ),
@@ -86,14 +86,27 @@ CALLS: list[Call] = [
             DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
         ),
     ),
-    Call("set_calibration", FunctionID.SET_CALIBRATION, (3, 3), sent=("H H", (3, 3))),
-    Call("set_calibration", FunctionID.SET_CALIBRATION, (3, 3, False), sent=("H H", (3, 3)), response_expected=False),
+    Call(
+        "set_calibration", FunctionID.SET_CALIBRATION, {"gain_multiplier": 3, "gain_divisor": 3}, sent=("H H", (3, 3))
+    ),
+    Call(
+        "set_calibration",
+        FunctionID.SET_CALIBRATION,
+        {"gain_multiplier": 3, "gain_divisor": 3, "response_expected": False},
+        sent=("H H", (3, 3)),
+        response_expected=False,
+    ),
     Call("get_calibration", FunctionID.GET_CALIBRATION, (), reply=("H H", (3, 4)), result=GetCalibration(3, 4)),
-    Call("set_current_callback_period", FunctionID.SET_CURRENT_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
     Call(
         "set_current_callback_period",
         FunctionID.SET_CURRENT_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_current_callback_period",
+        FunctionID.SET_CURRENT_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -104,11 +117,16 @@ CALLS: list[Call] = [
         reply=("I", (3,)),
         result=Decimal("0.003"),
     ),
-    Call("set_voltage_callback_period", FunctionID.SET_VOLTAGE_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
     Call(
         "set_voltage_callback_period",
         FunctionID.SET_VOLTAGE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_voltage_callback_period",
+        FunctionID.SET_VOLTAGE_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -119,11 +137,16 @@ CALLS: list[Call] = [
         reply=("I", (3,)),
         result=Decimal("0.003"),
     ),
-    Call("set_power_callback_period", FunctionID.SET_POWER_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
     Call(
         "set_power_callback_period",
         FunctionID.SET_POWER_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_power_callback_period",
+        FunctionID.SET_POWER_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -137,13 +160,13 @@ CALLS: list[Call] = [
     Call(
         "set_current_callback_threshold",
         FunctionID.SET_CURRENT_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.003"), Decimal("0.003")),
+        {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("0.003")},
         sent=("c i i", ("o", 3, 3)),
     ),
     Call(
         "set_current_callback_threshold",
         FunctionID.SET_CURRENT_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.003"), Decimal("0.003"), False),
+        {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("0.003"), "response_expected": False},
         sent=("c i i", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -157,13 +180,13 @@ CALLS: list[Call] = [
     Call(
         "set_voltage_callback_threshold",
         FunctionID.SET_VOLTAGE_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.003"), Decimal("0.003")),
+        {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("0.003")},
         sent=("c i i", ("o", 3, 3)),
     ),
     Call(
         "set_voltage_callback_threshold",
         FunctionID.SET_VOLTAGE_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.003"), Decimal("0.003"), False),
+        {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("0.003"), "response_expected": False},
         sent=("c i i", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -177,13 +200,13 @@ CALLS: list[Call] = [
     Call(
         "set_power_callback_threshold",
         FunctionID.SET_POWER_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.003"), Decimal("0.003")),
+        {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("0.003")},
         sent=("c i i", ("o", 3, 3)),
     ),
     Call(
         "set_power_callback_threshold",
         FunctionID.SET_POWER_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.003"), Decimal("0.003"), False),
+        {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("0.003"), "response_expected": False},
         sent=("c i i", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -194,45 +217,65 @@ CALLS: list[Call] = [
         reply=("c i i", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("0.004"), Decimal("0.005")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("get_value", FunctionID.GET_CURRENT, (0,), reply=("i", (3,)), result=Decimal("0.003")),
-    Call("get_value", FunctionID.GET_VOLTAGE, (1,), reply=("i", (3,)), result=Decimal("0.003")),
-    Call("get_value", FunctionID.GET_POWER, (2,), reply=("i", (3,)), result=Decimal("0.003")),
+    Call("get_value", FunctionID.GET_CURRENT, {"sid": 0}, reply=("i", (3,)), result=Decimal("0.003")),
+    Call("get_value", FunctionID.GET_VOLTAGE, {"sid": 1}, reply=("i", (3,)), result=Decimal("0.003")),
+    Call("get_value", FunctionID.GET_POWER, {"sid": 2}, reply=("i", (3,)), result=Decimal("0.003")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     (
         "set_configuration",
-        (12345, DEVICE.ConversionTime.CONVERSION_TIME_8_244MS, DEVICE.ConversionTime.CONVERSION_TIME_8_244MS),
+        {
+            "averaging": 12345,
+            "voltage_conversion_time": DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
+            "current_conversion_time": DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
+        },
     ),
-    ("set_configuration", (DEVICE.Averaging.AVERAGING_1024, 12345, DEVICE.ConversionTime.CONVERSION_TIME_8_244MS)),
-    ("set_configuration", (DEVICE.Averaging.AVERAGING_1024, DEVICE.ConversionTime.CONVERSION_TIME_8_244MS, 12345)),
-    ("set_calibration", (65536, 3)),
-    ("set_calibration", (3, 65536)),
-    ("set_current_callback_period", (Decimal("4294967.296"),)),
-    ("set_voltage_callback_period", (Decimal("4294967.296"),)),
-    ("set_power_callback_period", (Decimal("4294967.296"),)),
-    ("set_current_callback_threshold", ("?", Decimal("0.003"), Decimal("0.003"))),
-    ("set_current_callback_threshold", ("o", Decimal("2147483.648"), Decimal("0.003"))),
-    ("set_current_callback_threshold", ("o", Decimal("0.003"), Decimal("2147483.648"))),
-    ("set_voltage_callback_threshold", ("?", Decimal("0.003"), Decimal("0.003"))),
-    ("set_voltage_callback_threshold", ("o", Decimal("2147483.648"), Decimal("0.003"))),
-    ("set_voltage_callback_threshold", ("o", Decimal("0.003"), Decimal("2147483.648"))),
-    ("set_power_callback_threshold", ("?", Decimal("0.003"), Decimal("0.003"))),
-    ("set_power_callback_threshold", ("o", Decimal("2147483.648"), Decimal("0.003"))),
-    ("set_power_callback_threshold", ("o", Decimal("0.003"), Decimal("2147483.648"))),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("get_value", (3,)),
-    ("set_callback_configuration", (3,)),
-    ("get_callback_configuration", (3,)),
+    (
+        "set_configuration",
+        {
+            "averaging": DEVICE.Averaging.AVERAGING_1024,
+            "voltage_conversion_time": 12345,
+            "current_conversion_time": DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
+        },
+    ),
+    (
+        "set_configuration",
+        {
+            "averaging": DEVICE.Averaging.AVERAGING_1024,
+            "voltage_conversion_time": DEVICE.ConversionTime.CONVERSION_TIME_8_244MS,
+            "current_conversion_time": 12345,
+        },
+    ),
+    ("set_calibration", {"gain_multiplier": 65536, "gain_divisor": 3}),
+    ("set_calibration", {"gain_multiplier": 3, "gain_divisor": 65536}),
+    ("set_current_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_voltage_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_power_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_current_callback_threshold", {"option": "?", "minimum": Decimal("0.003"), "maximum": Decimal("0.003")}),
+    ("set_current_callback_threshold", {"option": "o", "minimum": Decimal("2147483.648"), "maximum": Decimal("0.003")}),
+    ("set_current_callback_threshold", {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("2147483.648")}),
+    ("set_voltage_callback_threshold", {"option": "?", "minimum": Decimal("0.003"), "maximum": Decimal("0.003")}),
+    ("set_voltage_callback_threshold", {"option": "o", "minimum": Decimal("2147483.648"), "maximum": Decimal("0.003")}),
+    ("set_voltage_callback_threshold", {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("2147483.648")}),
+    ("set_power_callback_threshold", {"option": "?", "minimum": Decimal("0.003"), "maximum": Decimal("0.003")}),
+    ("set_power_callback_threshold", {"option": "o", "minimum": Decimal("2147483.648"), "maximum": Decimal("0.003")}),
+    ("set_power_callback_threshold", {"option": "o", "minimum": Decimal("0.003"), "maximum": Decimal("2147483.648")}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
+    ("get_value", {"sid": 3}),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 
@@ -258,7 +301,16 @@ class TestRequests(DeviceTests):
 
 def test_callback_configuration_of_sid_0(device: BrickletVoltageCurrent, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(0, 1, True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")))
+    run(
+        device.set_callback_configuration(
+            sid=0,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("0.003"),
+            maximum=Decimal("0.004"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_CURRENT_CALLBACK_PERIOD, "I", *(1000,)),
@@ -269,14 +321,23 @@ def test_callback_configuration_of_sid_0(device: BrickletVoltageCurrent, connect
     connection.requests.clear()
     connection.reply(FunctionID.GET_CURRENT_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_CURRENT_CALLBACK_THRESHOLD, "c i i", "o", 3, 4)
-    assert run(device.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")
     )
 
 
 def test_callback_configuration_of_sid_1(device: BrickletVoltageCurrent, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(1, 1, True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")))
+    run(
+        device.set_callback_configuration(
+            sid=1,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("0.003"),
+            maximum=Decimal("0.004"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_VOLTAGE_CALLBACK_PERIOD, "I", *(1000,)),
@@ -287,14 +348,23 @@ def test_callback_configuration_of_sid_1(device: BrickletVoltageCurrent, connect
     connection.requests.clear()
     connection.reply(FunctionID.GET_VOLTAGE_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_VOLTAGE_CALLBACK_THRESHOLD, "c i i", "o", 3, 4)
-    assert run(device.get_callback_configuration(1)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=1)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")
     )
 
 
 def test_callback_configuration_of_sid_2(device: BrickletVoltageCurrent, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(2, 1, True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")))
+    run(
+        device.set_callback_configuration(
+            sid=2,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("0.003"),
+            maximum=Decimal("0.004"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_POWER_CALLBACK_PERIOD, "I", *(1000,)),
@@ -305,7 +375,7 @@ def test_callback_configuration_of_sid_2(device: BrickletVoltageCurrent, connect
     connection.requests.clear()
     connection.reply(FunctionID.GET_POWER_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_POWER_CALLBACK_THRESHOLD, "c i i", "o", 3, 4)
-    assert run(device.get_callback_configuration(2)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=2)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")
     )
 

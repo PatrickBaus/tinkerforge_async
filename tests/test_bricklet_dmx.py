@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_dmx import BrickletDMX, GetFrameCallbackConfig, 
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import UID, Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import UID, Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletDMX
 FunctionID = BrickletDMX.FunctionID
@@ -39,11 +39,11 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {
 }
 
 CALLS: list[Call] = [
-    Call("set_dmx_mode", FunctionID.SET_DMX_MODE, (DEVICE.DMXMode.SLAVE,), sent=("B", (1,))),
+    Call("set_dmx_mode", FunctionID.SET_DMX_MODE, {"dmx_mode": DEVICE.DMXMode.SLAVE}, sent=("B", (1,))),
     Call(
         "set_dmx_mode",
         FunctionID.SET_DMX_MODE,
-        (DEVICE.DMXMode.SLAVE, False),
+        {"dmx_mode": DEVICE.DMXMode.SLAVE, "response_expected": False},
         sent=("B", (1,)),
         response_expected=False,
     ),
@@ -68,11 +68,11 @@ CALLS: list[Call] = [
         reply=("H H 56B I", (3, 4, [i % 256 for i in range(56)], 6)),
         result=ReadFrame(3, 4, tuple(i % 256 for i in range(56)), 6),
     ),
-    Call("set_frame_duration", FunctionID.SET_FRAME_DURATION, (Decimal("0.003"),), sent=("H", (3,))),
+    Call("set_frame_duration", FunctionID.SET_FRAME_DURATION, {"frame_duration": Decimal("0.003")}, sent=("H", (3,))),
     Call(
         "set_frame_duration",
         FunctionID.SET_FRAME_DURATION,
-        (Decimal("0.003"), False),
+        {"frame_duration": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -87,13 +87,13 @@ CALLS: list[Call] = [
     Call(
         "set_communication_led_config",
         FunctionID.SET_COMMUNICATION_LED_CONFIG,
-        (DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION,),
+        {"config": DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION},
         sent=("B", (3,)),
     ),
     Call(
         "set_communication_led_config",
         FunctionID.SET_COMMUNICATION_LED_CONFIG,
-        (DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION, False),
+        {"config": DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -105,12 +105,15 @@ CALLS: list[Call] = [
         result=DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION,
     ),
     Call(
-        "set_error_led_config", FunctionID.SET_ERROR_LED_CONFIG, (DEVICE.ErrorLEDConfig.SHOW_ERROR,), sent=("B", (3,))
+        "set_error_led_config",
+        FunctionID.SET_ERROR_LED_CONFIG,
+        {"config": DEVICE.ErrorLEDConfig.SHOW_ERROR},
+        sent=("B", (3,)),
     ),
     Call(
         "set_error_led_config",
         FunctionID.SET_ERROR_LED_CONFIG,
-        (DEVICE.ErrorLEDConfig.SHOW_ERROR, False),
+        {"config": DEVICE.ErrorLEDConfig.SHOW_ERROR, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -124,13 +127,24 @@ CALLS: list[Call] = [
     Call(
         "set_frame_callback_config",
         FunctionID.SET_FRAME_CALLBACK_CONFIG,
-        (True, True, True, True),
+        {
+            "frame_started_callback_enabled": True,
+            "frame_available_callback_enabled": True,
+            "frame_callback_enabled": True,
+            "frame_error_count_callback_enabled": True,
+        },
         sent=("! ! ! !", (True, True, True, True)),
     ),
     Call(
         "set_frame_callback_config",
         FunctionID.SET_FRAME_CALLBACK_CONFIG,
-        (True, True, True, True, False),
+        {
+            "frame_started_callback_enabled": True,
+            "frame_available_callback_enabled": True,
+            "frame_callback_enabled": True,
+            "frame_error_count_callback_enabled": True,
+            "response_expected": False,
+        },
         sent=("! ! ! !", (True, True, True, True)),
         response_expected=False,
     ),
@@ -143,15 +157,15 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_dmx_mode", (12345,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_dmx_mode", {"dmx_mode": 12345}),
     ("write_frame_low_level", (513, 3, [i % 256 for i in range(60)])),
     ("write_frame_low_level", (3, 65536, [i % 256 for i in range(60)])),
     ("write_frame_low_level", (3, 3, ([i % 256 for i in range(60)])[:-1])),
     ("write_frame", ([1] * 65536,)),
-    ("set_frame_duration", (Decimal("65.536"),)),
-    ("set_communication_led_config", (12345,)),
-    ("set_error_led_config", (12345,)),
+    ("set_frame_duration", {"frame_duration": Decimal("65.536")}),
+    ("set_communication_led_config", {"config": 12345}),
+    ("set_error_led_config", {"config": 12345}),
 ]
 
 

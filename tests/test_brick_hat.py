@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickHAT
 FunctionID = BrickHAT.FunctionID
@@ -34,13 +34,26 @@ CALLS: list[Call] = [
     Call(
         "set_sleep_mode",
         FunctionID.SET_SLEEP_MODE,
-        (Decimal("3"), Decimal("3"), True, True, True),
+        {
+            "power_off_delay": Decimal("3"),
+            "power_off_duration": Decimal("3"),
+            "raspberry_pi_off": True,
+            "bricklets_off": True,
+            "enable_sleep_indicator": True,
+        },
         sent=("I I ! ! !", (3, 3, True, True, True)),
     ),
     Call(
         "set_sleep_mode",
         FunctionID.SET_SLEEP_MODE,
-        (Decimal("3"), Decimal("3"), True, True, True, False),
+        {
+            "power_off_delay": Decimal("3"),
+            "power_off_duration": Decimal("3"),
+            "raspberry_pi_off": True,
+            "bricklets_off": True,
+            "enable_sleep_indicator": True,
+            "response_expected": False,
+        },
         sent=("I I ! ! !", (3, 3, True, True, True)),
         response_expected=False,
     ),
@@ -51,9 +64,13 @@ CALLS: list[Call] = [
         reply=("I I ! ! !", (3, 4, True, True, True)),
         result=GetSleepMode(Decimal("3"), Decimal("4"), True, True, True),
     ),
-    Call("set_bricklet_power", FunctionID.SET_BRICKLET_POWER, (True,), sent=("!", (True,))),
+    Call("set_bricklet_power", FunctionID.SET_BRICKLET_POWER, {"bricklet_power": True}, sent=("!", (True,))),
     Call(
-        "set_bricklet_power", FunctionID.SET_BRICKLET_POWER, (True, False), sent=("!", (True,)), response_expected=False
+        "set_bricklet_power",
+        FunctionID.SET_BRICKLET_POWER,
+        {"bricklet_power": True, "response_expected": False},
+        sent=("!", (True,)),
+        response_expected=False,
     ),
     Call("get_bricklet_power", FunctionID.GET_BRICKLET_POWER, (), reply=("!", (True,)), result=True),
     Call(
@@ -66,13 +83,13 @@ CALLS: list[Call] = [
     Call(
         "set_voltages_callback_configuration",
         FunctionID.SET_VOLTAGES_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_voltages_callback_configuration",
         FunctionID.SET_VOLTAGES_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -83,11 +100,11 @@ CALLS: list[Call] = [
         reply=("I !", (3, True)),
         result=SimpleCallbackConfiguration(Decimal("0.003"), True),
     ),
-    Call("set_rtc_driver", FunctionID.SET_RTC_DRIVER, (DEVICE.RTCDriver.DS1338,), sent=("B", (1,))),
+    Call("set_rtc_driver", FunctionID.SET_RTC_DRIVER, {"rtc_driver": DEVICE.RTCDriver.DS1338}, sent=("B", (1,))),
     Call(
         "set_rtc_driver",
         FunctionID.SET_RTC_DRIVER,
-        (DEVICE.RTCDriver.DS1338, False),
+        {"rtc_driver": DEVICE.RTCDriver.DS1338, "response_expected": False},
         sent=("B", (1,)),
         response_expected=False,
     ),
@@ -95,25 +112,43 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_VOLTAGES_CALLBACK_CONFIGURATION,
-        (0, 1, True),
+        {"sid": 0, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_VOLTAGES_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_sleep_mode", (Decimal("4294967296"), Decimal("3"), True, True, True)),
-    ("set_sleep_mode", (Decimal("3"), Decimal("4294967296"), True, True, True)),
-    ("set_voltages_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_rtc_driver", (12345,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_sleep_mode",
+        {
+            "power_off_delay": Decimal("4294967296"),
+            "power_off_duration": Decimal("3"),
+            "raspberry_pi_off": True,
+            "bricklets_off": True,
+            "enable_sleep_indicator": True,
+        },
+    ),
+    (
+        "set_sleep_mode",
+        {
+            "power_off_delay": Decimal("3"),
+            "power_off_duration": Decimal("4294967296"),
+            "raspberry_pi_off": True,
+            "bricklets_off": True,
+            "enable_sleep_indicator": True,
+        },
+    ),
+    ("set_voltages_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("set_rtc_driver", {"rtc_driver": 12345}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

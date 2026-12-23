@@ -157,8 +157,9 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
 
         self.api_version = (2, 0, 3)
 
-    async def set_rgb_values(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_rgb_values(  # pylint: disable=too-many-arguments
         self,
+        *,
         index: int,
         length: int,
         r: bytes | Sequence[int],
@@ -222,7 +223,7 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
             response_expected=response_expected,
         )
 
-    async def get_rgb_values(self, index: int, length: int) -> GetRGBValues:
+    async def get_rgb_values(self, *, index: int, length: int) -> GetRGBValues:
         """
         Returns *length* R, G and B values starting from the
         given LED *index*.
@@ -242,7 +243,7 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
         r, g, b = unpack_payload(payload, "16B 16B 16B")
         return GetRGBValues(tuple(r), tuple(g), tuple(b))
 
-    async def set_frame_duration(self, duration: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_frame_duration(self, *, duration: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
         """
         Sets the frame duration.
 
@@ -284,7 +285,9 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_clock_frequency(self, frequency: float | Decimal = 1666666, response_expected: bool = True) -> None:
+    async def set_clock_frequency(
+        self, *, frequency: float | Decimal = 1666666, response_expected: bool = True
+    ) -> None:
         """
         Sets the frequency of the clock.
 
@@ -328,7 +331,7 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
         )
         return HERTZ.to_si(unpack_payload(payload, "I"))
 
-    async def set_chip_type(self, chip: ChipType | int = ChipType.WS2801, response_expected: bool = True) -> None:
+    async def set_chip_type(self, *, chip: ChipType | int = ChipType.WS2801, response_expected: bool = True) -> None:
         """
         Sets the type of the LED driver chip. We currently support the chips
 
@@ -359,8 +362,9 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
         )
         return ChipType(unpack_payload(payload, "H"))
 
-    async def set_rgbw_values(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_rgbw_values(  # pylint: disable=too-many-arguments
         self,
+        *,
         index: int,
         length: int,
         r: bytes | Sequence[int],
@@ -443,7 +447,7 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
             response_expected=response_expected,
         )
 
-    async def get_rgbw_values(self, index: int, length: int) -> GetRGBWValues:
+    async def get_rgbw_values(self, *, index: int, length: int) -> GetRGBWValues:
         """
         Returns *length* RGBW values starting from the given *index*.
 
@@ -465,7 +469,7 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
         return GetRGBWValues(tuple(r), tuple(g), tuple(b), tuple(w))
 
     async def set_channel_mapping(
-        self, mapping: ChannelMapping | int = ChannelMapping.BGR, response_expected: bool = True
+        self, *, mapping: ChannelMapping | int = ChannelMapping.BGR, response_expected: bool = True
     ) -> None:
         """
         Sets the channel mapping for the connected LEDs.

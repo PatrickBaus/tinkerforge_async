@@ -168,8 +168,9 @@ class BrickletRealTimeClock(Device):  # pylint: disable=too-many-public-methods,
 
         self.api_version = (2, 0, 1)
 
-    async def set_date_time(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    async def set_date_time(  # pylint: disable=too-many-arguments,too-many-locals
         self,
+        *,
         year: int,
         month: int,
         day: int,
@@ -237,7 +238,7 @@ class BrickletRealTimeClock(Device):  # pylint: disable=too-many-public-methods,
         )
         return ms_to_seconds(unpack_payload(payload, "q"))
 
-    async def set_offset(self, offset: float | Decimal, response_expected: bool = True) -> None:
+    async def set_offset(self, *, offset: float | Decimal, response_expected: bool = True) -> None:
         """
         Sets the offset the real-time clock should compensate for in 2.17 ppm steps
         between -277.76 ppm (-128) and +275.59 ppm (127).
@@ -287,7 +288,7 @@ class BrickletRealTimeClock(Device):  # pylint: disable=too-many-public-methods,
         )
         return PARTS_PER_MILLION_217_100.to_si(unpack_payload(payload, "b"))
 
-    async def set_date_time_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_date_time_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.DATE_TIME` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -317,8 +318,9 @@ class BrickletRealTimeClock(Device):  # pylint: disable=too-many-public-methods,
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_alarm(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_alarm(  # pylint: disable=too-many-arguments
         self,
+        *,
         month: AlarmMatch | int,
         day: AlarmMatch | int,
         hour: AlarmMatch | int,

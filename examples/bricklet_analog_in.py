@@ -25,28 +25,30 @@ async def run_example(bricklet: BrickletAnalogIn) -> None:
 
         voltage_range = await bricklet.get_range()
         print("Range:", voltage_range)
-        await bricklet.set_range(voltage_range)
+        await bricklet.set_range(value=voltage_range)
 
         averaging = await bricklet.get_averaging()
         print("Averaging:", averaging)
-        await bricklet.set_averaging(averaging)
+        await bricklet.set_averaging(average=averaging)
 
         # Query a value
         print("Get voltage:", await bricklet.get_voltage(), "V")
         print("Analog value:", await bricklet.get_analog_value())
 
         print("Set bricklet debounce period to", 1, "s")
-        await bricklet.set_debounce_period(1)
+        await bricklet.set_debounce_period(debounce_period=1)
         print("Get bricklet debounce period:", await bricklet.get_debounce_period())
 
         # Use a voltage callback
         print("Set voltage callback period to", 1, "s")
-        await bricklet.set_voltage_callback_period(1)
+        await bricklet.set_voltage_callback_period(period=1)
         print("Voltage callback period:", await bricklet.get_voltage_callback_period())
 
         print("Set voltage threshold to > 0.001 V and wait for callbacks")
         # We use a low voltage on purpose, so that the callback will be triggered
-        await bricklet.set_voltage_callback_threshold(bricklet.ThresholdOption.GREATER_THAN, 0.001, 0)
+        await bricklet.set_voltage_callback_threshold(
+            option=bricklet.ThresholdOption.GREATER_THAN, minimum=0.001, maximum=0
+        )
         print("Voltage threshold:", await bricklet.get_voltage_callback_threshold())
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         print("Disabling threshold callback")
@@ -56,11 +58,13 @@ async def run_example(bricklet: BrickletAnalogIn) -> None:
 
         # Use an analog value callback
         print("Set analog value callback period to", 1, "s")
-        await bricklet.set_analog_value_callback_period(1)
+        await bricklet.set_analog_value_callback_period(period=1)
         print("Analog value callback period:", await bricklet.get_analog_value_callback_period())
 
         print("Set analog value threshold to > 0 and wait for callbacks")
-        await bricklet.set_analog_value_callback_threshold(bricklet.ThresholdOption.GREATER_THAN, 0, 0)
+        await bricklet.set_analog_value_callback_threshold(
+            option=bricklet.ThresholdOption.GREATER_THAN, minimum=0, maximum=0
+        )
         print("Analog value threshold:", await bricklet.get_analog_value_callback_threshold())
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         print("Disabling threshold callback")

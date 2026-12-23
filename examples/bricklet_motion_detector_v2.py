@@ -27,14 +27,14 @@ async def run_example_generic(bricklet: BrickletMotionDetectorV2) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -52,7 +52,7 @@ async def run_example(bricklet: BrickletMotionDetectorV2) -> None:
         # Query the value
         print("Motion detected?:", await bricklet.get_motion_detected())
         print("Set sensitivity to maximum and wait for callbacks")
-        await bricklet.set_sensitivity(100)
+        await bricklet.set_sensitivity(sensitivity=100)
         print(f"Sensitivity set to {await bricklet.get_sensitivity()}.")
         print("Enabling lights.")
         await bricklet.set_indicator(top_left=255, top_right=255, bottom=255)

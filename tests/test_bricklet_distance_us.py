@@ -10,7 +10,7 @@ from tinkerforge_async.devices import BasicCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletDistanceUS
 FunctionID = BrickletDistanceUS.FunctionID
@@ -33,12 +33,15 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {"DISTANCE": 8, "DISTANCE_REACHED": 9}
 CALLS: list[Call] = [
     Call("get_distance_value", FunctionID.GET_DISTANCE_VALUE, (), reply=("H", (3,)), result=3),
     Call(
-        "set_distance_callback_period", FunctionID.SET_DISTANCE_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_distance_callback_period",
+        FunctionID.SET_DISTANCE_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_distance_callback_period",
         FunctionID.SET_DISTANCE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -52,13 +55,13 @@ CALLS: list[Call] = [
     Call(
         "set_distance_callback_threshold",
         FunctionID.SET_DISTANCE_CALLBACK_THRESHOLD,
-        ("o", 3, 3),
+        {"option": "o", "minimum": 3, "maximum": 3},
         sent=("c H H", ("o", 3, 3)),
     ),
     Call(
         "set_distance_callback_threshold",
         FunctionID.SET_DISTANCE_CALLBACK_THRESHOLD,
-        ("o", 3, 3, False),
+        {"option": "o", "minimum": 3, "maximum": 3, "response_expected": False},
         sent=("c H H", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -69,27 +72,35 @@ CALLS: list[Call] = [
         reply=("c H H", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("4"), Decimal("5")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, (3,), sent=("B", (3,))),
-    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, (3, False), sent=("B", (3,)), response_expected=False),
+    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, {"average": 3}, sent=("B", (3,))),
+    Call(
+        "set_moving_average",
+        FunctionID.SET_MOVING_AVERAGE,
+        {"average": 3, "response_expected": False},
+        sent=("B", (3,)),
+        response_expected=False,
+    ),
     Call("get_moving_average", FunctionID.GET_MOVING_AVERAGE, (), reply=("B", (3,)), result=3),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_distance_callback_period", (Decimal("4294967.296"),)),
-    ("set_distance_callback_threshold", ("?", 3, 3)),
-    ("set_distance_callback_threshold", ("o", 4096, 3)),
-    ("set_distance_callback_threshold", ("o", 3, 4096)),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_moving_average", (101,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_distance_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_distance_callback_threshold", {"option": "?", "minimum": 3, "maximum": 3}),
+    ("set_distance_callback_threshold", {"option": "o", "minimum": 4096, "maximum": 3}),
+    ("set_distance_callback_threshold", {"option": "o", "minimum": 3, "maximum": 4096}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
+    ("set_moving_average", {"average": 101}),
 ]
 
 

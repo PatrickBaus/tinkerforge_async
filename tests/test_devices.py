@@ -1,7 +1,11 @@
 """Tests for the functions, that all Bricks and Bricklets inherit from their base classes."""
 
+import inspect
+import re
 import time
 from decimal import Decimal
+
+import pytest
 
 from tinkerforge_async.bricklet_temperature import BrickletTemperature
 from tinkerforge_async.bricklet_temperature_v2 import BrickletTemperatureV2
@@ -19,7 +23,7 @@ from tinkerforge_async.devices import (
     LedConfig,
 )
 
-from .device_tests import DeviceTests
+from .device_tests import DeviceTests, RegisteredDevice, registered_devices
 from .fake_connection import UID, Call, FakeConnection, read_events, request, run
 
 # A Bricklet with a microcontroller. It has all the functions, that the devices inherit from their base classes.
@@ -34,7 +38,7 @@ CALLS = [
     Call(
         "set_bootloader_mode",
         FunctionID.SET_BOOTLOADER_MODE,
-        (BootloaderMode.BOOTLOADER,),
+        {"mode": BootloaderMode.BOOTLOADER},
         sent=("B", (0,)),
         reply=("B", (0,)),
         result=BootloaderStatus.OK,
@@ -42,7 +46,7 @@ CALLS = [
     Call(
         "set_bootloader_mode",
         FunctionID.SET_BOOTLOADER_MODE,
-        (1,),
+        {"mode": 1},
         sent=("B", (1,)),
         reply=("B", (5,)),
         result=BootloaderStatus.CRC_MISMATCH,
@@ -56,14 +60,14 @@ CALLS = [
     Call(
         "set_write_firmware_pointer",
         FunctionID.SET_WRITE_FIRMWARE_POINTER,
-        (0,),
+        {"pointer": 0},
         sent=("I", (0,)),
         response_expected=False,
     ),
     Call(
         "set_write_firmware_pointer",
         FunctionID.SET_WRITE_FIRMWARE_POINTER,
-        (2**32 - 64, True),
+        {"pointer": 2**32 - 64, "response_expected": True},
         sent=("I", (2**32 - 64,)),
     ),
     Call(
@@ -83,8 +87,18 @@ CALLS = [
         result=1,
     ),
     Call("set_status_led_config", FunctionID.SET_STATUS_LED_CONFIG, sent=("B", (3,)), response_expected=False),
-    Call("set_status_led_config", FunctionID.SET_STATUS_LED_CONFIG, (LedConfig.OFF, True), sent=("B", (0,))),
-    Call("set_status_led_config", FunctionID.SET_STATUS_LED_CONFIG, (2, True), sent=("B", (2,))),
+    Call(
+        "set_status_led_config",
+        FunctionID.SET_STATUS_LED_CONFIG,
+        {"config": LedConfig.OFF, "response_expected": True},
+        sent=("B", (0,)),
+    ),
+    Call(
+        "set_status_led_config",
+        FunctionID.SET_STATUS_LED_CONFIG,
+        {"config": 2, "response_expected": True},
+        sent=("B", (2,)),
+    ),
     Call("get_status_led_config", FunctionID.GET_STATUS_LED_CONFIG, reply=("B", (2,)), result=LedConfig.SHOW_HEARTBEAT),
     Call("write_uid", FunctionID.WRITE_BRICKLET_UID, (0,), sent=("I", (0,)), response_expected=False),
     Call("write_uid", FunctionID.WRITE_BRICKLET_UID, (2**32 - 1, True), sent=("I", (2**32 - 1,))),
@@ -125,9 +139,9 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_bootloader_mode", (5,)),
-    ("set_write_firmware_pointer", (-1,)),
-    ("set_status_led_config", (4,)),
+    ("set_bootloader_mode", {"mode": 5}),
+    ("set_write_firmware_pointer", {"pointer": -1}),
+    ("set_status_led_config", {"config": 4}),
     ("write_uid", (-1,)),
 ]
 
@@ -207,3 +221,16 @@ def test_event() -> None:
         f"Event(timestamp={event.timestamp}, sender={bricklet}, sid=0, "
         "function_id=CallbackID.TEMPERATURE, payload=298.15)"
     )
+
+
+@pytest.mark.parametrize("device_class", registered_devices(), ids=lambda cls: cls.__name__)
+def test_getters_and_setters_only_take_keyword_arguments(device_class: RegisteredDevice) -> None:
+    """The arguments of all getters and setters must be given by name."""
+    positional = [
+        f"{name}({parameter.name})"
+        for name, method in inspect.getmembers(device_class, inspect.isfunction)
+        if re.search(r"(^|_)(get|set)_|^is_", name) and not name.startswith("_")
+        for parameter in list(inspect.signature(method).parameters.values())[1:]
+        if parameter.kind is not inspect.Parameter.KEYWORD_ONLY
+    ]
+    assert not positional

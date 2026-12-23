@@ -24,17 +24,19 @@ async def run_example(bricklet: BrickletHumidity) -> None:
         print("Identity:", await bricklet.get_identity())
 
         print("Set callback period to", 1, "s")
-        await bricklet.set_humidity_callback_period(1)
+        await bricklet.set_humidity_callback_period(period=1)
         print("Get callback period:", await bricklet.get_humidity_callback_period())
         print("Set bricklet debounce period to", 1, "s")
-        await bricklet.set_debounce_period(1)
+        await bricklet.set_debounce_period(debounce_period=1)
         print("Get bricklet debounce period:", await bricklet.get_debounce_period())
 
         # Use a humidity callback
         print("Get humidity:", await bricklet.get_humidity())
         print("Set threshold to >10 %rH and wait for callbacks")
         # We use a low humidity on purpose, so that the callback will be triggered
-        await bricklet.set_humidity_callback_threshold(bricklet.ThresholdOption.GREATER_THAN, 10, 0)
+        await bricklet.set_humidity_callback_threshold(
+            option=bricklet.ThresholdOption.GREATER_THAN, minimum=10, maximum=0
+        )
         print("Humidity threshold:", await bricklet.get_humidity_callback_threshold())
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         print("Disabling threshold callback")
@@ -44,7 +46,9 @@ async def run_example(bricklet: BrickletHumidity) -> None:
         # Use an analog value callback
         print("Get analog value:", await bricklet.get_analog_value())
         print("Set threshold to >10 and wait for callbacks")
-        await bricklet.set_analog_value_callback_threshold(bricklet.ThresholdOption.GREATER_THAN, 10, 0)
+        await bricklet.set_analog_value_callback_threshold(
+            option=bricklet.ThresholdOption.GREATER_THAN, minimum=10, maximum=0
+        )
         print("Analog value threshold:", await bricklet.get_analog_value_callback_threshold())
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         print("Disabling threshold callback")

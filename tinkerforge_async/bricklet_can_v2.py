@@ -416,7 +416,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
 
     async def set_frame_read_callback_configuration(
-        self, enabled: bool = False, response_expected: bool = True
+        self, *, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         Enables and disables the :attr:`CallbackID.FRAME_READ` callback.
@@ -442,6 +442,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
 
     async def set_transceiver_configuration(
         self,
+        *,
         baud_rate: int = 125000,
         sample_point: float | Decimal = Decimal("62.5"),
         transceiver_mode: TransceiverMode | int = TransceiverMode.NORMAL,
@@ -487,8 +488,9 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
             baud_rate, DECI_PERCENT.to_si(sample_point), TransceiverMode(transceiver_mode)
         )
 
-    async def set_queue_configuration_low_level(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_queue_configuration_low_level(  # pylint: disable=too-many-arguments
         self,
+        *,
         write_buffer_size: int,
         write_buffer_timeout: int,
         write_backlog_size: int,
@@ -576,6 +578,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
 
     async def set_queue_configuration(
         self,
+        *,
         write_buffer_size: int,
         write_buffer_timeout: int,
         write_backlog_size: int,
@@ -640,7 +643,12 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         length = len(read_buffer_sizes)
         await self.set_queue_configuration_low_level(
-            write_buffer_size, write_buffer_timeout, write_backlog_size, length, chunk, read_backlog_size
+            write_buffer_size=write_buffer_size,
+            write_buffer_timeout=write_buffer_timeout,
+            write_backlog_size=write_backlog_size,
+            read_buffer_sizes_length=length,
+            read_buffer_sizes_data=chunk,
+            read_backlog_size=read_backlog_size,
         )
 
     async def get_queue_configuration_low_level(self) -> GetQueueConfiguration:
@@ -686,6 +694,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
 
     async def set_read_filter_configuration(
         self,
+        *,
         buffer_index: int,
         filter_mode: FilterMode | int,
         filter_mask: int,
@@ -765,7 +774,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
             response_expected=response_expected,
         )
 
-    async def get_read_filter_configuration(self, buffer_index: int) -> GetReadFilterConfiguration:
+    async def get_read_filter_configuration(self, *, buffer_index: int) -> GetReadFilterConfiguration:
         """
         Returns the read filter configuration as set by :func:`set_read_filter_configuration`.
         """
@@ -916,6 +925,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
 
     async def set_communication_led_config(
         self,
+        *,
         config: CommunicationLEDConfig | int = CommunicationLEDConfig.SHOW_COMMUNICATION,
         response_expected: bool = True,
     ) -> None:
@@ -944,7 +954,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return CommunicationLEDConfig(unpack_payload(payload, "B"))
 
     async def set_error_led_config(
-        self, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_TRANSCEIVER_STATE, response_expected: bool = True
+        self, *, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_TRANSCEIVER_STATE, response_expected: bool = True
     ) -> None:
         """
         Sets the error LED configuration.
@@ -978,7 +988,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return ErrorLEDConfig(unpack_payload(payload, "B"))
 
     async def set_frame_readable_callback_configuration(
-        self, enabled: bool = False, response_expected: bool = True
+        self, *, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         Enables and disables the :attr:`CallbackID.FRAME_READABLE` callback.
@@ -1007,7 +1017,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return cast(bool, unpack_payload(payload, "!"))
 
     async def set_error_occurred_callback_configuration(
-        self, enabled: bool = False, response_expected: bool = True
+        self, *, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         Enables and disables the :attr:`CallbackID.ERROR_OCCURRED` callback.

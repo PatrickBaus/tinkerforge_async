@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_lcd_20x4 import BrickletLCD20x4, GetConfig
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletLCD20x4
 FunctionID = BrickletLCD20x4.FunctionID
@@ -50,47 +50,67 @@ CALLS: list[Call] = [
     Call("backlight_off", FunctionID.BACKLIGHT_OFF, ()),
     Call("backlight_off", FunctionID.BACKLIGHT_OFF, (False,), response_expected=False),
     Call("is_backlight_on", FunctionID.IS_BACKLIGHT_ON, (), reply=("!", (True,)), result=True),
-    Call("set_config", FunctionID.SET_CONFIG, (True, True), sent=("! !", (True, True))),
-    Call("set_config", FunctionID.SET_CONFIG, (True, True, False), sent=("! !", (True, True)), response_expected=False),
+    Call("set_config", FunctionID.SET_CONFIG, {"cursor": True, "blinking": True}, sent=("! !", (True, True))),
+    Call(
+        "set_config",
+        FunctionID.SET_CONFIG,
+        {"cursor": True, "blinking": True, "response_expected": False},
+        sent=("! !", (True, True)),
+        response_expected=False,
+    ),
     Call("get_config", FunctionID.GET_CONFIG, (), reply=("! !", (True, True)), result=GetConfig(True, True)),
-    Call("is_button_pressed", FunctionID.IS_BUTTON_PRESSED, (3,), sent=("B", (3,)), reply=("!", (True,)), result=True),
+    Call(
+        "is_button_pressed",
+        FunctionID.IS_BUTTON_PRESSED,
+        {"button": 3},
+        sent=("B", (3,)),
+        reply=("!", (True,)),
+        result=True,
+    ),
     Call(
         "set_custom_character",
         FunctionID.SET_CUSTOM_CHARACTER,
-        (3, [i % 256 for i in range(8)]),
+        {"index": 3, "character": [i % 256 for i in range(8)]},
         sent=("B 8B", (3, [i % 256 for i in range(8)])),
     ),
     Call(
         "set_custom_character",
         FunctionID.SET_CUSTOM_CHARACTER,
-        (3, [i % 256 for i in range(8)], False),
+        {"index": 3, "character": [i % 256 for i in range(8)], "response_expected": False},
         sent=("B 8B", (3, [i % 256 for i in range(8)])),
         response_expected=False,
     ),
     Call(
         "get_custom_character",
         FunctionID.GET_CUSTOM_CHARACTER,
-        (3,),
+        {"index": 3},
         sent=("B", (3,)),
         reply=("8B", ([i % 256 for i in range(8)],)),
         result=tuple(i % 256 for i in range(8)),
     ),
-    Call("set_default_text", FunctionID.SET_DEFAULT_TEXT, (3, "abc"), sent=("B 20s", (3, b"abc"))),
+    Call("set_default_text", FunctionID.SET_DEFAULT_TEXT, {"line": 3, "text": "abc"}, sent=("B 20s", (3, b"abc"))),
     Call(
         "set_default_text",
         FunctionID.SET_DEFAULT_TEXT,
-        (3, "abc", False),
+        {"line": 3, "text": "abc", "response_expected": False},
         sent=("B 20s", (3, b"abc")),
         response_expected=False,
     ),
     Call(
-        "get_default_text", FunctionID.GET_DEFAULT_TEXT, (3,), sent=("B", (3,)), reply=("20s", (b"abc",)), result="abc"
+        "get_default_text",
+        FunctionID.GET_DEFAULT_TEXT,
+        {"line": 3},
+        sent=("B", (3,)),
+        reply=("20s", (b"abc",)),
+        result="abc",
     ),
-    Call("set_default_text_counter", FunctionID.SET_DEFAULT_TEXT_COUNTER, (Decimal("0.003"),), sent=("i", (3,))),
+    Call(
+        "set_default_text_counter", FunctionID.SET_DEFAULT_TEXT_COUNTER, {"counter": Decimal("0.003")}, sent=("i", (3,))
+    ),
     Call(
         "set_default_text_counter",
         FunctionID.SET_DEFAULT_TEXT_COUNTER,
-        (Decimal("0.003"), False),
+        {"counter": Decimal("0.003"), "response_expected": False},
         sent=("i", (3,)),
         response_expected=False,
     ),
@@ -99,18 +119,18 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write_line", (4, 3, "abc")),
     ("write_line", (3, 20, "abc")),
     ("write_line", (3, 3, "aaaaaaaaaaaaaaaaaaaaa")),
-    ("is_button_pressed", (4,)),
-    ("set_custom_character", (8, [i % 256 for i in range(8)])),
-    ("set_custom_character", (3, ([i % 256 for i in range(8)])[:-1])),
-    ("get_custom_character", (8,)),
-    ("set_default_text", (4, "abc")),
-    ("set_default_text", (3, "aaaaaaaaaaaaaaaaaaaaa")),
-    ("get_default_text", (4,)),
-    ("set_default_text_counter", (Decimal("2147483.648"),)),
+    ("is_button_pressed", {"button": 4}),
+    ("set_custom_character", {"index": 8, "character": [i % 256 for i in range(8)]}),
+    ("set_custom_character", {"index": 3, "character": ([i % 256 for i in range(8)])[:-1]}),
+    ("get_custom_character", {"index": 8}),
+    ("set_default_text", {"line": 4, "text": "abc"}),
+    ("set_default_text", {"line": 3, "text": "aaaaaaaaaaaaaaaaaaaaa"}),
+    ("get_default_text", {"line": 4}),
+    ("set_default_text_counter", {"counter": Decimal("2147483.648")}),
 ]
 
 

@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletCompass
 FunctionID = BrickletCompass.FunctionID
@@ -36,13 +36,26 @@ CALLS: list[Call] = [
     Call(
         "set_heading_callback_configuration",
         FunctionID.SET_HEADING_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("0.3")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
         sent=("I ! c h h", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_heading_callback_configuration",
         FunctionID.SET_HEADING_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("0.3"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+            "response_expected": False,
+        },
         sent=("I ! c h h", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -63,13 +76,13 @@ CALLS: list[Call] = [
     Call(
         "set_magnetic_flux_density_callback_configuration",
         FunctionID.SET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_magnetic_flux_density_callback_configuration",
         FunctionID.SET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -83,13 +96,13 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.DataRate.DATA_RATE_600HZ, True),
+        {"data_rate": DEVICE.DataRate.DATA_RATE_600HZ, "background_calibration": True},
         sent=("B !", (3, True)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.DataRate.DATA_RATE_600HZ, True, False),
+        {"data_rate": DEVICE.DataRate.DATA_RATE_600HZ, "background_calibration": True, "response_expected": False},
         sent=("B !", (3, True)),
         response_expected=False,
     ),
@@ -100,11 +113,16 @@ CALLS: list[Call] = [
         reply=("B !", (3, True)),
         result=GetConfiguration(DEVICE.DataRate.DATA_RATE_600HZ, True),
     ),
-    Call("set_calibration", FunctionID.SET_CALIBRATION, ([3] * 3, [3] * 3), sent=("3h 3h", ([3] * 3, [3] * 3))),
     Call(
         "set_calibration",
         FunctionID.SET_CALIBRATION,
-        ([3] * 3, [3] * 3, False),
+        {"offset": [3] * 3, "gain": [3] * 3},
+        sent=("3h 3h", ([3] * 3, [3] * 3)),
+    ),
+    Call(
+        "set_calibration",
+        FunctionID.SET_CALIBRATION,
+        {"offset": [3] * 3, "gain": [3] * 3, "response_expected": False},
         sent=("3h 3h", ([3] * 3, [3] * 3)),
         response_expected=False,
     ),
@@ -115,47 +133,93 @@ CALLS: list[Call] = [
         reply=("3h 3h", ([3] * 3, [4] * 3)),
         result=GetCalibration((3,) * 3, (4,) * 3),
     ),
-    Call("get_value", FunctionID.GET_HEADING, (0,), reply=("h", (3,)), result=Decimal("0.3")),
+    Call("get_value", FunctionID.GET_HEADING, {"sid": 0}, reply=("h", (3,)), result=Decimal("0.3")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_HEADING_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("0.3"), Decimal("0.4")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.4"),
+        },
         sent=("I ! c h h", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_HEADING_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c h h", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.3"), Decimal("0.4")),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,
-        (1, 1, True),
+        {"sid": 1, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_heading_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.3"), Decimal("0.3"))),
-    ("set_heading_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.3"), Decimal("0.3"))),
-    ("set_heading_callback_configuration", (Decimal("0.003"), True, "o", Decimal("3276.8"), Decimal("0.3"))),
-    ("set_heading_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("3276.8"))),
-    ("set_magnetic_flux_density_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_configuration", (12345, True)),
-    ("set_calibration", (([3] * 3)[:-1], [3] * 3)),
-    ("set_calibration", ([3] * 3, ([3] * 3)[:-1])),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_heading_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_heading_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_heading_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3276.8"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_heading_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("3276.8"),
+        },
+    ),
+    (
+        "set_magnetic_flux_density_callback_configuration",
+        {"period": Decimal("4294967.296"), "value_has_to_change": True},
+    ),
+    ("set_configuration", {"data_rate": 12345, "background_calibration": True}),
+    ("set_calibration", {"offset": ([3] * 3)[:-1], "gain": [3] * 3}),
+    ("set_calibration", {"offset": [3] * 3, "gain": ([3] * 3)[:-1]}),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

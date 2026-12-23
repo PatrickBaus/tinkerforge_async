@@ -140,7 +140,7 @@ class BrickletIndustrialAnalogOutV2(BrickletWithMCU):  # pylint: disable=too-man
 
         self.api_version = (2, 0, 0)
 
-    async def set_enabled(self, enabled: bool = False, response_expected: bool = True) -> None:
+    async def set_enabled(self, *, enabled: bool = False, response_expected: bool = True) -> None:
         """
         Enables/disables the output of voltage and current.
         """
@@ -160,7 +160,7 @@ class BrickletIndustrialAnalogOutV2(BrickletWithMCU):  # pylint: disable=too-man
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_voltage(self, voltage: float | Decimal, response_expected: bool = True) -> None:
+    async def set_voltage(self, *, voltage: float | Decimal, response_expected: bool = True) -> None:
         """
         Sets the output voltage.
 
@@ -189,7 +189,7 @@ class BrickletIndustrialAnalogOutV2(BrickletWithMCU):  # pylint: disable=too-man
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_current(self, current: float | Decimal, response_expected: bool = True) -> None:
+    async def set_current(self, *, current: float | Decimal, response_expected: bool = True) -> None:
         """
         Sets the output current.
 
@@ -220,6 +220,7 @@ class BrickletIndustrialAnalogOutV2(BrickletWithMCU):  # pylint: disable=too-man
 
     async def set_configuration(
         self,
+        *,
         voltage_range: VoltageRange | int = VoltageRange.VOLTAGE_RANGE_0_TO_10V,
         current_range: CurrentRange | int = CurrentRange.CURRENT_RANGE_4_TO_20MA,
         response_expected: bool = True,
@@ -259,7 +260,7 @@ class BrickletIndustrialAnalogOutV2(BrickletWithMCU):  # pylint: disable=too-man
         return GetConfiguration(VoltageRange(voltage_range), CurrentRange(current_range))
 
     async def set_out_led_config(
-        self, config: OutLEDConfig | int = OutLEDConfig.SHOW_OUT_STATUS, response_expected: bool = True
+        self, *, config: OutLEDConfig | int = OutLEDConfig.SHOW_OUT_STATUS, response_expected: bool = True
     ) -> None:
         """
         You can turn the Out LED off, on or show a
@@ -287,6 +288,7 @@ class BrickletIndustrialAnalogOutV2(BrickletWithMCU):  # pylint: disable=too-man
 
     async def set_out_led_status_config(
         self,
+        *,
         minimum: int = 0,
         maximum: int = 10000,
         config: OutLEDStatusConfig | int = OutLEDStatusConfig.INTENSITY,

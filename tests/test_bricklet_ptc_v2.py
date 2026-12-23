@@ -22,12 +22,12 @@ SensorType = BrickletPtcV2.SensorType
 
 CALLS = [
     Call("get_temperature", FunctionID.GET_TEMPERATURE, reply=("i", (2500,)), result=Decimal("298.15")),
-    Call("get_value", FunctionID.GET_TEMPERATURE, (0,), reply=("i", (-4000,)), result=Decimal("233.15")),
+    Call("get_value", FunctionID.GET_TEMPERATURE, {"sid": 0}, reply=("i", (-4000,)), result=Decimal("233.15")),
     # The full scale of 32768 is 390 Ω for a Pt100
     Call("get_resistance", FunctionID.GET_RESISTANCE, reply=("i", (8192,)), result=Decimal("97.5")),
-    Call("get_value", FunctionID.GET_RESISTANCE, (1,), reply=("i", (32768,)), result=Decimal(390)),
+    Call("get_value", FunctionID.GET_RESISTANCE, {"sid": 1}, reply=("i", (32768,)), result=Decimal(390)),
     Call("is_sensor_connected", FunctionID.IS_SENSOR_CONNECTED, reply=("!", (True,)), result=True),
-    Call("get_value", FunctionID.IS_SENSOR_CONNECTED, (2,), reply=("!", (False,)), result=False),
+    Call("get_value", FunctionID.IS_SENSOR_CONNECTED, {"sid": 2}, reply=("!", (False,)), result=False),
     # The default of the temperature thresholds is 0 °C
     Call(
         "set_temperature_callback_configuration",
@@ -37,14 +37,27 @@ CALLS = [
     Call(
         "set_temperature_callback_configuration",
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.25"), True, "i", Decimal("274.15"), 275.15, False),
+        {
+            "period": Decimal("0.25"),
+            "value_has_to_change": True,
+            "option": "i",
+            "minimum": Decimal("274.15"),
+            "maximum": 275.15,
+            "response_expected": False,
+        },
         sent=("I ! c i i", (250, True, b"i", 100, 200)),
         response_expected=False,
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (0, 1, False, Threshold.GREATER_THAN, Decimal("283.15")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": False,
+            "option": Threshold.GREATER_THAN,
+            "minimum": Decimal("283.15"),
+        },
         sent=("I ! c i i", (1000, False, b">", 1000, 0)),
     ),
     Call(
@@ -58,7 +71,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c i i", (0, False, "x", 0, 0)),
         result=AdvancedCallbackConfiguration(Decimal(0), False, Threshold.OFF, Decimal("273.15"), Decimal("273.15")),
     ),
@@ -70,13 +83,19 @@ CALLS = [
     Call(
         "set_resistance_callback_configuration",
         FunctionID.SET_RESISTANCE_CALLBACK_CONFIGURATION,
-        (Decimal("0.5"), True, ">", Decimal("97.5"), 390),
+        {
+            "period": Decimal("0.5"),
+            "value_has_to_change": True,
+            "option": ">",
+            "minimum": Decimal("97.5"),
+            "maximum": 390,
+        },
         sent=("I ! c i i", (500, True, b">", 8192, 32768)),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_RESISTANCE_CALLBACK_CONFIGURATION,
-        (1, 1, False, Threshold.LESS_THAN, 390),
+        {"sid": 1, "period": 1, "value_has_to_change": False, "option": Threshold.LESS_THAN, "minimum": 390},
         sent=("I ! c i i", (1000, False, b"<", 32768, 0)),
     ),
     Call(
@@ -90,7 +109,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_RESISTANCE_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I ! c i i", (0, False, "x", 0, 0)),
         result=AdvancedCallbackConfiguration(Decimal(0), False, Threshold.OFF, Decimal(0), Decimal(0)),
     ),
@@ -98,10 +117,10 @@ CALLS = [
     Call(
         "set_noise_rejection_filter",
         FunctionID.SET_NOISE_REJECTION_FILTER,
-        (LineFilter.FREQUENCY_60HZ,),
+        {"line_filter": LineFilter.FREQUENCY_60HZ},
         sent=("B", (1,)),
     ),
-    Call("set_noise_rejection_filter", FunctionID.SET_NOISE_REJECTION_FILTER, (1,), sent=("B", (1,))),
+    Call("set_noise_rejection_filter", FunctionID.SET_NOISE_REJECTION_FILTER, {"line_filter": 1}, sent=("B", (1,))),
     Call(
         "get_noise_rejection_filter",
         FunctionID.GET_NOISE_REJECTION_FILTER,
@@ -109,14 +128,14 @@ CALLS = [
         result=LineFilter.FREQUENCY_60HZ,
     ),
     Call("set_wire_mode", FunctionID.SET_WIRE_MODE, sent=("B", (2,))),
-    Call("set_wire_mode", FunctionID.SET_WIRE_MODE, (WireMode.WIRE_4,), sent=("B", (4,))),
-    Call("set_wire_mode", FunctionID.SET_WIRE_MODE, (3,), sent=("B", (3,))),
+    Call("set_wire_mode", FunctionID.SET_WIRE_MODE, {"mode": WireMode.WIRE_4}, sent=("B", (4,))),
+    Call("set_wire_mode", FunctionID.SET_WIRE_MODE, {"mode": 3}, sent=("B", (3,))),
     Call("get_wire_mode", FunctionID.GET_WIRE_MODE, reply=("B", (3,)), result=WireMode.WIRE_3),
     Call("set_moving_average_configuration", FunctionID.SET_MOVING_AVERAGE_CONFIGURATION, sent=("H H", (1, 40))),
     Call(
         "set_moving_average_configuration",
         FunctionID.SET_MOVING_AVERAGE_CONFIGURATION,
-        (1000, 1),
+        {"moving_average_length_resistance": 1000, "moving_average_length_temperature": 1},
         sent=("H H", (1000, 1)),
     ),
     Call(
@@ -133,7 +152,7 @@ CALLS = [
     Call(
         "set_sensor_connected_callback_configuration",
         FunctionID.SET_SENSOR_CONNECTED_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
@@ -145,20 +164,32 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_temperature_callback_configuration", (-1,)),
-    ("set_temperature_callback_configuration", (1, False, "?")),
-    ("set_resistance_callback_configuration", (-1,)),
-    ("set_resistance_callback_configuration", (1, False, "?")),
-    ("set_resistance_callback_configuration", (1, False, "x", -1)),
-    ("set_resistance_callback_configuration", (1, False, "x", 0, -1)),
-    ("set_noise_rejection_filter", (2,)),
-    ("set_wire_mode", (1,)),
-    ("set_moving_average_configuration", (0, 1)),
-    ("set_moving_average_configuration", (1, 0)),
+    ("set_temperature_callback_configuration", {"period": -1}),
+    ("set_temperature_callback_configuration", {"period": 1, "value_has_to_change": False, "option": "?"}),
+    ("set_resistance_callback_configuration", {"period": -1}),
+    ("set_resistance_callback_configuration", {"period": 1, "value_has_to_change": False, "option": "?"}),
+    (
+        "set_resistance_callback_configuration",
+        {"period": 1, "value_has_to_change": False, "option": "x", "minimum": -1},
+    ),
+    (
+        "set_resistance_callback_configuration",
+        {"period": 1, "value_has_to_change": False, "option": "x", "minimum": 0, "maximum": -1},
+    ),
+    ("set_noise_rejection_filter", {"line_filter": 2}),
+    ("set_wire_mode", {"mode": 1}),
+    (
+        "set_moving_average_configuration",
+        {"moving_average_length_resistance": 0, "moving_average_length_temperature": 1},
+    ),
+    (
+        "set_moving_average_configuration",
+        {"moving_average_length_resistance": 1, "moving_average_length_temperature": 0},
+    ),
     # There are the sids 0 to 2, but the sid 2 has no callback configuration
-    ("get_value", (3,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+    ("get_value", {"sid": 3}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 
@@ -197,7 +228,11 @@ def test_resistance_of_a_pt1000(connection: FakeConnection) -> None:
         Decimal(975),
         Decimal(3900),
     )
-    run(bricklet.set_resistance_callback_configuration(0, False, Threshold.LESS_THAN, Decimal(975), 3900.0))
+    run(
+        bricklet.set_resistance_callback_configuration(
+            period=0, value_has_to_change=False, option=Threshold.LESS_THAN, minimum=Decimal(975), maximum=3900.0
+        )
+    )
     assert connection.requests[-1] == request(
         FunctionID.SET_RESISTANCE_CALLBACK_CONFIGURATION, "I ! c i i", 0, False, b"<", 8192, 32768
     )

@@ -25,7 +25,7 @@ async def run_example(bricklet: BrickletPtc) -> None:
 
         filter_settings = await bricklet.get_noise_rejection_filter()
         print("Noise rejection filter settings:", filter_settings)
-        await bricklet.set_noise_rejection_filter(filter_settings)
+        await bricklet.set_noise_rejection_filter(line_filter=filter_settings)
 
         print("Is a sensor connected?", await bricklet.is_sensor_connected())
 
@@ -34,7 +34,7 @@ async def run_example(bricklet: BrickletPtc) -> None:
 
         wire_mode = await bricklet.get_wire_mode()
         print("Wire mode:", wire_mode)
-        await bricklet.set_wire_mode(wire_mode)
+        await bricklet.set_wire_mode(mode=wire_mode)
 
         print("PTC temperature:", await bricklet.get_temperature(), "K")
         print("PTC resistance:", await bricklet.get_resistance(), "Ω")
@@ -42,9 +42,9 @@ async def run_example(bricklet: BrickletPtc) -> None:
         # Use a temperature and resistance value callback
         print("Set callback period to", 1, "s and wait for callbacks")
         await asyncio.gather(
-            bricklet.set_temperature_callback_period(1),
-            bricklet.set_resistance_callback_period(1),
-            bricklet.set_sensor_connected_callback_configuration(True),
+            bricklet.set_temperature_callback_period(period=1),
+            bricklet.set_resistance_callback_period(period=1),
+            bricklet.set_sensor_connected_callback_configuration(enabled=True),
             bricklet.set_temperature_callback_threshold(
                 option=bricklet.ThresholdOption.GREATER_THAN, minimum=0, maximum=0
             ),
@@ -61,7 +61,7 @@ async def run_example(bricklet: BrickletPtc) -> None:
 
         debounce_period = await bricklet.get_debounce_period()
         print("Set bricklet debounce period to", debounce_period, "s")
-        await bricklet.set_debounce_period(debounce_period)
+        await bricklet.set_debounce_period(debounce_period=debounce_period)
         print("Get bricklet debounce period:", await bricklet.get_debounce_period())
 
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
@@ -69,7 +69,7 @@ async def run_example(bricklet: BrickletPtc) -> None:
         await asyncio.gather(
             bricklet.set_temperature_callback_period(),
             bricklet.set_resistance_callback_period(),
-            bricklet.set_sensor_connected_callback_configuration(False),
+            bricklet.set_sensor_connected_callback_configuration(enabled=False),
             bricklet.set_temperature_callback_threshold(),
             bricklet.set_resistance_callback_threshold(),
         )

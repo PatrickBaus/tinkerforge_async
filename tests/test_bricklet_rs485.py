@@ -28,7 +28,7 @@ from tinkerforge_async.bricklet_rs485 import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import UID, Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import UID, Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletRS485
 FunctionID = BrickletRS485.FunctionID
@@ -126,20 +126,26 @@ CALLS: list[Call] = [
     Call(
         "set_rs485_configuration",
         FunctionID.SET_RS485_CONFIGURATION,
-        (100, DEVICE.Parity.EVEN, DEVICE.Stopbits.STOPBITS_2, DEVICE.Wordlength.WORDLENGTH_8, DEVICE.Duplex.FULL),
+        {
+            "baudrate": 100,
+            "parity": DEVICE.Parity.EVEN,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "duplex": DEVICE.Duplex.FULL,
+        },
         sent=("I B B B B", (100, 2, 2, 8, 1)),
     ),
     Call(
         "set_rs485_configuration",
         FunctionID.SET_RS485_CONFIGURATION,
-        (
-            100,
-            DEVICE.Parity.EVEN,
-            DEVICE.Stopbits.STOPBITS_2,
-            DEVICE.Wordlength.WORDLENGTH_8,
-            DEVICE.Duplex.FULL,
-            False,
-        ),
+        {
+            "baudrate": 100,
+            "parity": DEVICE.Parity.EVEN,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "duplex": DEVICE.Duplex.FULL,
+            "response_expected": False,
+        },
         sent=("I B B B B", (100, 2, 2, 8, 1)),
         response_expected=False,
     ),
@@ -152,11 +158,16 @@ CALLS: list[Call] = [
             100, DEVICE.Parity.EVEN, DEVICE.Stopbits.STOPBITS_2, DEVICE.Wordlength.WORDLENGTH_8, DEVICE.Duplex.FULL
         ),
     ),
-    Call("set_modbus_configuration", FunctionID.SET_MODBUS_CONFIGURATION, (3, Decimal("0.003")), sent=("B I", (3, 3))),
     Call(
         "set_modbus_configuration",
         FunctionID.SET_MODBUS_CONFIGURATION,
-        (3, Decimal("0.003"), False),
+        {"slave_address": 3, "master_request_timeout": Decimal("0.003")},
+        sent=("B I", (3, 3)),
+    ),
+    Call(
+        "set_modbus_configuration",
+        FunctionID.SET_MODBUS_CONFIGURATION,
+        {"slave_address": 3, "master_request_timeout": Decimal("0.003"), "response_expected": False},
         sent=("B I", (3, 3)),
         response_expected=False,
     ),
@@ -167,11 +178,11 @@ CALLS: list[Call] = [
         reply=("B I", (3, 4)),
         result=GetModbusConfiguration(3, Decimal("0.004")),
     ),
-    Call("set_mode", FunctionID.SET_MODE, (DEVICE.Mode.MODBUS_SLAVE_RTU,), sent=("B", (2,))),
+    Call("set_mode", FunctionID.SET_MODE, {"mode": DEVICE.Mode.MODBUS_SLAVE_RTU}, sent=("B", (2,))),
     Call(
         "set_mode",
         FunctionID.SET_MODE,
-        (DEVICE.Mode.MODBUS_SLAVE_RTU, False),
+        {"mode": DEVICE.Mode.MODBUS_SLAVE_RTU, "response_expected": False},
         sent=("B", (2,)),
         response_expected=False,
     ),
@@ -179,13 +190,13 @@ CALLS: list[Call] = [
     Call(
         "set_communication_led_config",
         FunctionID.SET_COMMUNICATION_LED_CONFIG,
-        (DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION,),
+        {"config": DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION},
         sent=("B", (3,)),
     ),
     Call(
         "set_communication_led_config",
         FunctionID.SET_COMMUNICATION_LED_CONFIG,
-        (DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION, False),
+        {"config": DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -197,12 +208,15 @@ CALLS: list[Call] = [
         result=DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION,
     ),
     Call(
-        "set_error_led_config", FunctionID.SET_ERROR_LED_CONFIG, (DEVICE.ErrorLEDConfig.SHOW_ERROR,), sent=("B", (3,))
+        "set_error_led_config",
+        FunctionID.SET_ERROR_LED_CONFIG,
+        {"config": DEVICE.ErrorLEDConfig.SHOW_ERROR},
+        sent=("B", (3,)),
     ),
     Call(
         "set_error_led_config",
         FunctionID.SET_ERROR_LED_CONFIG,
-        (DEVICE.ErrorLEDConfig.SHOW_ERROR, False),
+        {"config": DEVICE.ErrorLEDConfig.SHOW_ERROR, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -213,11 +227,16 @@ CALLS: list[Call] = [
         reply=("B", (3,)),
         result=DEVICE.ErrorLEDConfig.SHOW_ERROR,
     ),
-    Call("set_buffer_config", FunctionID.SET_BUFFER_CONFIG, (1024, 1024), sent=("H H", (1024, 1024))),
     Call(
         "set_buffer_config",
         FunctionID.SET_BUFFER_CONFIG,
-        (1024, 1024, False),
+        {"send_buffer_size": 1024, "receive_buffer_size": 1024},
+        sent=("H H", (1024, 1024)),
+    ),
+    Call(
+        "set_buffer_config",
+        FunctionID.SET_BUFFER_CONFIG,
+        {"send_buffer_size": 1024, "receive_buffer_size": 1024, "response_expected": False},
         sent=("H H", (1024, 1024)),
         response_expected=False,
     ),
@@ -432,13 +451,13 @@ CALLS: list[Call] = [
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (3,),
+        {"frame_size": 3},
         sent=("H", (3,)),
     ),
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (3, False),
+        {"frame_size": 3, "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -451,7 +470,7 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write_low_level", (65536, 3, ("abcdefgh" * 60)[:60])),
     ("write_low_level", (3, 65536, ("abcdefgh" * 60)[:60])),
     ("write_low_level", (3, 3, (("abcdefgh" * 60)[:60])[:-1])),
@@ -459,25 +478,61 @@ REJECTED: list[tuple[str, tuple[Any, ...]]] = [
     ("read_low_level", (65536,)),
     (
         "set_rs485_configuration",
-        (2000001, DEVICE.Parity.EVEN, DEVICE.Stopbits.STOPBITS_2, DEVICE.Wordlength.WORDLENGTH_8, DEVICE.Duplex.FULL),
+        {
+            "baudrate": 2000001,
+            "parity": DEVICE.Parity.EVEN,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "duplex": DEVICE.Duplex.FULL,
+        },
     ),
     (
         "set_rs485_configuration",
-        (100, 12345, DEVICE.Stopbits.STOPBITS_2, DEVICE.Wordlength.WORDLENGTH_8, DEVICE.Duplex.FULL),
+        {
+            "baudrate": 100,
+            "parity": 12345,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "duplex": DEVICE.Duplex.FULL,
+        },
     ),
-    ("set_rs485_configuration", (100, DEVICE.Parity.EVEN, 12345, DEVICE.Wordlength.WORDLENGTH_8, DEVICE.Duplex.FULL)),
-    ("set_rs485_configuration", (100, DEVICE.Parity.EVEN, DEVICE.Stopbits.STOPBITS_2, 12345, DEVICE.Duplex.FULL)),
     (
         "set_rs485_configuration",
-        (100, DEVICE.Parity.EVEN, DEVICE.Stopbits.STOPBITS_2, DEVICE.Wordlength.WORDLENGTH_8, 12345),
+        {
+            "baudrate": 100,
+            "parity": DEVICE.Parity.EVEN,
+            "stopbits": 12345,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "duplex": DEVICE.Duplex.FULL,
+        },
     ),
-    ("set_modbus_configuration", (248, Decimal("0.003"))),
-    ("set_modbus_configuration", (3, Decimal("4294967.296"))),
-    ("set_mode", (12345,)),
-    ("set_communication_led_config", (12345,)),
-    ("set_error_led_config", (12345,)),
-    ("set_buffer_config", (9217, 1024)),
-    ("set_buffer_config", (1024, 9217)),
+    (
+        "set_rs485_configuration",
+        {
+            "baudrate": 100,
+            "parity": DEVICE.Parity.EVEN,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": 12345,
+            "duplex": DEVICE.Duplex.FULL,
+        },
+    ),
+    (
+        "set_rs485_configuration",
+        {
+            "baudrate": 100,
+            "parity": DEVICE.Parity.EVEN,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "duplex": 12345,
+        },
+    ),
+    ("set_modbus_configuration", {"slave_address": 248, "master_request_timeout": Decimal("0.003")}),
+    ("set_modbus_configuration", {"slave_address": 3, "master_request_timeout": Decimal("4294967.296")}),
+    ("set_mode", {"mode": 12345}),
+    ("set_communication_led_config", {"config": 12345}),
+    ("set_error_led_config", {"config": 12345}),
+    ("set_buffer_config", {"send_buffer_size": 9217, "receive_buffer_size": 1024}),
+    ("set_buffer_config", {"send_buffer_size": 1024, "receive_buffer_size": 9217}),
     ("modbus_slave_report_exception", (256, DEVICE.ExceptionCode.GATEWAY_TARGET_DEVICE_FAILED_TO_RESPOND)),
     ("modbus_slave_report_exception", (3, 12345)),
     ("modbus_slave_answer_read_coils_request_low_level", (256, 3, 3, [i % 2 == 0 for i in range(472)])),
@@ -533,7 +588,7 @@ REJECTED: list[tuple[str, tuple[Any, ...]]] = [
     ("modbus_master_read_input_registers", (248, 3, 3)),
     ("modbus_master_read_input_registers", (3, 65537, 3)),
     ("modbus_master_read_input_registers", (3, 3, 126)),
-    ("set_frame_readable_callback_configuration", (9217,)),
+    ("set_frame_readable_callback_configuration", {"frame_size": 9217}),
 ]
 
 

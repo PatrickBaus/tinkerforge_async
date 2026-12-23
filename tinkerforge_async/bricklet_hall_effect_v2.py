@@ -112,15 +112,16 @@ class BrickletHallEffectV2(BrickletWithMCU):  # pylint: disable=too-many-public-
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -134,15 +135,21 @@ class BrickletHallEffectV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_magnetic_flux_density(self) -> Decimal:
         """
@@ -155,8 +162,9 @@ class BrickletHallEffectV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
         return MICRO_TESLA.to_si(unpack_payload(payload, "h"))
 
-    async def set_magnetic_flux_density_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_magnetic_flux_density_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -229,7 +237,7 @@ class BrickletHallEffectV2(BrickletWithMCU):  # pylint: disable=too-many-public-
             MICRO_TESLA.to_si(maximum),
         )
 
-    async def get_counter(self, reset_counter: bool) -> int:
+    async def get_counter(self, *, reset_counter: bool) -> int:
         """
         Returns the current value of the counter.
 
@@ -253,6 +261,7 @@ class BrickletHallEffectV2(BrickletWithMCU):  # pylint: disable=too-many-public-
 
     async def set_counter_config(
         self,
+        *,
         high_threshold: float | Decimal = Decimal("0.002"),
         low_threshold: float | Decimal = Decimal("-0.002"),
         debounce: float | Decimal = Decimal("0.1"),
@@ -296,7 +305,7 @@ class BrickletHallEffectV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
 
     async def set_counter_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.COUNTER`

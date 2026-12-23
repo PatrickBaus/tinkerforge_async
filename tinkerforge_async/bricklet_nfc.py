@@ -362,7 +362,7 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         # Only one transfer of a stream at a time. The chunks of concurrent transfers would mix.
         self._stream_lock = asyncio.Lock()
 
-    async def set_mode(self, mode: Mode | int = Mode.OFF, response_expected: bool = True) -> None:
+    async def set_mode(self, *, mode: Mode | int = Mode.OFF, response_expected: bool = True) -> None:
         """
         Sets the mode. The NFC Bricklet supports four modes:
 
@@ -1049,7 +1049,7 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         return bytes(data)
 
     async def set_detection_led_config(
-        self, config: DetectionLEDConfig | int = DetectionLEDConfig.SHOW_DETECTION, response_expected: bool = True
+        self, *, config: DetectionLEDConfig | int = DetectionLEDConfig.SHOW_DETECTION, response_expected: bool = True
     ) -> None:
         """
         Sets the detection LED configuration. By default the LED shows
@@ -1075,7 +1075,7 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         )
         return DetectionLEDConfig(unpack_payload(payload, "B"))
 
-    async def set_maximum_timeout(self, timeout: Duration = 2, response_expected: bool = True) -> None:
+    async def set_maximum_timeout(self, *, timeout: Duration = 2, response_expected: bool = True) -> None:
         """
         Sets the maximum timeout.
 
@@ -1121,7 +1121,7 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         )
         return ms_to_seconds(unpack_payload(payload, "H"))
 
-    async def simple_get_tag_id_low_level(self, index: int) -> SimpleGetTagID:
+    async def simple_get_tag_id_low_level(self, *, index: int) -> SimpleGetTagID:
         """
         Returns the tag type and tag ID from simple mode sorted by last seen time for a given index.
 
@@ -1142,7 +1142,7 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         tag_type, tag_id_length, tag_id_data, last_seen = unpack_payload(payload, "B B 10B I")
         return SimpleGetTagID(TagType(tag_type), tag_id_length, tuple(tag_id_data), ms_to_seconds(last_seen))
 
-    async def simple_get_tag_id(self, index: int) -> SimpleGetTagId:
+    async def simple_get_tag_id(self, *, index: int) -> SimpleGetTagId:
         """
         Returns the tag type and tag ID from simple mode sorted by last seen time for a given index.
 
@@ -1155,11 +1155,11 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
 
         .. versionadded:: 2.0.6 (Firmware)
         """
-        result = await self.simple_get_tag_id_low_level(index)
+        result = await self.simple_get_tag_id_low_level(index=index)
         return SimpleGetTagId(result.tag_type, result.last_seen, bytes(result.tag_id_data[: result.tag_id_length]))
 
     async def cardemu_set_tag_id(
-        self, tag_id_length: int, tag_id_data: bytes | Sequence[int], response_expected: bool = True
+        self, *, tag_id_length: int, tag_id_data: bytes | Sequence[int], response_expected: bool = True
     ) -> None:
         """
         Sets the tag ID for cardemu mode. The tag ID can either have a length of 4 or 7.
@@ -1191,7 +1191,7 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         return CardemuGetTagID(tag_id_length, tuple(tag_id_data))
 
     async def set_simple_tag_seen_callback_configuration(
-        self, period: Duration = 0, response_expected: bool = True
+        self, *, period: Duration = 0, response_expected: bool = True
     ) -> None:
         """
         If you enable this callback by setting a positive period, the

@@ -53,7 +53,11 @@ def test_temperature_ir_v2_thresholds_are_sent_in_raw_units() -> None:
     """A threshold of 300 K to 310 K is sent as 26.85 °C to 36.85 °C in 1/10 °C, rounded."""
     connection = FakeConnection()
     device = BrickletTemperatureIRV2(UID, connection.ipcon)
-    run(device.set_object_temperature_callback_configuration(0.5, False, "i", 300, Decimal("310")))
+    run(
+        device.set_object_temperature_callback_configuration(
+            period=0.5, value_has_to_change=False, option="i", minimum=300, maximum=Decimal("310")
+        )
+    )
     function_id, payload, _ = connection.requests[0]
     assert function_id is BrickletTemperatureIRV2.FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_CONFIGURATION
     assert payload == (500).to_bytes(4, "little") + b"\x00i" + (268).to_bytes(2, "little") + (368).to_bytes(2, "little")
@@ -127,7 +131,7 @@ def test_a_temperature_offset_is_a_difference() -> None:
     for device_class in (BrickletAirQuality, BrickletCO2V2):
         connection = FakeConnection()
         device = device_class(UID, connection.ipcon)
-        run(device.set_temperature_offset(Decimal("1.5")))
+        run(device.set_temperature_offset(offset=Decimal("1.5")))
         assert connection.requests[-1].function_id is device_class.FunctionID.SET_TEMPERATURE_OFFSET
         assert int.from_bytes(connection.requests[-1].data, "little", signed=True) == 150
     device, _ = reply(BrickletAirQuality, "GET_TEMPERATURE_OFFSET", "i", -250)

@@ -167,7 +167,7 @@ class BrickletRemoteSwitchV2(BrickletWithMCU):  # pylint: disable=too-many-publi
         )
         return SwitchingState(unpack_payload(payload, "B"))
 
-    async def set_repeats(self, repeats: int = 5, response_expected: bool = True) -> None:
+    async def set_repeats(self, *, repeats: int = 5, response_expected: bool = True) -> None:
         """
         Sets the number of times the code is sent when one of the Switch Socket
         functions is called. The repeats basically correspond to the amount of time
@@ -280,6 +280,7 @@ class BrickletRemoteSwitchV2(BrickletWithMCU):  # pylint: disable=too-many-publi
 
     async def set_remote_configuration(
         self,
+        *,
         remote_type: RemoteType | int = RemoteType.A,
         minimum_repeats: int = 2,
         callback_enabled: bool = False,

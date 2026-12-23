@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletMultiTouchV2
 FunctionID = BrickletMultiTouchV2.FunctionID
@@ -42,13 +42,13 @@ CALLS: list[Call] = [
     Call(
         "set_touch_state_callback_configuration",
         FunctionID.SET_TOUCH_STATE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_touch_state_callback_configuration",
         FunctionID.SET_TOUCH_STATE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -64,13 +64,13 @@ CALLS: list[Call] = [
     Call(
         "set_electrode_config",
         FunctionID.SET_ELECTRODE_CONFIG,
-        ([i % 2 == 0 for i in range(13)],),
+        {"enabled_electrodes": [i % 2 == 0 for i in range(13)]},
         sent=("13!", ([i % 2 == 0 for i in range(13)],)),
     ),
     Call(
         "set_electrode_config",
         FunctionID.SET_ELECTRODE_CONFIG,
-        ([i % 2 == 0 for i in range(13)], False),
+        {"enabled_electrodes": [i % 2 == 0 for i in range(13)], "response_expected": False},
         sent=("13!", ([i % 2 == 0 for i in range(13)],)),
         response_expected=False,
     ),
@@ -81,22 +81,25 @@ CALLS: list[Call] = [
         reply=("13!", ([i % 2 == 0 for i in range(13)],)),
         result=tuple(i % 2 == 0 for i in range(13)),
     ),
-    Call("set_electrode_sensitivity", FunctionID.SET_ELECTRODE_SENSITIVITY, (5,), sent=("B", (5,))),
+    Call("set_electrode_sensitivity", FunctionID.SET_ELECTRODE_SENSITIVITY, {"sensitivity": 5}, sent=("B", (5,))),
     Call(
         "set_electrode_sensitivity",
         FunctionID.SET_ELECTRODE_SENSITIVITY,
-        (5, False),
+        {"sensitivity": 5, "response_expected": False},
         sent=("B", (5,)),
         response_expected=False,
     ),
     Call("get_electrode_sensitivity", FunctionID.GET_ELECTRODE_SENSITIVITY, (), reply=("B", (5,)), result=5),
     Call(
-        "set_touch_led_config", FunctionID.SET_TOUCH_LED_CONFIG, (DEVICE.TouchLEDConfig.SHOW_TOUCH,), sent=("B", (3,))
+        "set_touch_led_config",
+        FunctionID.SET_TOUCH_LED_CONFIG,
+        {"config": DEVICE.TouchLEDConfig.SHOW_TOUCH},
+        sent=("B", (3,)),
     ),
     Call(
         "set_touch_led_config",
         FunctionID.SET_TOUCH_LED_CONFIG,
-        (DEVICE.TouchLEDConfig.SHOW_TOUCH, False),
+        {"config": DEVICE.TouchLEDConfig.SHOW_TOUCH, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -110,33 +113,33 @@ CALLS: list[Call] = [
     Call(
         "get_value",
         FunctionID.GET_TOUCH_STATE,
-        (0,),
+        {"sid": 0},
         reply=("13!", ([i % 2 == 0 for i in range(13)],)),
         result=tuple(i % 2 == 0 for i in range(13)),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_TOUCH_STATE_CALLBACK_CONFIGURATION,
-        (0, 1, True),
+        {"sid": 0, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_TOUCH_STATE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_touch_state_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_electrode_config", (([i % 2 == 0 for i in range(13)])[:-1],)),
-    ("set_electrode_sensitivity", (202,)),
-    ("set_touch_led_config", (12345,)),
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_touch_state_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("set_electrode_config", {"enabled_electrodes": ([i % 2 == 0 for i in range(13)])[:-1]}),
+    ("set_electrode_sensitivity", {"sensitivity": 202}),
+    ("set_touch_led_config", {"config": 12345}),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

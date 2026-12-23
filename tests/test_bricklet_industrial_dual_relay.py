@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_industrial_dual_relay import BrickletIndustrialD
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletIndustrialDualRelay
 FunctionID = BrickletIndustrialDualRelay.FunctionID
@@ -26,40 +26,51 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"MONOFLOP_DONE": 5}
 
 CALLS: list[Call] = [
-    Call("set_value", FunctionID.SET_VALUE, (True, True), sent=("! !", (True, True))),
-    Call("set_value", FunctionID.SET_VALUE, (True, True, False), sent=("! !", (True, True)), response_expected=False),
+    Call("set_value", FunctionID.SET_VALUE, {"channel0": True, "channel1": True}, sent=("! !", (True, True))),
+    Call(
+        "set_value",
+        FunctionID.SET_VALUE,
+        {"channel0": True, "channel1": True, "response_expected": False},
+        sent=("! !", (True, True)),
+        response_expected=False,
+    ),
     Call("get_value", FunctionID.GET_VALUE, (), reply=("! !", (True, True)), result=GetValue(True, True)),
-    Call("set_monoflop", FunctionID.SET_MONOFLOP, (1, True, Decimal("0.003")), sent=("B ! I", (1, True, 3))),
     Call(
         "set_monoflop",
         FunctionID.SET_MONOFLOP,
-        (1, True, Decimal("0.003"), False),
+        {"channel": 1, "value": True, "time": Decimal("0.003")},
+        sent=("B ! I", (1, True, 3)),
+    ),
+    Call(
+        "set_monoflop",
+        FunctionID.SET_MONOFLOP,
+        {"channel": 1, "value": True, "time": Decimal("0.003"), "response_expected": False},
         sent=("B ! I", (1, True, 3)),
         response_expected=False,
     ),
     Call(
         "get_monoflop",
         FunctionID.GET_MONOFLOP,
-        (1,),
+        {"channel": 1},
         sent=("B", (1,)),
         reply=("! I I", (True, 4, 5)),
         result=GetMonoflop(True, Decimal("0.004"), Decimal("0.005")),
     ),
-    Call("set_selected_value", FunctionID.SET_SELECTED_VALUE, (1, True), sent=("B !", (1, True))),
+    Call("set_selected_value", FunctionID.SET_SELECTED_VALUE, {"channel": 1, "value": True}, sent=("B !", (1, True))),
     Call(
         "set_selected_value",
         FunctionID.SET_SELECTED_VALUE,
-        (1, True, False),
+        {"channel": 1, "value": True, "response_expected": False},
         sent=("B !", (1, True)),
         response_expected=False,
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_monoflop", (2, True, Decimal("0.003"))),
-    ("set_monoflop", (1, True, Decimal("4294967.296"))),
-    ("get_monoflop", (2,)),
-    ("set_selected_value", (2, True)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_monoflop", {"channel": 2, "value": True, "time": Decimal("0.003")}),
+    ("set_monoflop", {"channel": 1, "value": True, "time": Decimal("4294967.296")}),
+    ("get_monoflop", {"channel": 2}),
+    ("set_selected_value", {"channel": 2, "value": True}),
 ]
 
 

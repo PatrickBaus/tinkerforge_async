@@ -49,12 +49,12 @@ async def run_example(bricklet: BrickletPerformanceDC) -> None:
 
         # Enable the callbacks of the sids [2] with a period of 1 s
         for sid in [2]:
-            await bricklet.set_callback_configuration(sid, period=1)
-            print(f"Callback configuration of sid {sid}:", await bricklet.get_callback_configuration(sid))
+            await bricklet.set_callback_configuration(sid=sid, period=1)
+            print(f"Callback configuration of sid {sid}:", await bricklet.get_callback_configuration(sid=sid))
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         # Disable the callbacks
         for sid in [2]:
-            await bricklet.set_callback_configuration(sid)
+            await bricklet.set_callback_configuration(sid=sid)
     finally:
         callback_task.cancel()
 

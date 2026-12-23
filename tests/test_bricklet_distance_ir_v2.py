@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletDistanceIRV2
 FunctionID = BrickletDistanceIRV2.FunctionID
@@ -38,13 +38,26 @@ CALLS: list[Call] = [
     Call(
         "set_distance_callback_configuration",
         FunctionID.SET_DISTANCE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("0.003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_distance_callback_configuration",
         FunctionID.SET_DISTANCE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("0.003"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+            "response_expected": False,
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -61,13 +74,20 @@ CALLS: list[Call] = [
     Call(
         "set_analog_value_callback_configuration",
         FunctionID.SET_ANALOG_VALUE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
         sent=("I ! c I I", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_analog_value_callback_configuration",
         FunctionID.SET_ANALOG_VALUE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3, False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": 3,
+            "maximum": 3,
+            "response_expected": False,
+        },
         sent=("I ! c I I", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -78,11 +98,16 @@ CALLS: list[Call] = [
         reply=("I ! c I I", (3, True, "o", 6, 7)),
         result=AdvancedCallbackConfiguration(Decimal("0.003"), True, Threshold.OUTSIDE, Decimal("6"), Decimal("7")),
     ),
-    Call("set_moving_average_configuration", FunctionID.SET_MOVING_AVERAGE_CONFIGURATION, (3,), sent=("H", (3,))),
     Call(
         "set_moving_average_configuration",
         FunctionID.SET_MOVING_AVERAGE_CONFIGURATION,
-        (3, False),
+        {"moving_average_length": 3},
+        sent=("H", (3,)),
+    ),
+    Call(
+        "set_moving_average_configuration",
+        FunctionID.SET_MOVING_AVERAGE_CONFIGURATION,
+        {"moving_average_length": 3, "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -92,13 +117,13 @@ CALLS: list[Call] = [
     Call(
         "set_distance_led_config",
         FunctionID.SET_DISTANCE_LED_CONFIG,
-        (DEVICE.DistanceLEDConfig.SHOW_DISTANCE,),
+        {"config": DEVICE.DistanceLEDConfig.SHOW_DISTANCE},
         sent=("B", (3,)),
     ),
     Call(
         "set_distance_led_config",
         FunctionID.SET_DISTANCE_LED_CONFIG,
-        (DEVICE.DistanceLEDConfig.SHOW_DISTANCE, False),
+        {"config": DEVICE.DistanceLEDConfig.SHOW_DISTANCE, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -109,11 +134,16 @@ CALLS: list[Call] = [
         reply=("B", (3,)),
         result=DEVICE.DistanceLEDConfig.SHOW_DISTANCE,
     ),
-    Call("set_sensor_type", FunctionID.SET_SENSOR_TYPE, (DEVICE.SensorType.SENSOR_TYPE_2Y0A02,), sent=("B", (2,))),
     Call(
         "set_sensor_type",
         FunctionID.SET_SENSOR_TYPE,
-        (DEVICE.SensorType.SENSOR_TYPE_2Y0A02, False),
+        {"sensor": DEVICE.SensorType.SENSOR_TYPE_2Y0A02},
+        sent=("B", (2,)),
+    ),
+    Call(
+        "set_sensor_type",
+        FunctionID.SET_SENSOR_TYPE,
+        {"sensor": DEVICE.SensorType.SENSOR_TYPE_2Y0A02, "response_expected": False},
         sent=("B", (2,)),
         response_expected=False,
     ),
@@ -124,51 +154,106 @@ CALLS: list[Call] = [
         reply=("B", (2,)),
         result=DEVICE.SensorType.SENSOR_TYPE_2Y0A02,
     ),
-    Call("get_value", FunctionID.GET_DISTANCE, (0,), reply=("H", (3,)), result=Decimal("0.003")),
+    Call("get_value", FunctionID.GET_DISTANCE, {"sid": 0}, reply=("H", (3,)), result=Decimal("0.003")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_DISTANCE_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.004"),
+        },
         sent=("I ! c H H", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_DISTANCE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c H H", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")),
     ),
-    Call("get_value", FunctionID.GET_ANALOG_VALUE, (1,), reply=("I", (3,)), result=3),
+    Call("get_value", FunctionID.GET_ANALOG_VALUE, {"sid": 1}, reply=("I", (3,)), result=3),
     Call(
         "set_callback_configuration",
         FunctionID.SET_ANALOG_VALUE_CALLBACK_CONFIGURATION,
-        (1, 1, True, Threshold.OUTSIDE, 3, 4),
+        {"sid": 1, "period": 1, "value_has_to_change": True, "option": Threshold.OUTSIDE, "minimum": 3, "maximum": 4},
         sent=("I ! c I I", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_ANALOG_VALUE_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I ! c I I", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_distance_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.003"), Decimal("0.003"))),
-    ("set_distance_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.003"), Decimal("0.003"))),
-    ("set_distance_callback_configuration", (Decimal("0.003"), True, "o", Decimal("65.536"), Decimal("0.003"))),
-    ("set_distance_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("65.536"))),
-    ("set_analog_value_callback_configuration", (Decimal("4294967.296"), True, "o", 3, 3)),
-    ("set_analog_value_callback_configuration", (Decimal("0.003"), True, "?", 3, 3)),
-    ("set_analog_value_callback_configuration", (Decimal("0.003"), True, "o", 4294967296, 3)),
-    ("set_analog_value_callback_configuration", (Decimal("0.003"), True, "o", 3, 4294967296)),
-    ("set_moving_average_configuration", (1001,)),
-    ("set_distance_led_config", (12345,)),
-    ("set_sensor_type", (12345,)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_distance_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_distance_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_distance_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("65.536"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_distance_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("65.536"),
+        },
+    ),
+    (
+        "set_analog_value_callback_configuration",
+        {"period": Decimal("4294967.296"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_analog_value_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "?", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_analog_value_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 4294967296, "maximum": 3},
+    ),
+    (
+        "set_analog_value_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 4294967296},
+    ),
+    ("set_moving_average_configuration", {"moving_average_length": 1001}),
+    ("set_distance_led_config", {"config": 12345}),
+    ("set_sensor_type", {"sensor": 12345}),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

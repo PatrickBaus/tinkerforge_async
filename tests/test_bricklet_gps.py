@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_gps import BrickletGPS, GetAltitude, GetCoordina
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletGPS
 FunctionID = BrickletGPS.FunctionID
@@ -86,13 +86,13 @@ CALLS: list[Call] = [
     Call(
         "set_coordinates_callback_period",
         FunctionID.SET_COORDINATES_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_coordinates_callback_period",
         FunctionID.SET_COORDINATES_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -103,11 +103,16 @@ CALLS: list[Call] = [
         reply=("I", (3,)),
         result=Decimal("0.003"),
     ),
-    Call("set_status_callback_period", FunctionID.SET_STATUS_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
     Call(
         "set_status_callback_period",
         FunctionID.SET_STATUS_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_status_callback_period",
+        FunctionID.SET_STATUS_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -119,12 +124,15 @@ CALLS: list[Call] = [
         result=Decimal("0.003"),
     ),
     Call(
-        "set_altitude_callback_period", FunctionID.SET_ALTITUDE_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_altitude_callback_period",
+        FunctionID.SET_ALTITUDE_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_altitude_callback_period",
         FunctionID.SET_ALTITUDE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -135,11 +143,16 @@ CALLS: list[Call] = [
         reply=("I", (3,)),
         result=Decimal("0.003"),
     ),
-    Call("set_motion_callback_period", FunctionID.SET_MOTION_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
     Call(
         "set_motion_callback_period",
         FunctionID.SET_MOTION_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_motion_callback_period",
+        FunctionID.SET_MOTION_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -151,12 +164,15 @@ CALLS: list[Call] = [
         result=Decimal("0.003"),
     ),
     Call(
-        "set_date_time_callback_period", FunctionID.SET_DATE_TIME_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_date_time_callback_period",
+        FunctionID.SET_DATE_TIME_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_date_time_callback_period",
         FunctionID.SET_DATE_TIME_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -169,13 +185,13 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("restart", (12345,)),
-    ("set_coordinates_callback_period", (Decimal("4294967.296"),)),
-    ("set_status_callback_period", (Decimal("4294967.296"),)),
-    ("set_altitude_callback_period", (Decimal("4294967.296"),)),
-    ("set_motion_callback_period", (Decimal("4294967.296"),)),
-    ("set_date_time_callback_period", (Decimal("4294967.296"),)),
+    ("set_coordinates_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_status_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_altitude_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_motion_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_date_time_callback_period", {"period": Decimal("4294967.296")}),
 ]
 
 

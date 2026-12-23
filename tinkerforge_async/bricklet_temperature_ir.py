@@ -123,15 +123,16 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -145,15 +146,21 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_ambient_temperature(self) -> Decimal:
         """
@@ -190,7 +197,7 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
         )
         return DECI_DEGREE_CELSIUS.to_si(unpack_payload(payload, "h"))
 
-    async def set_emissivity(self, emissivity: float | Decimal = 1, response_expected: bool = True) -> None:
+    async def set_emissivity(self, *, emissivity: float | Decimal = 1, response_expected: bool = True) -> None:
         """
         Sets the `emissivity <https://en.wikipedia.org/wiki/Emissivity>`__ that is
         used to calculate the surface temperature as returned by
@@ -230,7 +237,7 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
         return RATIO_1_65535.to_si(unpack_payload(payload, "H"))
 
     async def set_ambient_temperature_callback_period(
-        self, period: Duration = 0, response_expected: bool = True
+        self, *, period: Duration = 0, response_expected: bool = True
     ) -> None:
         """
         Sets the period with which the :attr:`CallbackID.AMBIENT_TEMPERATURE` callback is
@@ -258,7 +265,7 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
         return ms_to_seconds(unpack_payload(payload, "I"))
 
     async def set_object_temperature_callback_period(
-        self, period: Duration = 0, response_expected: bool = True
+        self, *, period: Duration = 0, response_expected: bool = True
     ) -> None:
         """
         Sets the period with which the :attr:`CallbackID.OBJECT_TEMPERATURE` callback is
@@ -287,6 +294,7 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
 
     async def set_ambient_temperature_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = Decimal("273.15"),
         maximum: float | Decimal = Decimal("273.15"),
@@ -336,6 +344,7 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
 
     async def set_object_temperature_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = Decimal("273.15"),
         maximum: float | Decimal = Decimal("273.15"),
@@ -383,7 +392,9 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
             Threshold(option), DECI_DEGREE_CELSIUS.to_si(minimum), DECI_DEGREE_CELSIUS.to_si(maximum)
         )
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+    ) -> None:
         """
         Sets the period with which the threshold callbacks
 
@@ -397,10 +408,10 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
 
         keep being reached.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
-        debounce_raw = seconds_to_ms(debounce)
-        check_range("debounce", debounce_raw, 0, 4294967295, debounce)
+        debounce_raw = seconds_to_ms(debounce_period)
+        check_range("debounce_period", debounce_raw, 0, 4294967295, debounce_period)
         await self.ipcon.send_request(
             device=self,
             function_id=FunctionID.SET_DEBOUNCE_PERIOD,
@@ -412,7 +423,7 @@ class BrickletTemperatureIR(Device):  # pylint: disable=too-many-public-methods,
         """
         Returns the debounce period as set by :func:`set_debounce_period`.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
         _, payload = await self.ipcon.send_request(
             device=self, function_id=FunctionID.GET_DEBOUNCE_PERIOD, response_expected=True

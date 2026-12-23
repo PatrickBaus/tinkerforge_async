@@ -120,12 +120,13 @@ class BrickletAmbientLightV3(BrickletWithMCU):
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Decimal:
-        return cast(Decimal, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal:
+        return cast(Decimal, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -135,12 +136,18 @@ class BrickletAmbientLightV3(BrickletWithMCU):
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_illuminance(self) -> Decimal:
         """
@@ -160,8 +167,9 @@ class BrickletAmbientLightV3(BrickletWithMCU):
         )
         return ILLUMINANCE.to_si(unpack_payload(payload, "I"))
 
-    async def set_illuminance_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_illuminance_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -235,6 +243,7 @@ class BrickletAmbientLightV3(BrickletWithMCU):
 
     async def set_configuration(
         self,
+        *,
         illuminance_range: IlluminanceRange | int = IlluminanceRange.LUX8000,
         integration_time: IntegrationTime | int = IntegrationTime.T150MS,
         response_expected: bool = True,

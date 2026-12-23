@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallba
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletTemperatureIR
 FunctionID = BrickletTemperatureIR.FunctionID
@@ -46,12 +46,15 @@ CALLS: list[Call] = [
     ),
     Call("get_object_temperature", FunctionID.GET_OBJECT_TEMPERATURE, (), reply=("h", (3,)), result=Decimal("273.45")),
     Call(
-        "set_emissivity", FunctionID.SET_EMISSIVITY, (Decimal("0.00004577706569008926527809567407"),), sent=("H", (3,))
+        "set_emissivity",
+        FunctionID.SET_EMISSIVITY,
+        {"emissivity": Decimal("0.00004577706569008926527809567407")},
+        sent=("H", (3,)),
     ),
     Call(
         "set_emissivity",
         FunctionID.SET_EMISSIVITY,
-        (Decimal("0.00004577706569008926527809567407"), False),
+        {"emissivity": Decimal("0.00004577706569008926527809567407"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -65,13 +68,13 @@ CALLS: list[Call] = [
     Call(
         "set_ambient_temperature_callback_period",
         FunctionID.SET_AMBIENT_TEMPERATURE_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_ambient_temperature_callback_period",
         FunctionID.SET_AMBIENT_TEMPERATURE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -85,13 +88,13 @@ CALLS: list[Call] = [
     Call(
         "set_object_temperature_callback_period",
         FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_object_temperature_callback_period",
         FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -105,13 +108,13 @@ CALLS: list[Call] = [
     Call(
         "set_ambient_temperature_callback_threshold",
         FunctionID.SET_AMBIENT_TEMPERATURE_CALLBACK_THRESHOLD,
-        ("o", Decimal("273.45"), Decimal("273.45")),
+        {"option": "o", "minimum": Decimal("273.45"), "maximum": Decimal("273.45")},
         sent=("c h h", ("o", 3, 3)),
     ),
     Call(
         "set_ambient_temperature_callback_threshold",
         FunctionID.SET_AMBIENT_TEMPERATURE_CALLBACK_THRESHOLD,
-        ("o", Decimal("273.45"), Decimal("273.45"), False),
+        {"option": "o", "minimum": Decimal("273.45"), "maximum": Decimal("273.45"), "response_expected": False},
         sent=("c h h", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -125,13 +128,13 @@ CALLS: list[Call] = [
     Call(
         "set_object_temperature_callback_threshold",
         FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_THRESHOLD,
-        ("o", Decimal("273.45"), Decimal("273.45")),
+        {"option": "o", "minimum": Decimal("273.45"), "maximum": Decimal("273.45")},
         sent=("c h h", ("o", 3, 3)),
     ),
     Call(
         "set_object_temperature_callback_threshold",
         FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_THRESHOLD,
-        ("o", Decimal("273.45"), Decimal("273.45"), False),
+        {"option": "o", "minimum": Decimal("273.45"), "maximum": Decimal("273.45"), "response_expected": False},
         sent=("c h h", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -142,33 +145,53 @@ CALLS: list[Call] = [
         reply=("c h h", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("273.55"), Decimal("273.65")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("get_value", FunctionID.GET_AMBIENT_TEMPERATURE, (0,), reply=("h", (3,)), result=Decimal("273.45")),
-    Call("get_value", FunctionID.GET_OBJECT_TEMPERATURE, (1,), reply=("h", (3,)), result=Decimal("273.45")),
+    Call("get_value", FunctionID.GET_AMBIENT_TEMPERATURE, {"sid": 0}, reply=("h", (3,)), result=Decimal("273.45")),
+    Call("get_value", FunctionID.GET_OBJECT_TEMPERATURE, {"sid": 1}, reply=("h", (3,)), result=Decimal("273.45")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_emissivity", (Decimal("1.000015259021896696421759365"),)),
-    ("set_ambient_temperature_callback_period", (Decimal("4294967.296"),)),
-    ("set_object_temperature_callback_period", (Decimal("4294967.296"),)),
-    ("set_ambient_temperature_callback_threshold", ("?", Decimal("273.45"), Decimal("273.45"))),
-    ("set_ambient_temperature_callback_threshold", ("o", Decimal("3549.95"), Decimal("273.45"))),
-    ("set_ambient_temperature_callback_threshold", ("o", Decimal("273.45"), Decimal("3549.95"))),
-    ("set_object_temperature_callback_threshold", ("?", Decimal("273.45"), Decimal("273.45"))),
-    ("set_object_temperature_callback_threshold", ("o", Decimal("3549.95"), Decimal("273.45"))),
-    ("set_object_temperature_callback_threshold", ("o", Decimal("273.45"), Decimal("3549.95"))),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_emissivity", {"emissivity": Decimal("1.000015259021896696421759365")}),
+    ("set_ambient_temperature_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_object_temperature_callback_period", {"period": Decimal("4294967.296")}),
+    (
+        "set_ambient_temperature_callback_threshold",
+        {"option": "?", "minimum": Decimal("273.45"), "maximum": Decimal("273.45")},
+    ),
+    (
+        "set_ambient_temperature_callback_threshold",
+        {"option": "o", "minimum": Decimal("3549.95"), "maximum": Decimal("273.45")},
+    ),
+    (
+        "set_ambient_temperature_callback_threshold",
+        {"option": "o", "minimum": Decimal("273.45"), "maximum": Decimal("3549.95")},
+    ),
+    (
+        "set_object_temperature_callback_threshold",
+        {"option": "?", "minimum": Decimal("273.45"), "maximum": Decimal("273.45")},
+    ),
+    (
+        "set_object_temperature_callback_threshold",
+        {"option": "o", "minimum": Decimal("3549.95"), "maximum": Decimal("273.45")},
+    ),
+    (
+        "set_object_temperature_callback_threshold",
+        {"option": "o", "minimum": Decimal("273.45"), "maximum": Decimal("3549.95")},
+    ),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 
@@ -194,7 +217,16 @@ class TestRequests(DeviceTests):
 
 def test_callback_configuration_of_sid_0(device: BrickletTemperatureIR, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(0, 1, True, Threshold.OUTSIDE, Decimal("273.45"), Decimal("273.55")))
+    run(
+        device.set_callback_configuration(
+            sid=0,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("273.45"),
+            maximum=Decimal("273.55"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_AMBIENT_TEMPERATURE_CALLBACK_PERIOD, "I", *(1000,)),
@@ -205,14 +237,23 @@ def test_callback_configuration_of_sid_0(device: BrickletTemperatureIR, connecti
     connection.requests.clear()
     connection.reply(FunctionID.GET_AMBIENT_TEMPERATURE_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_AMBIENT_TEMPERATURE_CALLBACK_THRESHOLD, "c h h", "o", 3, 4)
-    assert run(device.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("273.45"), Decimal("273.55")
     )
 
 
 def test_callback_configuration_of_sid_1(device: BrickletTemperatureIR, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(1, 1, True, Threshold.OUTSIDE, Decimal("273.45"), Decimal("273.55")))
+    run(
+        device.set_callback_configuration(
+            sid=1,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("273.45"),
+            maximum=Decimal("273.55"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_PERIOD, "I", *(1000,)),
@@ -223,7 +264,7 @@ def test_callback_configuration_of_sid_1(device: BrickletTemperatureIR, connecti
     connection.requests.clear()
     connection.reply(FunctionID.GET_OBJECT_TEMPERATURE_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_OBJECT_TEMPERATURE_CALLBACK_THRESHOLD, "c h h", "o", 3, 4)
-    assert run(device.get_callback_configuration(1)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=1)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("273.45"), Decimal("273.55")
     )
 

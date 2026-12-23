@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_led_strip_v2 import BrickletLEDStripV2, GetLEDVa
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletLEDStripV2
 FunctionID = BrickletLEDStripV2.FunctionID
@@ -37,57 +37,68 @@ CALLS: list[Call] = [
     Call(
         "set_led_values_low_level",
         FunctionID.SET_LED_VALUES_LOW_LEVEL,
-        (3, 3, 3, [i % 256 for i in range(58)]),
+        {"index": 3, "value_length": 3, "value_chunk_offset": 3, "value_chunk_data": [i % 256 for i in range(58)]},
         sent=("H H H 58B", (3, 3, 3, [i % 256 for i in range(58)])),
     ),
     Call(
         "set_led_values_low_level",
         FunctionID.SET_LED_VALUES_LOW_LEVEL,
-        (3, 3, 3, [i % 256 for i in range(58)], False),
+        {
+            "index": 3,
+            "value_length": 3,
+            "value_chunk_offset": 3,
+            "value_chunk_data": [i % 256 for i in range(58)],
+            "response_expected": False,
+        },
         sent=("H H H 58B", (3, 3, 3, [i % 256 for i in range(58)])),
         response_expected=False,
     ),
     Call(
         "get_led_values_low_level",
         FunctionID.GET_LED_VALUES_LOW_LEVEL,
-        (3, 3),
+        {"index": 3, "length": 3},
         sent=("H H", (3, 3)),
         reply=("H H 60B", (3, 4, [i % 256 for i in range(60)])),
         result=GetLEDValues(3, 4, tuple(i % 256 for i in range(60))),
     ),
-    Call("set_frame_duration", FunctionID.SET_FRAME_DURATION, (Decimal("0.003"),), sent=("H", (3,))),
+    Call("set_frame_duration", FunctionID.SET_FRAME_DURATION, {"duration": Decimal("0.003")}, sent=("H", (3,))),
     Call(
         "set_frame_duration",
         FunctionID.SET_FRAME_DURATION,
-        (Decimal("0.003"), False),
+        {"duration": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
     Call("get_frame_duration", FunctionID.GET_FRAME_DURATION, (), reply=("H", (3,)), result=Decimal("0.003")),
     Call("get_supply_voltage", FunctionID.GET_SUPPLY_VOLTAGE, (), reply=("H", (3,)), result=Decimal("0.003")),
-    Call("set_clock_frequency", FunctionID.SET_CLOCK_FREQUENCY, (Decimal("10000"),), sent=("I", (10000,))),
+    Call("set_clock_frequency", FunctionID.SET_CLOCK_FREQUENCY, {"frequency": Decimal("10000")}, sent=("I", (10000,))),
     Call(
         "set_clock_frequency",
         FunctionID.SET_CLOCK_FREQUENCY,
-        (Decimal("10000"), False),
+        {"frequency": Decimal("10000"), "response_expected": False},
         sent=("I", (10000,)),
         response_expected=False,
     ),
     Call("get_clock_frequency", FunctionID.GET_CLOCK_FREQUENCY, (), reply=("I", (10000,)), result=Decimal("10000")),
-    Call("set_chip_type", FunctionID.SET_CHIP_TYPE, (DEVICE.ChipType.APA102,), sent=("H", (102,))),
+    Call("set_chip_type", FunctionID.SET_CHIP_TYPE, {"chip": DEVICE.ChipType.APA102}, sent=("H", (102,))),
     Call(
         "set_chip_type",
         FunctionID.SET_CHIP_TYPE,
-        (DEVICE.ChipType.APA102, False),
+        {"chip": DEVICE.ChipType.APA102, "response_expected": False},
         sent=("H", (102,)),
         response_expected=False,
     ),
     Call("get_chip_type", FunctionID.GET_CHIP_TYPE, (), reply=("H", (102,)), result=DEVICE.ChipType.APA102),
-    Call("set_channel_mapping", FunctionID.SET_CHANNEL_MAPPING, (DEVICE.ChannelMapping.WBRG,), sent=("B", (225,))),
     Call(
         "set_channel_mapping",
         FunctionID.SET_CHANNEL_MAPPING,
-        (DEVICE.ChannelMapping.WBRG, False),
+        {"mapping": DEVICE.ChannelMapping.WBRG},
+        sent=("B", (225,)),
+    ),
+    Call(
+        "set_channel_mapping",
+        FunctionID.SET_CHANNEL_MAPPING,
+        {"mapping": DEVICE.ChannelMapping.WBRG, "response_expected": False},
         sent=("B", (225,)),
         response_expected=False,
     ),
@@ -101,13 +112,13 @@ CALLS: list[Call] = [
     Call(
         "set_frame_started_callback_configuration",
         FunctionID.SET_FRAME_STARTED_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enable": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_frame_started_callback_configuration",
         FunctionID.SET_FRAME_STARTED_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enable": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -122,25 +133,48 @@ CALLS: list[Call] = [
     Call("start_frame", FunctionID.START_FRAME, (False,), response_expected=False),
     Call("truncate_frame", FunctionID.TRUNCATE_FRAME, (3,), sent=("H", (3,))),
     Call("truncate_frame", FunctionID.TRUNCATE_FRAME, (3, False), sent=("H", (3,)), response_expected=False),
-    Call("set_auto_truncate", FunctionID.SET_AUTO_TRUNCATE, (3,), sent=("H", (3,))),
-    Call("set_auto_truncate", FunctionID.SET_AUTO_TRUNCATE, (3, False), sent=("H", (3,)), response_expected=False),
+    Call("set_auto_truncate", FunctionID.SET_AUTO_TRUNCATE, {"length": 3}, sent=("H", (3,))),
+    Call(
+        "set_auto_truncate",
+        FunctionID.SET_AUTO_TRUNCATE,
+        {"length": 3, "response_expected": False},
+        sent=("H", (3,)),
+        response_expected=False,
+    ),
     Call("get_auto_truncate", FunctionID.GET_AUTO_TRUNCATE, (), reply=("H", (3,)), result=3),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_led_values_low_level", (6145, 3, 3, [i % 256 for i in range(58)])),
-    ("set_led_values_low_level", (3, 6145, 3, [i % 256 for i in range(58)])),
-    ("set_led_values_low_level", (3, 3, 65536, [i % 256 for i in range(58)])),
-    ("set_led_values_low_level", (3, 3, 3, ([i % 256 for i in range(58)])[:-1])),
-    ("set_led_values", (3, [1] * 65536)),
-    ("get_led_values_low_level", (6145, 3)),
-    ("get_led_values_low_level", (3, 6145)),
-    ("set_frame_duration", (Decimal("65.536"),)),
-    ("set_clock_frequency", (Decimal("2000001"),)),
-    ("set_chip_type", (12345,)),
-    ("set_channel_mapping", (12345,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_led_values_low_level",
+        {"index": 6145, "value_length": 3, "value_chunk_offset": 3, "value_chunk_data": [i % 256 for i in range(58)]},
+    ),
+    (
+        "set_led_values_low_level",
+        {"index": 3, "value_length": 6145, "value_chunk_offset": 3, "value_chunk_data": [i % 256 for i in range(58)]},
+    ),
+    (
+        "set_led_values_low_level",
+        {"index": 3, "value_length": 3, "value_chunk_offset": 65536, "value_chunk_data": [i % 256 for i in range(58)]},
+    ),
+    (
+        "set_led_values_low_level",
+        {
+            "index": 3,
+            "value_length": 3,
+            "value_chunk_offset": 3,
+            "value_chunk_data": ([i % 256 for i in range(58)])[:-1],
+        },
+    ),
+    ("set_led_values", {"index": 3, "value": [1] * 65536}),
+    ("get_led_values_low_level", {"index": 6145, "length": 3}),
+    ("get_led_values_low_level", {"index": 3, "length": 6145}),
+    ("set_frame_duration", {"duration": Decimal("65.536")}),
+    ("set_clock_frequency", {"frequency": Decimal("2000001")}),
+    ("set_chip_type", {"chip": 12345}),
+    ("set_channel_mapping", {"mapping": 12345}),
     ("truncate_frame", (6145,)),
-    ("set_auto_truncate", (6145,)),
+    ("set_auto_truncate", {"length": 6145}),
 ]
 
 
@@ -167,7 +201,7 @@ class TestRequests(DeviceTests):
 def test_set_led_values_transfers_the_stream(device: BrickletLEDStripV2, connection: FakeConnection) -> None:
     """The high-level function set_led_values() uses set_led_values_low_level()."""
     data = [i % 256 for i in range(3)]
-    result = run(device.set_led_values(*(3, data)))
+    result = run(device.set_led_values(index=3, value=data))
     assert connection.requests == [
         request(
             FunctionID.SET_LED_VALUES_LOW_LEVEL,
@@ -184,7 +218,7 @@ def test_get_led_values_transfers_the_stream(device: BrickletLEDStripV2, connect
     data = [i % 256 for i in range(3)]
     for offset in range(0, 1, 60):
         connection.reply(FunctionID.GET_LED_VALUES_LOW_LEVEL, "H H 60B", *(3, offset, chunk(data, offset, 60, 0)))
-    result = run(device.get_led_values(*(3, 3)))
+    result = run(device.get_led_values(index=3, length=3))
     assert connection.requests == [request(FunctionID.GET_LED_VALUES_LOW_LEVEL, "H H", *(3, 3))] * 1
     assert result == bytes([i % 256 for i in range(3)])
 

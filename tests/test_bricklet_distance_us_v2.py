@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletDistanceUSV2
 FunctionID = BrickletDistanceUSV2.FunctionID
@@ -33,13 +33,26 @@ CALLS: list[Call] = [
     Call(
         "set_distance_callback_configuration",
         FunctionID.SET_DISTANCE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("0.003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_distance_callback_configuration",
         FunctionID.SET_DISTANCE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("0.003"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+            "response_expected": False,
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -52,11 +65,16 @@ CALLS: list[Call] = [
             Decimal("0.003"), True, Threshold.OUTSIDE, Decimal("0.006"), Decimal("0.007")
         ),
     ),
-    Call("set_update_rate", FunctionID.SET_UPDATE_RATE, (DEVICE.UpdateRate.UPDATE_RATE_10_HZ,), sent=("B", (1,))),
     Call(
         "set_update_rate",
         FunctionID.SET_UPDATE_RATE,
-        (DEVICE.UpdateRate.UPDATE_RATE_10_HZ, False),
+        {"update_rate": DEVICE.UpdateRate.UPDATE_RATE_10_HZ},
+        sent=("B", (1,)),
+    ),
+    Call(
+        "set_update_rate",
+        FunctionID.SET_UPDATE_RATE,
+        {"update_rate": DEVICE.UpdateRate.UPDATE_RATE_10_HZ, "response_expected": False},
         sent=("B", (1,)),
         response_expected=False,
     ),
@@ -66,13 +84,13 @@ CALLS: list[Call] = [
     Call(
         "set_distance_led_config",
         FunctionID.SET_DISTANCE_LED_CONFIG,
-        (DEVICE.DistanceLEDConfig.SHOW_DISTANCE,),
+        {"config": DEVICE.DistanceLEDConfig.SHOW_DISTANCE},
         sent=("B", (3,)),
     ),
     Call(
         "set_distance_led_config",
         FunctionID.SET_DISTANCE_LED_CONFIG,
-        (DEVICE.DistanceLEDConfig.SHOW_DISTANCE, False),
+        {"config": DEVICE.DistanceLEDConfig.SHOW_DISTANCE, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -83,32 +101,75 @@ CALLS: list[Call] = [
         reply=("B", (3,)),
         result=DEVICE.DistanceLEDConfig.SHOW_DISTANCE,
     ),
-    Call("get_value", FunctionID.GET_DISTANCE, (0,), reply=("H", (300,)), result=Decimal("0.3")),
+    Call("get_value", FunctionID.GET_DISTANCE, {"sid": 0}, reply=("H", (300,)), result=Decimal("0.3")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_DISTANCE_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("0.3"), Decimal("0.3")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
         sent=("I ! c H H", (1000, True, "o", 300, 300)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_DISTANCE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c H H", (1000, True, "o", 300, 300)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.3"), Decimal("0.3")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_distance_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.003"), Decimal("0.003"))),
-    ("set_distance_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.003"), Decimal("0.003"))),
-    ("set_distance_callback_configuration", (Decimal("0.003"), True, "o", Decimal("65.536"), Decimal("0.003"))),
-    ("set_distance_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("65.536"))),
-    ("set_update_rate", (12345,)),
-    ("set_distance_led_config", (12345,)),
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_distance_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_distance_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_distance_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("65.536"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_distance_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("65.536"),
+        },
+    ),
+    ("set_update_rate", {"update_rate": 12345}),
+    ("set_distance_led_config", {"config": 12345}),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

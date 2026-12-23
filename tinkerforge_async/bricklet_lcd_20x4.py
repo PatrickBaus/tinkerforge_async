@@ -153,7 +153,7 @@ class BrickletLCD20x4(Device):  # pylint: disable=too-many-public-methods,too-fe
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_config(self, cursor: bool = False, blinking: bool = False, response_expected: bool = True) -> None:
+    async def set_config(self, *, cursor: bool = False, blinking: bool = False, response_expected: bool = True) -> None:
         """
         Configures if the cursor (shown as "_") should be visible and if it
         should be blinking (shown as a blinking block). The cursor position
@@ -177,7 +177,7 @@ class BrickletLCD20x4(Device):  # pylint: disable=too-many-public-methods,too-fe
         cursor, blinking = unpack_payload(payload, "! !")
         return GetConfig(cursor, blinking)
 
-    async def is_button_pressed(self, button: int) -> bool:
+    async def is_button_pressed(self, *, button: int) -> bool:
         """
         Returns *true* if the button (0 to 2 or 0 to 3 since hardware version 1.2)
         is pressed.
@@ -196,7 +196,7 @@ class BrickletLCD20x4(Device):  # pylint: disable=too-many-public-methods,too-fe
         return cast(bool, unpack_payload(payload, "!"))
 
     async def set_custom_character(
-        self, index: int, character: bytes | Sequence[int], response_expected: bool = True
+        self, *, index: int, character: bytes | Sequence[int], response_expected: bool = True
     ) -> None:
         r"""
         The LCD 20x4 Bricklet can store up to 8 custom characters. The characters
@@ -235,7 +235,7 @@ class BrickletLCD20x4(Device):  # pylint: disable=too-many-public-methods,too-fe
             response_expected=response_expected,
         )
 
-    async def get_custom_character(self, index: int) -> tuple[int, ...]:
+    async def get_custom_character(self, *, index: int) -> tuple[int, ...]:
         """
         Returns the custom character for a given index, as set with
         :func:`set_custom_character`.
@@ -252,7 +252,7 @@ class BrickletLCD20x4(Device):  # pylint: disable=too-many-public-methods,too-fe
         )
         return tuple(unpack_payload(payload, "8B"))
 
-    async def set_default_text(self, line: int, text: str, response_expected: bool = True) -> None:
+    async def set_default_text(self, *, line: int, text: str, response_expected: bool = True) -> None:
         """
         Sets the default text for lines 0-3. The max number of characters
         per line is 20.
@@ -271,7 +271,7 @@ class BrickletLCD20x4(Device):  # pylint: disable=too-many-public-methods,too-fe
             response_expected=response_expected,
         )
 
-    async def get_default_text(self, line: int) -> str:
+    async def get_default_text(self, *, line: int) -> str:
         """
         Returns the default text for a given line (0-3) as set by
         :func:`set_default_text`.
@@ -289,7 +289,7 @@ class BrickletLCD20x4(Device):  # pylint: disable=too-many-public-methods,too-fe
         return cast(str, unpack_payload(payload, "20s"))
 
     async def set_default_text_counter(
-        self, counter: Duration = Decimal("-0.001"), response_expected: bool = True
+        self, *, counter: Duration = Decimal("-0.001"), response_expected: bool = True
     ) -> None:
         """
         Sets the default text counter. This counter is decremented each

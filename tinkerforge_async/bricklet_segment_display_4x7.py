@@ -75,6 +75,7 @@ class BrickletSegmentDisplay4x7(Device):
 
     async def set_segments(
         self,
+        *,
         segments: tuple[int, int, int, int] = (0, 0, 0, 0),
         brightness: int = 7,
         colon: bool = False,

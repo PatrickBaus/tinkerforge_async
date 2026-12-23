@@ -139,15 +139,16 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -161,15 +162,21 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_all_values(self) -> GetAllValues:
         """
@@ -196,7 +203,7 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
             CENTI_PERCENT_RELATIVE_HUMIDITY.to_si(humidity),
         )
 
-    async def set_air_pressure(self, air_pressure: float | Decimal = 0, response_expected: bool = True) -> None:
+    async def set_air_pressure(self, *, air_pressure: float | Decimal = 0, response_expected: bool = True) -> None:
         """
         The CO2 concentration depends (among other things) on the ambient air pressure.
 
@@ -232,7 +239,7 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return HECTOPASCAL.to_si(unpack_payload(payload, "H"))
 
-    async def set_temperature_offset(self, offset: float | Decimal, response_expected: bool = True) -> None:
+    async def set_temperature_offset(self, *, offset: float | Decimal, response_expected: bool = True) -> None:
         """
         Sets a temperature offset. A offset of 10 will decrease
         the measured temperature by 0.1 K.
@@ -277,7 +284,7 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return CENTI_DEGREE_CELSIUS_DIFFERENCE.to_si(unpack_payload(payload, "H"))
 
     async def set_all_values_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ALL_VALUES`
@@ -321,8 +328,9 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return PARTS_PER_MILLION.to_si(unpack_payload(payload, "H"))
 
-    async def set_co2_concentration_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_co2_concentration_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -410,8 +418,9 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return TEMPERATURE.to_si(unpack_payload(payload, "h"))
 
-    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -494,8 +503,9 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return CENTI_PERCENT_RELATIVE_HUMIDITY.to_si(unpack_payload(payload, "H"))
 
-    async def set_humidity_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_humidity_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -567,7 +577,7 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
             CENTI_PERCENT_RELATIVE_HUMIDITY.to_si(maximum),
         )
 
-    async def set_automatic_self_calibration(self, enabled: bool = True, response_expected: bool = True) -> None:
+    async def set_automatic_self_calibration(self, *, enabled: bool = True, response_expected: bool = True) -> None:
         """
         Enables/disables the automatic self-calibration (ASC) of the CO2 sensor.
 
@@ -612,7 +622,7 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return cast(bool, unpack_payload(payload, "!"))
 
     async def set_forced_recalibration(
-        self, co2_concentration: float | Decimal, response_expected: bool = True
+        self, *, co2_concentration: float | Decimal, response_expected: bool = True
     ) -> None:
         """
         Recalibrates the CO2 sensor with a known reference CO2 concentration

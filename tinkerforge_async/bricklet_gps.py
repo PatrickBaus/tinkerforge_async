@@ -293,7 +293,7 @@ class BrickletGPS(Device):  # pylint: disable=too-many-public-methods,too-few-pu
             response_expected=response_expected,
         )
 
-    async def set_coordinates_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_coordinates_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.COORDINATES` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -319,7 +319,7 @@ class BrickletGPS(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_status_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_status_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.STATUS` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -345,7 +345,7 @@ class BrickletGPS(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_altitude_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_altitude_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ALTITUDE` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -371,7 +371,7 @@ class BrickletGPS(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_motion_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_motion_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.MOTION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -397,7 +397,7 @@ class BrickletGPS(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_date_time_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_date_time_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.DATE_TIME` callback is triggered
         periodically. A value of 0 turns the callback off.

@@ -266,8 +266,9 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         self.api_version = (2, 0, 0)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -281,17 +282,23 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
-    async def set_value(self, value: Sequence[bool], response_expected: bool = True) -> None:
+    async def set_value(self, *, value: Sequence[bool], response_expected: bool = True) -> None:
         """
         Sets the output value of all sixteen channels. A value of *true* or *false* outputs
         logic 1 or logic 0 respectively on the corresponding channel.
@@ -326,7 +333,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         )
         return tuple(unpack_payload(payload, "16!"))
 
-    async def set_selected_value(self, channel: int, value: bool, response_expected: bool = True) -> None:
+    async def set_selected_value(self, *, channel: int, value: bool, response_expected: bool = True) -> None:
         """
         Sets the output value of a specific channel without affecting the other channels.
 
@@ -348,6 +355,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
 
     async def set_configuration(
         self,
+        *,
         channel: int,
         direction: Direction | str = Direction.IN,
         value: bool = True,
@@ -382,7 +390,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
             response_expected=response_expected,
         )
 
-    async def get_configuration(self, channel: int) -> GetConfiguration:
+    async def get_configuration(self, *, channel: int) -> GetConfiguration:
         """
         Returns the channel configuration as set by :func:`set_configuration`.
         """
@@ -398,7 +406,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         return GetConfiguration(Direction(direction), value)
 
     async def set_input_value_callback_configuration(
-        self, channel: int, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, channel: int, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         This callback can be configured per channel.
@@ -424,7 +432,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
             response_expected=response_expected,
         )
 
-    async def get_input_value_callback_configuration(self, channel: int) -> SimpleCallbackConfiguration:
+    async def get_input_value_callback_configuration(self, *, channel: int) -> SimpleCallbackConfiguration:
         """
         Returns the callback configuration as set by
         :func:`set_input_value_callback_configuration`.
@@ -441,7 +449,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_all_input_value_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ALL_INPUT_VALUE`
@@ -474,7 +482,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         period, value_has_to_change = unpack_payload(payload, "I !")
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
-    async def set_monoflop(self, channel: int, value: bool, time: Duration, response_expected: bool = True) -> None:
+    async def set_monoflop(self, *, channel: int, value: bool, time: Duration, response_expected: bool = True) -> None:
         """
         Configures a monoflop of the specified channel.
 
@@ -507,7 +515,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
             response_expected=response_expected,
         )
 
-    async def get_monoflop(self, channel: int) -> GetMonoflop:
+    async def get_monoflop(self, *, channel: int) -> GetMonoflop:
         """
         Returns (for the given channel) the current value and the time as set by
         :func:`set_monoflop` as well as the remaining time until the value flips.
@@ -525,7 +533,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         value, time, time_remaining = unpack_payload(payload, "! I I")
         return GetMonoflop(value, ms_to_seconds(time), ms_to_seconds(time_remaining))
 
-    async def get_edge_count(self, channel: int, reset_counter: bool) -> int:
+    async def get_edge_count(self, *, channel: int, reset_counter: bool) -> int:
         """
         Returns the current value of the edge counter for the selected channel. You can
         configure the edges that are counted with :func:`set_edge_count_configuration`.
@@ -545,6 +553,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
 
     async def set_edge_count_configuration(
         self,
+        *,
         channel: int,
         edge_type: EdgeType | int = EdgeType.RISING,
         debounce: Duration = Decimal("0.1"),
@@ -578,7 +587,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
             response_expected=response_expected,
         )
 
-    async def get_edge_count_configuration(self, channel: int) -> GetEdgeCountConfiguration:
+    async def get_edge_count_configuration(self, *, channel: int) -> GetEdgeCountConfiguration:
         """
         Returns the edge type and debounce time for the selected channel as set by
         :func:`set_edge_count_configuration`.

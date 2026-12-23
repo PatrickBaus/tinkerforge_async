@@ -264,7 +264,7 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
         )
         return ReadWifi2SerialPort(*unpack_payload(payload, "60B B"))
 
-    async def set_wifi2_authentication_secret(self, secret: bytes | str, response_expected: bool = True) -> None:
+    async def set_wifi2_authentication_secret(self, *, secret: bytes | str, response_expected: bool = True) -> None:
         """
         Sets the Wi-Fi authentication secret. The secret can be a string of up to 64
         characters. An empty string disables the authentication. The default value is
@@ -306,8 +306,9 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
 
         return cast(str, unpack_payload(payload, "64s"))
 
-    async def set_wifi2_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_wifi2_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         port: int = 4223,
         websocket_port: int = 4280,
         website_port: int = 80,
@@ -441,8 +442,9 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
             ap_connected_count,
         )
 
-    async def set_wifi2_client_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_wifi2_client_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         enable: bool = True,
         ssid: bytes | str = "tinkerforge",
         ip_address: tuple[int, int, int, int] = (0, 0, 0, 0),
@@ -551,7 +553,7 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
         return GetWifi2ClientConfiguration(enable, ssid, ip_address, subnet_mask, gateway, mac_address, bssid)
 
     async def set_wifi2_client_hostname(
-        self, hostname: bytes | str = "wifi-extension-v2", response_expected: bool = True
+        self, *, hostname: bytes | str = "wifi-extension-v2", response_expected: bool = True
     ) -> None:
         """
         Sets the client hostname (up to 32 characters) of the Wi-Fi Extension 2.0. The
@@ -596,7 +598,7 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
         )
         return cast(str, unpack_payload(payload, "32s"))
 
-    async def set_wifi2_client_password(self, password: bytes | str, response_expected: bool = True) -> None:
+    async def set_wifi2_client_password(self, *, password: bytes | str, response_expected: bool = True) -> None:
         """
         Sets the client password (up to 63 chars) for WPA/WPA2 encryption.
 
@@ -639,8 +641,9 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
         )
         return cast(str, unpack_payload(payload, "64s"))
 
-    async def set_wifi2_ap_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_wifi2_ap_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         enable: bool = True,
         ssid: bytes | str = "WIFI Extension 2.0 Access Point",
         ip_address: tuple[int, int, int, int] = (0, 0, 0, 0),
@@ -766,7 +769,7 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
             mac_address,
         )
 
-    async def set_wifi2_ap_password(self, password: bytes | str, response_expected: bool = True) -> None:
+    async def set_wifi2_ap_password(self, *, password: bytes | str, response_expected: bool = True) -> None:
         """
         Sets the access point password (up to 63 chars) for the configured encryption
         mode, see :func:`Set Wifi2 AP Configuration`.
@@ -837,7 +840,7 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
         )
         return cast(tuple[int, int, int], unpack_payload(payload, "3B"))
 
-    async def set_wifi2_status_led(self, enabled: bool, response_expected: bool = True) -> None:
+    async def set_wifi2_status_led(self, *, enabled: bool, response_expected: bool = True) -> None:
         """
         Configure the green status LED of the Wi-Fi Extension 2.0. Alternatively
         you can call enable_wifi2_status_led() and disable_wifi2_status_led().
@@ -878,8 +881,9 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_wifi2_mesh_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_wifi2_mesh_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         enable: bool = False,
         root_ip: tuple[int, int, int, int] = (0, 0, 0, 0),
         root_subnet_mask: tuple[int, int, int, int] = (0, 0, 0, 0),
@@ -1027,7 +1031,7 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
             gateway_port,
         )
 
-    async def set_wifi2_mesh_router_ssid(self, ssid: bytes | str, response_expected: bool = True) -> None:
+    async def set_wifi2_mesh_router_ssid(self, *, ssid: bytes | str, response_expected: bool = True) -> None:
         """
         Requires Wi-Fi Extension 2.0 firmware 2.1.0.
 
@@ -1071,7 +1075,7 @@ class Wifi2Extension(MasterConnection):  # pylint: disable=too-many-public-metho
         )
         return cast(str, unpack_payload(payload, "32s"))
 
-    async def set_wifi2_mesh_router_password(self, password: bytes | str, response_expected: bool = True) -> None:
+    async def set_wifi2_mesh_router_password(self, *, password: bytes | str, response_expected: bool = True) -> None:
         """
         Requires Wi-Fi Extension 2.0 firmware 2.1.0.
 

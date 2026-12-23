@@ -368,7 +368,7 @@ class BrickletThermalImaging(BrickletWithMCU):  # pylint: disable=too-many-publi
         )
 
     async def set_resolution(
-        self, resolution: Resolution | int = Resolution.RESOLUTION_0_TO_655_KELVIN, response_expected: bool = True
+        self, *, resolution: Resolution | int = Resolution.RESOLUTION_0_TO_655_KELVIN, response_expected: bool = True
     ) -> None:
         """
         Sets the resolution. The Thermal Imaging Bricklet can either measure
@@ -396,7 +396,7 @@ class BrickletThermalImaging(BrickletWithMCU):  # pylint: disable=too-many-publi
         return Resolution(unpack_payload(payload, "B"))
 
     async def set_spotmeter_config(
-        self, region_of_interest: bytes | Sequence[int], response_expected: bool = True
+        self, *, region_of_interest: bytes | Sequence[int], response_expected: bool = True
     ) -> None:
         """
         Sets the spotmeter region of interest. The 4 values are
@@ -427,6 +427,7 @@ class BrickletThermalImaging(BrickletWithMCU):  # pylint: disable=too-many-publi
 
     async def set_high_contrast_config(
         self,
+        *,
         region_of_interest: bytes | Sequence[int],
         dampening_factor: int,
         clip_limit: Sequence[int],
@@ -500,7 +501,7 @@ class BrickletThermalImaging(BrickletWithMCU):  # pylint: disable=too-many-publi
         return GetHighContrastConfig(tuple(region_of_interest), dampening_factor, tuple(clip_limit), empty_counts)
 
     async def set_image_transfer_config(
-        self, config: ImageTransfer | int = ImageTransfer.MANUAL_HIGH_CONTRAST_IMAGE, response_expected: bool = True
+        self, *, config: ImageTransfer | int = ImageTransfer.MANUAL_HIGH_CONTRAST_IMAGE, response_expected: bool = True
     ) -> None:
         """
         The necessary bandwidth of this Bricklet is too high to use getter/callback or
@@ -530,8 +531,9 @@ class BrickletThermalImaging(BrickletWithMCU):  # pylint: disable=too-many-publi
         )
         return ImageTransfer(unpack_payload(payload, "B"))
 
-    async def set_flux_linear_parameters(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    async def set_flux_linear_parameters(  # pylint: disable=too-many-arguments,too-many-locals
         self,
+        *,
         scene_emissivity: float | Decimal = 100,
         temperature_background: float | Decimal = Decimal("295.15"),
         tau_window: float | Decimal = 100,
@@ -622,8 +624,9 @@ class BrickletThermalImaging(BrickletWithMCU):  # pylint: disable=too-many-publi
             CENTI_KELVIN.to_si(temperature_reflection),
         )
 
-    async def set_ffc_shutter_mode(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_ffc_shutter_mode(  # pylint: disable=too-many-arguments
         self,
+        *,
         shutter_mode: ShutterMode | int = ShutterMode.AUTO,
         temp_lockout_state: ShutterLockout | int = ShutterLockout.INACTIVE,
         video_freeze_during_ffc: bool = True,

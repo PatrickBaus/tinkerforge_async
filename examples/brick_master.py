@@ -21,26 +21,26 @@ async def run_master_extension_chibi(brick: BrickMaster) -> None:
     """This is the demo for the chibi extension"""
     chibi_address = await brick.get_chibi_address()
     print("Chibi address:", chibi_address)
-    await brick.set_chibi_address(chibi_address)
+    await brick.set_chibi_address(address=chibi_address)
 
     chibi_address = await brick.get_chibi_master_address()
     print("Chibi master address:", chibi_address)
-    await brick.set_chibi_master_address(chibi_address)
+    await brick.set_chibi_master_address(address=chibi_address)
 
     chibi_addresses = await brick.get_slave_addresses()
     print("Chibi slave address:", chibi_addresses)
-    await brick.set_chibi_slave_addresses(chibi_addresses)
+    await brick.set_chibi_slave_addresses(addresses=chibi_addresses)
 
     print("Chibi signal strength:", await brick.get_chibi_signal_strength())
     print("Chibi error log:", await brick.get_chibi_error_log())
 
     chibi_freq = await brick.get_chibi_frequency()
     print("Chibi frequency:", chibi_freq)
-    await brick.set_chibi_frequency(chibi_freq)
+    await brick.set_chibi_frequency(frequency=chibi_freq)
 
     chibi_channel = await brick.get_chibi_channel()
     print("Chibi channel:", chibi_channel)
-    await brick.set_chibi_channel(chibi_channel)
+    await brick.set_chibi_channel(channel=chibi_channel)
 
 
 async def run_master_extension_rs485(brick: BrickMaster) -> None:
@@ -75,13 +75,13 @@ async def run_master_extension_wifi(brick: BrickMaster) -> None:
 
     wifi_power_mode = await brick.get_wifi_power_mode()
     print("WIFI power mode:", wifi_power_mode)
-    await brick.set_wifi_power_mode(wifi_power_mode)
+    await brick.set_wifi_power_mode(mode=wifi_power_mode)
 
     print("WIFI buffer:", await brick.get_wifi_buffer_info())
 
     reg_domain = await brick.get_wifi_regulatory_domain()
     print("WIFI regulatory domain:", reg_domain)
-    await brick.set_wifi_regulatory_domain(reg_domain)
+    await brick.set_wifi_regulatory_domain(domain=reg_domain)
 
     await brick.refresh_wifi_status()
     await asyncio.sleep(0.1)  # sleep a few ms to give the stack some time to update the wifi status
@@ -102,7 +102,7 @@ async def run_master_extension_wifi(brick: BrickMaster) -> None:
 
     hostname = await brick.get_wifi_hostname()
     print("WIFI Hostname:", hostname)
-    await brick.set_wifi_hostname("hostname")
+    await brick.set_wifi_hostname(hostname="hostname")
 
     # await brick.set_wifi_authentication_secret('')
     print(f"WIFI authentication secret: '{await brick.get_wifi_authentication_secret()!r}'")
@@ -119,11 +119,11 @@ async def run_master_extension_ethernet(brick: BrickMaster) -> None:
     print("Ethernet config:", config)
     await brick.set_ethernet_configuration(**config._asdict())
 
-    await brick.set_ethernet_hostname("tinkerforge-testing")
+    await brick.set_ethernet_hostname(hostname="tinkerforge-testing")
     status = await brick.get_ethernet_status()
     print("Ethernet status:", status)
 
-    await brick.set_ethernet_mac_address(status._asdict()["mac_address"])
+    await brick.set_ethernet_mac_address(mac_address=status._asdict()["mac_address"])
 
     await brick.set_ethernet_websocket_configuration(sockets=3, port=4280)
     config_websocket = await brick.get_ethernet_websocket_configuration()
@@ -139,9 +139,9 @@ async def run_master_extension_wifi2(brick: BrickMaster) -> None:
     led_status = await brick.is_wifi2_status_led_enabled()
     print("WIFI 2.0 status led enabled?", led_status)
     print("Flashing WIFI 2.0 status led")
-    await brick.set_wifi2_status_led(not led_status)
+    await brick.set_wifi2_status_led(enabled=not led_status)
     await asyncio.sleep(1)
-    await brick.set_wifi2_status_led(led_status)
+    await brick.set_wifi2_status_led(enabled=led_status)
     print("WIFI 2.0 status led enabled?", await brick.is_wifi2_status_led_enabled())
 
     config_wifi = await brick.get_wifi2_configuration()
@@ -205,7 +205,7 @@ async def run_example(master: BrickMaster) -> None:
 
         debounce_period = await master.get_debounce_period()
         print("Debounce period:", debounce_period, "s")
-        await master.set_debounce_period(debounce_period)
+        await master.set_debounce_period(debounce_period=debounce_period)
 
         print("Connection type used to control Brick:", await master.get_connection_type())
 
@@ -216,12 +216,12 @@ async def run_example(master: BrickMaster) -> None:
 
         print("##################\nCallbacks:")
         await asyncio.gather(
-            master.set_usb_voltage_callback_period(0.1),
-            master.set_stack_voltage_callback_period(0.11),
-            master.set_stack_current_callback_period(0.12),
-            master.set_usb_voltage_callback_threshold(master.ThresholdOption.OFF, 0, 0),
-            master.set_stack_voltage_callback_threshold(master.ThresholdOption.OFF, 0, 0),
-            master.set_stack_current_callback_threshold(master.ThresholdOption.OFF, 0, 0),
+            master.set_usb_voltage_callback_period(period=0.1),
+            master.set_stack_voltage_callback_period(period=0.11),
+            master.set_stack_current_callback_period(period=0.12),
+            master.set_usb_voltage_callback_threshold(option=master.ThresholdOption.OFF, minimum=0, maximum=0),
+            master.set_stack_voltage_callback_threshold(option=master.ThresholdOption.OFF, minimum=0, maximum=0),
+            master.set_stack_current_callback_threshold(option=master.ThresholdOption.OFF, minimum=0, maximum=0),
         )
         print("USB voltage callback period:  ", await master.get_usb_voltage_callback_period(), "s")
         print("Stack voltage callback period:", await master.get_stack_voltage_callback_period(), "s")
@@ -232,9 +232,9 @@ async def run_example(master: BrickMaster) -> None:
         print("Waiting 1 second for callbacks...")
         await asyncio.sleep(1)
         await asyncio.gather(
-            master.set_usb_voltage_callback_period(0),
-            master.set_stack_voltage_callback_period(0),
-            master.set_stack_current_callback_period(0),
+            master.set_usb_voltage_callback_period(period=0),
+            master.set_stack_voltage_callback_period(period=0),
+            master.set_stack_current_callback_period(period=0),
         )
         print("##################\nExtensions:")
         if await master.is_chibi_present():

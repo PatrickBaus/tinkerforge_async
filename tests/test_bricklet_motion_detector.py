@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_motion_detector import BrickletMotionDetector
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletMotionDetector
 FunctionID = BrickletMotionDetector.FunctionID
@@ -28,13 +28,13 @@ CALLS: list[Call] = [
     Call(
         "set_status_led_config",
         FunctionID.SET_STATUS_LED_CONFIG,
-        (DEVICE.StatusLEDConfig.SHOW_STATUS,),
+        {"config": DEVICE.StatusLEDConfig.SHOW_STATUS},
         sent=("B", (2,)),
     ),
     Call(
         "set_status_led_config",
         FunctionID.SET_STATUS_LED_CONFIG,
-        (DEVICE.StatusLEDConfig.SHOW_STATUS, False),
+        {"config": DEVICE.StatusLEDConfig.SHOW_STATUS, "response_expected": False},
         sent=("B", (2,)),
         response_expected=False,
     ),
@@ -47,8 +47,8 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_status_led_config", (12345,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_status_led_config", {"config": 12345}),
 ]
 
 

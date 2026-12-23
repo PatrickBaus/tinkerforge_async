@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletTemperatureIRV2
 FunctionID = BrickletTemperatureIRV2.FunctionID
@@ -36,13 +36,26 @@ CALLS: list[Call] = [
     Call(
         "set_ambient_temperature_callback_configuration",
         FunctionID.SET_AMBIENT_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("273.45"), Decimal("273.45")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.45"),
+        },
         sent=("I ! c h h", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_ambient_temperature_callback_configuration",
         FunctionID.SET_AMBIENT_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("273.45"), Decimal("273.45"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.45"),
+            "response_expected": False,
+        },
         sent=("I ! c h h", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -59,13 +72,26 @@ CALLS: list[Call] = [
     Call(
         "set_object_temperature_callback_configuration",
         FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("273.45"), Decimal("273.45")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.45"),
+        },
         sent=("I ! c h h", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_object_temperature_callback_configuration",
         FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("273.45"), Decimal("273.45"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.45"),
+            "response_expected": False,
+        },
         sent=("I ! c h h", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -79,12 +105,15 @@ CALLS: list[Call] = [
         ),
     ),
     Call(
-        "set_emissivity", FunctionID.SET_EMISSIVITY, (Decimal("0.00004577706569008926527809567407"),), sent=("H", (3,))
+        "set_emissivity",
+        FunctionID.SET_EMISSIVITY,
+        {"emissivity": Decimal("0.00004577706569008926527809567407")},
+        sent=("H", (3,)),
     ),
     Call(
         "set_emissivity",
         FunctionID.SET_EMISSIVITY,
-        (Decimal("0.00004577706569008926527809567407"), False),
+        {"emissivity": Decimal("0.00004577706569008926527809567407"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -95,73 +124,135 @@ CALLS: list[Call] = [
         reply=("H", (3,)),
         result=Decimal("0.00004577706569008926527809567407"),
     ),
-    Call("get_value", FunctionID.GET_AMBIENT_TEMPERATURE, (0,), reply=("h", (3,)), result=Decimal("273.45")),
+    Call("get_value", FunctionID.GET_AMBIENT_TEMPERATURE, {"sid": 0}, reply=("h", (3,)), result=Decimal("273.45")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_AMBIENT_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("273.45"), Decimal("273.55")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.55"),
+        },
         sent=("I ! c h h", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_AMBIENT_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c h h", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("273.45"), Decimal("273.55")),
     ),
-    Call("get_value", FunctionID.GET_OBJECT_TEMPERATURE, (1,), reply=("h", (3,)), result=Decimal("273.45")),
+    Call("get_value", FunctionID.GET_OBJECT_TEMPERATURE, {"sid": 1}, reply=("h", (3,)), result=Decimal("273.45")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_OBJECT_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (1, 1, True, Threshold.OUTSIDE, Decimal("273.45"), Decimal("273.55")),
+        {
+            "sid": 1,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.55"),
+        },
         sent=("I ! c h h", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_OBJECT_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I ! c h h", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("273.45"), Decimal("273.55")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     (
         "set_ambient_temperature_callback_configuration",
-        (Decimal("4294967.296"), True, "o", Decimal("273.45"), Decimal("273.45")),
-    ),
-    (
-        "set_ambient_temperature_callback_configuration",
-        (Decimal("0.003"), True, "?", Decimal("273.45"), Decimal("273.45")),
-    ),
-    (
-        "set_ambient_temperature_callback_configuration",
-        (Decimal("0.003"), True, "o", Decimal("3549.95"), Decimal("273.45")),
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.45"),
+        },
     ),
     (
         "set_ambient_temperature_callback_configuration",
-        (Decimal("0.003"), True, "o", Decimal("273.45"), Decimal("3549.95")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.45"),
+        },
+    ),
+    (
+        "set_ambient_temperature_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3549.95"),
+            "maximum": Decimal("273.45"),
+        },
+    ),
+    (
+        "set_ambient_temperature_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("3549.95"),
+        },
     ),
     (
         "set_object_temperature_callback_configuration",
-        (Decimal("4294967.296"), True, "o", Decimal("273.45"), Decimal("273.45")),
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.45"),
+        },
     ),
     (
         "set_object_temperature_callback_configuration",
-        (Decimal("0.003"), True, "?", Decimal("273.45"), Decimal("273.45")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("273.45"),
+        },
     ),
     (
         "set_object_temperature_callback_configuration",
-        (Decimal("0.003"), True, "o", Decimal("3549.95"), Decimal("273.45")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3549.95"),
+            "maximum": Decimal("273.45"),
+        },
     ),
     (
         "set_object_temperature_callback_configuration",
-        (Decimal("0.003"), True, "o", Decimal("273.45"), Decimal("3549.95")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("273.45"),
+            "maximum": Decimal("3549.95"),
+        },
     ),
-    ("set_emissivity", (Decimal("1.000015259021896696421759365"),)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+    ("set_emissivity", {"emissivity": Decimal("1.000015259021896696421759365")}),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

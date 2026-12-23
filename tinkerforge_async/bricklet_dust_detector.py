@@ -104,15 +104,16 @@ class BrickletDustDetector(Device):  # pylint: disable=too-many-public-methods,t
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -126,15 +127,21 @@ class BrickletDustDetector(Device):  # pylint: disable=too-many-public-methods,t
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_dust_density(self) -> Decimal:
         """
@@ -151,7 +158,7 @@ class BrickletDustDetector(Device):  # pylint: disable=too-many-public-methods,t
         )
         return MICRO_GRAM_PER_CUBIC_METER.to_si(unpack_payload(payload, "H"))
 
-    async def set_dust_density_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_dust_density_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.DUST_DENSITY` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -179,6 +186,7 @@ class BrickletDustDetector(Device):  # pylint: disable=too-many-public-methods,t
 
     async def set_dust_density_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = 0,
         maximum: float | Decimal = 0,
@@ -226,7 +234,9 @@ class BrickletDustDetector(Device):  # pylint: disable=too-many-public-methods,t
             Threshold(option), MICRO_GRAM_PER_CUBIC_METER.to_si(minimum), MICRO_GRAM_PER_CUBIC_METER.to_si(maximum)
         )
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+    ) -> None:
         """
         Sets the period with which the threshold callback
 
@@ -238,10 +248,10 @@ class BrickletDustDetector(Device):  # pylint: disable=too-many-public-methods,t
 
         keeps being reached.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
-        debounce_raw = seconds_to_ms(debounce)
-        check_range("debounce", debounce_raw, 0, 4294967295, debounce)
+        debounce_raw = seconds_to_ms(debounce_period)
+        check_range("debounce_period", debounce_raw, 0, 4294967295, debounce_period)
         await self.ipcon.send_request(
             device=self,
             function_id=FunctionID.SET_DEBOUNCE_PERIOD,
@@ -253,14 +263,14 @@ class BrickletDustDetector(Device):  # pylint: disable=too-many-public-methods,t
         """
         Returns the debounce period as set by :func:`set_debounce_period`.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
         _, payload = await self.ipcon.send_request(
             device=self, function_id=FunctionID.GET_DEBOUNCE_PERIOD, response_expected=True
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_moving_average(self, average: int = 100, response_expected: bool = True) -> None:
+    async def set_moving_average(self, *, average: int = 100, response_expected: bool = True) -> None:
         """
         Sets the length of a `moving averaging <https://en.wikipedia.org/wiki/Moving_average>`__
         for the dust density.

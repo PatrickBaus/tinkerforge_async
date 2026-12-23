@@ -19,12 +19,12 @@ IntegrationTime = BrickletAmbientLightV2.IntegrationTime
 
 CALLS = [
     Call("get_illuminance", FunctionID.GET_ILLUMINANCE, reply=("I", (123456,)), result=Decimal("1234.56")),
-    Call("get_value", FunctionID.GET_ILLUMINANCE, (0,), reply=("I", (100,)), result=Decimal(1)),
+    Call("get_value", FunctionID.GET_ILLUMINANCE, {"sid": 0}, reply=("I", (100,)), result=Decimal(1)),
     Call("set_illuminance_callback_period", FunctionID.SET_ILLUMINANCE_CALLBACK_PERIOD, sent=("I", (0,))),
     Call(
         "set_illuminance_callback_period",
         FunctionID.SET_ILLUMINANCE_CALLBACK_PERIOD,
-        (Decimal("0.5"), False),
+        {"period": Decimal("0.5"), "response_expected": False},
         sent=("I", (500,)),
         response_expected=False,
     ),
@@ -42,13 +42,13 @@ CALLS = [
     Call(
         "set_illuminance_callback_threshold",
         FunctionID.SET_ILLUMINANCE_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.5"), 64000),
+        {"option": "o", "minimum": Decimal("0.5"), "maximum": 64000},
         sent=("c I I", (b"o", 50, 6400000)),
     ),
     Call(
         "set_illuminance_callback_threshold",
         FunctionID.SET_ILLUMINANCE_CALLBACK_THRESHOLD,
-        (Threshold.LESS_THAN, 10),
+        {"option": Threshold.LESS_THAN, "minimum": 10},
         sent=("c I I", (b"<", 1000, 0)),
     ),
     Call(
@@ -62,10 +62,15 @@ CALLS = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (IlluminanceRange.RANGE_UNLIMITED, IntegrationTime.TIME_400MS),
+        {"illuminance_range": IlluminanceRange.RANGE_UNLIMITED, "integration_time": IntegrationTime.TIME_400MS},
         sent=("B B", (6, 7)),
     ),
-    Call("set_configuration", FunctionID.SET_CONFIGURATION, (3, 3), sent=("B B", (3, 3))),
+    Call(
+        "set_configuration",
+        FunctionID.SET_CONFIGURATION,
+        {"illuminance_range": 3, "integration_time": 3},
+        sent=("B B", (3, 3)),
+    ),
     Call(
         "get_configuration",
         FunctionID.GET_CONFIGURATION,
@@ -75,17 +80,17 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_illuminance_callback_period", (-1,)),
-    ("set_illuminance_callback_threshold", ("?",)),
-    ("set_illuminance_callback_threshold", ("x", -1)),
-    ("set_illuminance_callback_threshold", ("x", 0, -1)),
-    ("set_debounce_period", (-1,)),
-    ("set_configuration", (7, 0)),
-    ("set_configuration", (0, 8)),
+    ("set_illuminance_callback_period", {"period": -1}),
+    ("set_illuminance_callback_threshold", {"option": "?"}),
+    ("set_illuminance_callback_threshold", {"option": "x", "minimum": -1}),
+    ("set_illuminance_callback_threshold", {"option": "x", "minimum": 0, "maximum": -1}),
+    ("set_debounce_period", {"debounce_period": -1}),
+    ("set_configuration", {"illuminance_range": 7, "integration_time": 0}),
+    ("set_configuration", {"illuminance_range": 0, "integration_time": 8}),
     # There is only the sid 0
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 
@@ -102,7 +107,11 @@ class TestRequests(DeviceTests):
 
 def test_set_callback_configuration(bricklet: BrickletAmbientLightV2, connection: FakeConnection) -> None:
     """The period and the threshold are set by two requests."""
-    run(bricklet.set_callback_configuration(0, 1, False, Threshold.GREATER_THAN, 50))
+    run(
+        bricklet.set_callback_configuration(
+            sid=0, period=1, value_has_to_change=False, option=Threshold.GREATER_THAN, minimum=50
+        )
+    )
     assert connection.requests == [
         request(FunctionID.SET_ILLUMINANCE_CALLBACK_PERIOD, "I", 1000),
         request(FunctionID.SET_ILLUMINANCE_CALLBACK_THRESHOLD, "c I I", b">", 5000, 0),
@@ -113,7 +122,7 @@ def test_get_callback_configuration(bricklet: BrickletAmbientLightV2, connection
     """The period and the threshold are merged."""
     connection.reply(FunctionID.GET_ILLUMINANCE_CALLBACK_PERIOD, "I", 250)
     connection.reply(FunctionID.GET_ILLUMINANCE_CALLBACK_THRESHOLD, "c I I", "i", 100, 200)
-    assert run(bricklet.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(bricklet.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal("0.25"), True, Threshold.INSIDE, Decimal(1), Decimal(2)
     )
 

@@ -24,20 +24,22 @@ async def run_example(bricklet: BrickletMoisture) -> None:
         print("Identity:", await bricklet.get_identity())
 
         print("Setting moving average to 20 samples")
-        await bricklet.set_moving_average(20)
+        await bricklet.set_moving_average(average=20)
         print("Moving average configuration:", await bricklet.get_moving_average())
         print("Resetting moving average")
         await bricklet.set_moving_average()
 
         print("Set callback period to", 1, "s")
-        await bricklet.set_moisture_callback_period(1)
+        await bricklet.set_moisture_callback_period(period=1)
         print("Get callback period:", await bricklet.get_moisture_callback_period())
         print("Set bricklet debounce period to", 1, "s")
-        await bricklet.set_debounce_period(1)
+        await bricklet.set_debounce_period(debounce_period=1)
         print("Get bricklet debounce period:", await bricklet.get_debounce_period())
         print("Set threshold to >10 and wait for callbacks")
         # We use a low 'moisture value' on purpose, so that the callback will be triggered
-        await bricklet.set_moisture_callback_threshold(bricklet.ThresholdOption.GREATER_THAN, 10, 0)
+        await bricklet.set_moisture_callback_threshold(
+            option=bricklet.ThresholdOption.GREATER_THAN, minimum=10, maximum=0
+        )
         print("Moisture threshold:", await bricklet.get_moisture_callback_threshold())
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         print("Disabling threshold callback")

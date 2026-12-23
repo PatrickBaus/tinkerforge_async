@@ -394,7 +394,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
 
         self.api_version = (2, 0, 1)
 
-    async def set_max_velocity(self, velocity: int, response_expected: bool = True) -> None:
+    async def set_max_velocity(self, *, velocity: int, response_expected: bool = True) -> None:
         """
         Sets the maximum velocity of the stepper motor.
         This function does *not* start the motor, it merely sets the maximum
@@ -430,7 +430,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         return cast(int, unpack_payload(payload, "H"))
 
     async def set_speed_ramping(
-        self, acceleration: int = 1000, deacceleration: int = 1000, response_expected: bool = True
+        self, *, acceleration: int = 1000, deacceleration: int = 1000, response_expected: bool = True
     ) -> None:
         """
         Sets the acceleration and deacceleration of the stepper motor.
@@ -481,7 +481,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
             device=self, function_id=FunctionID.FULL_BRAKE, response_expected=response_expected
         )
 
-    async def set_current_position(self, position: int, response_expected: bool = True) -> None:
+    async def set_current_position(self, *, position: int, response_expected: bool = True) -> None:
         """
         Sets the current steps of the internal step counter. This can be used to
         set the current position to 0 when some kind of starting position
@@ -509,7 +509,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         )
         return cast(int, unpack_payload(payload, "i"))
 
-    async def set_target_position(self, position: int, response_expected: bool = True) -> None:
+    async def set_target_position(self, *, position: int, response_expected: bool = True) -> None:
         """
         Sets the target position of the stepper motor in steps. For example,
         if the current position of the motor is 500 and :func:`set_target_position` is
@@ -539,7 +539,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         )
         return cast(int, unpack_payload(payload, "i"))
 
-    async def set_steps(self, steps: int, response_expected: bool = True) -> None:
+    async def set_steps(self, *, steps: int, response_expected: bool = True) -> None:
         """
         Sets the number of steps the stepper motor should run. Positive values
         will drive the motor forward and negative values backward.
@@ -578,6 +578,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
 
     async def set_step_configuration(
         self,
+        *,
         step_resolution: StepResolution | int = StepResolution.STEP_RESOLUTION_256,
         interpolation: bool = True,
         response_expected: bool = True,
@@ -675,7 +676,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
     async def set_motor_current(
-        self, current: float | Decimal = Decimal("0.8"), response_expected: bool = True
+        self, *, current: float | Decimal = Decimal("0.8"), response_expected: bool = True
     ) -> None:
         """
         Sets the current with which the motor will be driven.
@@ -737,8 +738,9 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_basic_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    async def set_basic_configuration(  # pylint: disable=too-many-arguments,too-many-locals
         self,
+        *,
         standstill_current: float | Decimal = Decimal("0.2"),
         motor_run_current: float | Decimal = Decimal("0.8"),
         standstill_delay_time: Duration = 0,
@@ -857,8 +859,9 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
             high_velocity_chopper_mode,
         )
 
-    async def set_spreadcycle_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    async def set_spreadcycle_configuration(  # pylint: disable=too-many-arguments,too-many-locals
         self,
+        *,
         slow_decay_duration: int = 4,
         enable_random_slow_decay: bool = False,
         fast_decay_duration: int = 0,
@@ -973,8 +976,9 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
             fast_decay_without_comparator,
         )
 
-    async def set_stealth_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_stealth_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         enable_stealth: bool = True,
         amplitude: int = 128,
         gradient: int = 4,
@@ -1043,8 +1047,9 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
             enable_stealth, amplitude, gradient, enable_autoscale, force_symmetric, FreewheelMode(freewheel_mode)
         )
 
-    async def set_coolstep_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_coolstep_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         minimum_stallguard_value: int = 2,
         maximum_stallguard_value: int = 10,
         current_up_step_width: CurrentUpStepIncrement | int = CurrentUpStepIncrement.CURRENT_UP_STEP_INCREMENT_1,
@@ -1137,6 +1142,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
 
     async def set_misc_configuration(
         self,
+        *,
         disable_short_to_ground_protection: bool = False,
         synchronize_phase_frequency: int = 0,
         response_expected: bool = True,
@@ -1234,7 +1240,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
             stealth_voltage_amplitude,
         )
 
-    async def set_minimum_voltage(self, voltage: float | Decimal = 8, response_expected: bool = True) -> None:
+    async def set_minimum_voltage(self, *, voltage: float | Decimal = 8, response_expected: bool = True) -> None:
         """
         Sets the minimum voltage, below which the :attr:`CallbackID.UNDER_VOLTAGE` callback
         is triggered. The minimum possible value that works with the Silent Stepper
@@ -1265,7 +1271,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_time_base(self, time_base: float | Decimal = 1, response_expected: bool = True) -> None:
+    async def set_time_base(self, *, time_base: float | Decimal = 1, response_expected: bool = True) -> None:
         """
         Sets the time base of the velocity and the acceleration of the Silent Stepper
         Brick.
@@ -1329,7 +1335,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
             MILLI_AMPERE.to_si(current_consumption),
         )
 
-    async def set_all_data_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_all_data_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ALL_DATA` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -1354,6 +1360,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
 
     async def set_spitfp_baudrate_config(
         self,
+        *,
         enable_dynamic_baudrate: bool = True,
         minimum_dynamic_baudrate: int = 400000,
         response_expected: bool = True,
@@ -1385,7 +1392,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         enable_dynamic_baudrate, minimum_dynamic_baudrate = unpack_payload(payload, "! I")
         return GetSPITFPBaudrateConfig(enable_dynamic_baudrate, minimum_dynamic_baudrate)
 
-    async def get_send_timeout_count(self, communication_method: CommunicationMethod | int) -> int:
+    async def get_send_timeout_count(self, *, communication_method: CommunicationMethod | int) -> int:
         """
         Returns the timeout count for the different communication methods.
 
@@ -1401,7 +1408,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         return cast(int, unpack_payload(payload, "I"))
 
     async def set_spitfp_baudrate(
-        self, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
+        self, *, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
     ) -> None:
         """
         Sets the baudrate for a specific Bricklet port. If you want to increase the throughput of Bricklets you can
@@ -1417,7 +1424,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
             response_expected=response_expected,
         )
 
-    async def get_spitfp_baudrate(self, bricklet_port: Port | str) -> int:
+    async def get_spitfp_baudrate(self, *, bricklet_port: Port | str) -> int:
         """
         Returns the baudrate for a given Bricklet port, see :func:`set_spitfp_baudrate`.
         """
@@ -1429,7 +1436,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def get_spitfp_error_count(self, bricklet_port: Port | str) -> GetSPITFPErrorCount:
+    async def get_spitfp_error_count(self, *, bricklet_port: Port | str) -> GetSPITFPErrorCount:
         """
         Returns the error count for the communication between Brick and Bricklet. The errors counts are for errors that
         occur on the Brick side.
@@ -1472,7 +1479,7 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_protocol1_bricklet_name(self, port: Port | str) -> GetProtocol1BrickletName:
+    async def get_protocol1_bricklet_name(self, *, port: Port | str) -> GetProtocol1BrickletName:
         """
         Returns the firmware and protocol version and the name of the Bricklet for a given port.
         """

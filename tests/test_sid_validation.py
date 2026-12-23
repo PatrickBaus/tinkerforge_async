@@ -41,7 +41,7 @@ def test_unknown_sid_raises_invalid_sid_error(device_class: RegisteredDevice, me
     device = device_class(12345, Mock())
 
     with pytest.raises(InvalidSidError, match="Invalid sid 99"):
-        asyncio.run(getattr(device, method_name)(99))
+        asyncio.run(getattr(device, method_name)(sid=99))
 
 
 @pytest.mark.parametrize("device_class", [BrickletPtc, BrickletPtcV2])
@@ -53,7 +53,7 @@ def test_ptc_sensor_connected_callback_cannot_be_configured(
     device = device_class(12345, Mock())
 
     with pytest.raises(InvalidSidError, match="Invalid sid 2"):
-        asyncio.run(getattr(device, method_name)(2))
+        asyncio.run(getattr(device, method_name)(sid=2))
 
 
 @pytest.mark.parametrize("method_name", ["set_callback_configuration", "get_callback_configuration"])
@@ -62,7 +62,7 @@ def test_thermocouple_error_state_cannot_be_configured(method_name: str) -> None
     device = BrickletThermocoupleV2(12345, Mock())
 
     with pytest.raises(InvalidSidError, match="Invalid sid 1"):
-        asyncio.run(getattr(device, method_name)(1))
+        asyncio.run(getattr(device, method_name)(sid=1))
 
 
 def test_sid_validation_works_without_assert_statements() -> None:
@@ -73,7 +73,7 @@ from unittest.mock import Mock
 from tinkerforge_async.bricklet_temperature_v2 import BrickletTemperatureV2
 from tinkerforge_async.devices import InvalidSidError
 try:
-    asyncio.run(BrickletTemperatureV2(12345, Mock()).set_callback_configuration(5))
+    asyncio.run(BrickletTemperatureV2(12345, Mock()).set_callback_configuration(sid=5))
 except InvalidSidError:
     print("rejected")
 """

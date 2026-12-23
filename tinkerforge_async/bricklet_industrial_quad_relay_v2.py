@@ -101,7 +101,7 @@ class BrickletIndustrialQuadRelayV2(BrickletWithMCU):  # pylint: disable=too-man
 
         self.api_version = (2, 0, 0)
 
-    async def set_value(self, value: Sequence[bool], response_expected: bool = True) -> None:
+    async def set_value(self, *, value: Sequence[bool], response_expected: bool = True) -> None:
         """
         Sets the value of all four relays. A value of *true* closes the
         relay and a value of *false* opens the relay.
@@ -127,7 +127,7 @@ class BrickletIndustrialQuadRelayV2(BrickletWithMCU):  # pylint: disable=too-man
         )
         return tuple(unpack_payload(payload, "4!"))
 
-    async def set_monoflop(self, channel: int, value: bool, time: Duration, response_expected: bool = True) -> None:
+    async def set_monoflop(self, *, channel: int, value: bool, time: Duration, response_expected: bool = True) -> None:
         """
         Configures a monoflop of the specified channel.
 
@@ -160,7 +160,7 @@ class BrickletIndustrialQuadRelayV2(BrickletWithMCU):  # pylint: disable=too-man
             response_expected=response_expected,
         )
 
-    async def get_monoflop(self, channel: int) -> GetMonoflop:
+    async def get_monoflop(self, *, channel: int) -> GetMonoflop:
         """
         Returns (for the given channel) the current value and the time as set by
         :func:`set_monoflop` as well as the remaining time until the value flips.
@@ -178,7 +178,7 @@ class BrickletIndustrialQuadRelayV2(BrickletWithMCU):  # pylint: disable=too-man
         value, time, time_remaining = unpack_payload(payload, "! I I")
         return GetMonoflop(value, ms_to_seconds(time), ms_to_seconds(time_remaining))
 
-    async def set_selected_value(self, channel: int, value: bool, response_expected: bool = True) -> None:
+    async def set_selected_value(self, *, channel: int, value: bool, response_expected: bool = True) -> None:
         """
         Sets the output value of the specified channel without affecting the other
         channels.
@@ -197,6 +197,7 @@ class BrickletIndustrialQuadRelayV2(BrickletWithMCU):  # pylint: disable=too-man
 
     async def set_channel_led_config(
         self,
+        *,
         channel: int,
         config: ChannelLEDConfig | int = ChannelLEDConfig.SHOW_CHANNEL_STATUS,
         response_expected: bool = True,
@@ -215,7 +216,7 @@ class BrickletIndustrialQuadRelayV2(BrickletWithMCU):  # pylint: disable=too-man
             response_expected=response_expected,
         )
 
-    async def get_channel_led_config(self, channel: int) -> ChannelLEDConfig:
+    async def get_channel_led_config(self, *, channel: int) -> ChannelLEDConfig:
         """
         Returns the channel LED configuration as set by :func:`set_channel_led_config`
         """

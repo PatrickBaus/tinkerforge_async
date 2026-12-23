@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletJoystickV2
 FunctionID = BrickletJoystickV2.FunctionID
@@ -36,13 +36,13 @@ CALLS: list[Call] = [
     Call(
         "set_position_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_position_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -56,13 +56,13 @@ CALLS: list[Call] = [
     Call(
         "set_pressed_callback_configuration",
         FunctionID.SET_PRESSED_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_pressed_callback_configuration",
         FunctionID.SET_PRESSED_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -76,36 +76,36 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (0, 1, True),
+        {"sid": 0, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_POSITION_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_PRESSED_CALLBACK_CONFIGURATION,
-        (1, 1, True),
+        {"sid": 1, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_PRESSED_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_position_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_pressed_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_position_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("set_pressed_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

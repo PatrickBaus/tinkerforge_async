@@ -7,7 +7,7 @@ from collections import defaultdict
 from collections.abc import AsyncGenerator, Coroutine
 from contextlib import aclosing
 from enum import Enum
-from typing import TYPE_CHECKING, Any, NamedTuple, cast, override
+from typing import TYPE_CHECKING, Any, NamedTuple, TypeAlias, cast, override
 
 from tinkerforge_async.ip_connection import Flags, HeaderPayload
 from tinkerforge_async.ip_connection_helper import pack_payload
@@ -131,6 +131,17 @@ def summary(events: list[Any]) -> list[tuple[int, Enum, Any]]:
     return [(event.sid, event.function_id, event.payload) for event in events]
 
 
+# The arguments of a method of a device. Getters and setters only take keyword arguments, so they are given as a dict.
+Arguments: TypeAlias = tuple[Any, ...] | dict[str, Any]
+
+
+def call_method(device: Any, method: str, arguments: Arguments) -> Any:
+    """Call the method of the device with positional or keyword arguments, and return the result."""
+    if isinstance(arguments, dict):
+        return run(getattr(device, method)(**arguments))
+    return run(getattr(device, method)(*arguments))
+
+
 class Call(NamedTuple):
     """
     A call of a method of a device, the request it must send and the result it must return for a given reply.
@@ -141,8 +152,8 @@ class Call(NamedTuple):
         The name of the method.
     function_id: Enum
         The function, that is requested from the device.
-    arguments: tuple
-        The arguments of the method.
+    arguments: tuple or dict
+        The positional or the keyword arguments of the method.
     sent: tuple of str and tuple, optional
         The format and the values of the payload of the request.
     reply: tuple of str and tuple, optional
@@ -157,7 +168,7 @@ class Call(NamedTuple):
 
     method: str
     function_id: Enum
-    arguments: tuple[Any, ...] = ()
+    arguments: Arguments = ()
     sent: tuple[str, tuple[Any, ...]] = ("", ())
     reply: tuple[str, tuple[Any, ...]] | None = None
     result: Any = None
@@ -172,7 +183,7 @@ def check(device: Any, connection: FakeConnection, call: Call) -> None:
     """Call the method of the device, and compare the request that was sent and the result with the expectation."""
     if call.reply is not None:
         connection.reply(call.function_id, call.reply[0], *call.reply[1])
-    result = run(getattr(device, call.method)(*call.arguments))
+    result = call_method(device, call.method, call.arguments)
     form, values = call.sent
     payload = (form, *values) if form else ()
     assert connection.requests == [request(call.function_id, *payload, response_expected=call.response_expected)]
@@ -181,11 +192,11 @@ def check(device: Any, connection: FakeConnection, call: Call) -> None:
 
 
 def check_rejected(
-    device: Any, connection: FakeConnection, method: str, *arguments: Any, error: type[Exception] = ValueError
+    device: Any, connection: FakeConnection, method: str, arguments: Arguments, error: type[Exception] = ValueError
 ) -> None:
     """Call the method of the device with invalid arguments. It must raise an error and must not send a request."""
     try:
-        run(getattr(device, method)(*arguments))
+        call_method(device, method, arguments)
     except error:
         assert not connection.requests
     else:

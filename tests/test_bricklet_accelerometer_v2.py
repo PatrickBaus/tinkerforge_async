@@ -16,7 +16,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletAccelerometerV2
 FunctionID = BrickletAccelerometerV2.FunctionID
@@ -53,13 +53,17 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.DataRate.DATA_RATE_25600HZ, DEVICE.FullScale.FULL_SCALE_8G),
+        {"data_rate": DEVICE.DataRate.DATA_RATE_25600HZ, "full_scale": DEVICE.FullScale.FULL_SCALE_8G},
         sent=("B B", (15, 2)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.DataRate.DATA_RATE_25600HZ, DEVICE.FullScale.FULL_SCALE_8G, False),
+        {
+            "data_rate": DEVICE.DataRate.DATA_RATE_25600HZ,
+            "full_scale": DEVICE.FullScale.FULL_SCALE_8G,
+            "response_expected": False,
+        },
         sent=("B B", (15, 2)),
         response_expected=False,
     ),
@@ -73,13 +77,13 @@ CALLS: list[Call] = [
     Call(
         "set_acceleration_callback_configuration",
         FunctionID.SET_ACCELERATION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_acceleration_callback_configuration",
         FunctionID.SET_ACCELERATION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -91,12 +95,15 @@ CALLS: list[Call] = [
         result=SimpleCallbackConfiguration(Decimal("0.003"), True),
     ),
     Call(
-        "set_info_led_config", FunctionID.SET_INFO_LED_CONFIG, (DEVICE.InfoLEDConfig.SHOW_HEARTBEAT,), sent=("B", (2,))
+        "set_info_led_config",
+        FunctionID.SET_INFO_LED_CONFIG,
+        {"config": DEVICE.InfoLEDConfig.SHOW_HEARTBEAT},
+        sent=("B", (2,)),
     ),
     Call(
         "set_info_led_config",
         FunctionID.SET_INFO_LED_CONFIG,
-        (DEVICE.InfoLEDConfig.SHOW_HEARTBEAT, False),
+        {"config": DEVICE.InfoLEDConfig.SHOW_HEARTBEAT, "response_expected": False},
         sent=("B", (2,)),
         response_expected=False,
     ),
@@ -110,13 +117,19 @@ CALLS: list[Call] = [
     Call(
         "set_continuous_acceleration_configuration",
         FunctionID.SET_CONTINUOUS_ACCELERATION_CONFIGURATION,
-        (True, True, True, DEVICE.Resolution.RESOLUTION_16BIT),
+        {"enable_x": True, "enable_y": True, "enable_z": True, "resolution": DEVICE.Resolution.RESOLUTION_16BIT},
         sent=("! ! ! B", (True, True, True, 1)),
     ),
     Call(
         "set_continuous_acceleration_configuration",
         FunctionID.SET_CONTINUOUS_ACCELERATION_CONFIGURATION,
-        (True, True, True, DEVICE.Resolution.RESOLUTION_16BIT, False),
+        {
+            "enable_x": True,
+            "enable_y": True,
+            "enable_z": True,
+            "resolution": DEVICE.Resolution.RESOLUTION_16BIT,
+            "response_expected": False,
+        },
         sent=("! ! ! B", (True, True, True, 1)),
         response_expected=False,
     ),
@@ -130,13 +143,17 @@ CALLS: list[Call] = [
     Call(
         "set_filter_configuration",
         FunctionID.SET_FILTER_CONFIGURATION,
-        (DEVICE.IIRBypass.BYPASSED, DEVICE.LowPassFilter.HALF),
+        {"iir_bypass": DEVICE.IIRBypass.BYPASSED, "low_pass_filter": DEVICE.LowPassFilter.HALF},
         sent=("B B", (1, 1)),
     ),
     Call(
         "set_filter_configuration",
         FunctionID.SET_FILTER_CONFIGURATION,
-        (DEVICE.IIRBypass.BYPASSED, DEVICE.LowPassFilter.HALF, False),
+        {
+            "iir_bypass": DEVICE.IIRBypass.BYPASSED,
+            "low_pass_filter": DEVICE.LowPassFilter.HALF,
+            "response_expected": False,
+        },
         sent=("B B", (1, 1)),
         response_expected=False,
     ),
@@ -150,28 +167,31 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_ACCELERATION_CALLBACK_CONFIGURATION,
-        (0, 1, True),
+        {"sid": 0, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_ACCELERATION_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_configuration", (12345, DEVICE.FullScale.FULL_SCALE_8G)),
-    ("set_configuration", (DEVICE.DataRate.DATA_RATE_25600HZ, 12345)),
-    ("set_acceleration_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_info_led_config", (12345,)),
-    ("set_continuous_acceleration_configuration", (True, True, True, 12345)),
-    ("set_filter_configuration", (12345, DEVICE.LowPassFilter.HALF)),
-    ("set_filter_configuration", (DEVICE.IIRBypass.BYPASSED, 12345)),
-    ("set_callback_configuration", (3,)),
-    ("get_callback_configuration", (3,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_configuration", {"data_rate": 12345, "full_scale": DEVICE.FullScale.FULL_SCALE_8G}),
+    ("set_configuration", {"data_rate": DEVICE.DataRate.DATA_RATE_25600HZ, "full_scale": 12345}),
+    ("set_acceleration_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("set_info_led_config", {"config": 12345}),
+    (
+        "set_continuous_acceleration_configuration",
+        {"enable_x": True, "enable_y": True, "enable_z": True, "resolution": 12345},
+    ),
+    ("set_filter_configuration", {"iir_bypass": 12345, "low_pass_filter": DEVICE.LowPassFilter.HALF}),
+    ("set_filter_configuration", {"iir_bypass": DEVICE.IIRBypass.BYPASSED, "low_pass_filter": 12345}),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 

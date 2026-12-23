@@ -149,12 +149,13 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Decimal:
-        return cast(Decimal, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal:
+        return cast(Decimal, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -164,12 +165,18 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_air_pressure(self) -> Decimal:
         """
@@ -184,8 +191,9 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
         )
         return AIR_PRESSURE.to_si(unpack_payload(payload, "i"))
 
-    async def set_air_pressure_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_air_pressure_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -271,8 +279,9 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
         )
         return ALTITUDE.to_si(unpack_payload(payload, "i"))
 
-    async def set_altitude_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_altitude_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -356,8 +365,9 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
         )
         return TEMPERATURE.to_si(unpack_payload(payload, "i"))
 
-    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -427,6 +437,7 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
 
     async def set_moving_average_configuration(
         self,
+        *,
         moving_average_length_air_pressure: int = 100,
         moving_average_length_temperature: int = 100,
         response_expected: bool = True,
@@ -474,7 +485,7 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
         return GetMovingAverageConfiguration(*unpack_payload(payload, "H H"))
 
     async def set_reference_air_pressure(
-        self, air_pressure: float | Decimal = 101325, response_expected: bool = True
+        self, *, air_pressure: float | Decimal = 101325, response_expected: bool = True
     ) -> None:
         """
         Sets the reference air pressure for the altitude calculation. Setting the reference to the current air pressure
@@ -503,6 +514,7 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
 
     async def set_calibration(
         self,
+        *,
         measured_air_pressure: float | Decimal,
         actual_air_pressure: float | Decimal,
         response_expected: bool = True,
@@ -549,6 +561,7 @@ class BrickletBarometerV2(BrickletWithMCU):  # pylint: disable=too-many-public-m
 
     async def set_sensor_configuration(
         self,
+        *,
         data_rate: DataRate | int = DataRate.RATE_50HZ,
         air_pressure_low_pass_filter: LowPassFilter | int = LowPassFilter.FILTER_9TH,
         response_expected: bool = True,

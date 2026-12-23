@@ -209,6 +209,7 @@ class BrickletOneWire(BrickletWithMCU):  # pylint: disable=too-many-public-metho
 
     async def set_communication_led_config(
         self,
+        *,
         config: CommunicationLEDConfig | int = CommunicationLEDConfig.SHOW_COMMUNICATION,
         response_expected: bool = True,
     ) -> None:

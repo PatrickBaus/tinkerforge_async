@@ -151,12 +151,13 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Decimal:
-        return cast(Decimal, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal:
+        return cast(Decimal, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -166,14 +167,20 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
-    async def get_current(self, channel: int) -> Decimal:
+    async def get_current(self, *, channel: int) -> Decimal:
         """
         Returns the current of the specified channel in A.
 
@@ -196,8 +203,9 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
         )
         return CURRENT.to_si(unpack_payload(payload, "i"))
 
-    async def set_current_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_current_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         channel: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -257,7 +265,7 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
             response_expected=response_expected,
         )
 
-    async def get_current_callback_configuration(self, channel: int) -> AdvancedCallbackConfiguration:
+    async def get_current_callback_configuration(self, *, channel: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration as set by :func:`Set Current Callback Configuration`.
         """
@@ -279,7 +287,7 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
             CURRENT.to_si(maximum),
         )
 
-    async def set_sample_rate(self, rate: SamplingRate | int, response_expected: bool = True) -> None:
+    async def set_sample_rate(self, *, rate: SamplingRate | int, response_expected: bool = True) -> None:
         """
         Sets the sample rate to either 240, 60, 15 or 4 samples per second. The resolution for the rates is 12, 14, 16
         and 18 bit respectively.
@@ -312,7 +320,7 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
 
         return SamplingRate(unpack_payload(payload, "B"))
 
-    async def set_gain(self, gain: Gain | int, response_expected: bool = True) -> None:
+    async def set_gain(self, *, gain: Gain | int, response_expected: bool = True) -> None:
         """
         Sets a gain between 1x and 8x. If you want to measure a very small current, you can increase the gain to get
         some more resolution.
@@ -337,7 +345,7 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
         return Gain(unpack_payload(payload, "B"))
 
     async def set_channel_led_config(
-        self, channel: int, config: LedConfig | int, response_expected: bool = True
+        self, *, channel: int, config: LedConfig | int, response_expected: bool = True
     ) -> None:
         """
         Each channel has a corresponding LED. You can turn the LED off, on or show a heartbeat. You can also set the LED
@@ -359,7 +367,7 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
             response_expected=response_expected,
         )
 
-    async def get_channel_led_config(self, channel: int) -> LedConfig:
+    async def get_channel_led_config(self, *, channel: int) -> LedConfig:
         """
         Returns the channel LED configuration as set by :func:`Set Channel LED Config`.
         """
@@ -375,8 +383,9 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
 
         return LedConfig(unpack_payload(payload, "B"))
 
-    async def set_channel_led_status_config(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_channel_led_status_config(  # pylint: disable=too-many-arguments
         self,
+        *,
         channel: int,
         minimum: float | Decimal,
         maximum: float | Decimal,
@@ -421,7 +430,7 @@ class BrickletIndustrialDual020mAV2(BrickletWithMCU):
             response_expected=response_expected,
         )
 
-    async def get_channel_led_status_config(self, channel: int) -> GetChannelLEDStatusConfig:
+    async def get_channel_led_status_config(self, *, channel: int) -> GetChannelLEDStatusConfig:
         """
         Returns the channel LED status configuration as set by :func:`Set Channel LED Status Config`.
         """

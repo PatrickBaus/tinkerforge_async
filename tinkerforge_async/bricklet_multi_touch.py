@@ -74,11 +74,11 @@ class BrickletMultiTouch(Device):  # pylint: disable=too-many-public-methods,too
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     async def get_touch_state(self) -> int:
         """
@@ -115,7 +115,7 @@ class BrickletMultiTouch(Device):  # pylint: disable=too-many-public-methods,too
             device=self, function_id=FunctionID.RECALIBRATE, response_expected=response_expected
         )
 
-    async def set_electrode_config(self, enabled_electrodes: int = 8191, response_expected: bool = True) -> None:
+    async def set_electrode_config(self, *, enabled_electrodes: int = 8191, response_expected: bool = True) -> None:
         """
         Enables/disables electrodes with a bitfield (see :func:`get_touch_state`).
 
@@ -150,7 +150,7 @@ class BrickletMultiTouch(Device):  # pylint: disable=too-many-public-methods,too
         )
         return cast(int, unpack_payload(payload, "H"))
 
-    async def set_electrode_sensitivity(self, sensitivity: int = 181, response_expected: bool = True) -> None:
+    async def set_electrode_sensitivity(self, *, sensitivity: int = 181, response_expected: bool = True) -> None:
         """
         Sets the sensitivity of the electrodes. An electrode with a high sensitivity
         will register a touch earlier then an electrode with a low sensitivity.

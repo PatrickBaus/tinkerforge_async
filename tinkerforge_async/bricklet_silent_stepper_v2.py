@@ -400,13 +400,13 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
-    async def set_max_velocity(self, velocity: int, response_expected: bool = True) -> None:
+    async def set_max_velocity(self, *, velocity: int, response_expected: bool = True) -> None:
         """
         Sets the maximum velocity of the stepper motor.
         This function does *not* start the motor, it merely sets the maximum
@@ -442,7 +442,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         return cast(int, unpack_payload(payload, "H"))
 
     async def set_speed_ramping(
-        self, acceleration: int = 1000, deacceleration: int = 1000, response_expected: bool = True
+        self, *, acceleration: int = 1000, deacceleration: int = 1000, response_expected: bool = True
     ) -> None:
         """
         Sets the acceleration and deacceleration of the stepper motor.
@@ -493,7 +493,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             device=self, function_id=FunctionID.FULL_BRAKE, response_expected=response_expected
         )
 
-    async def set_current_position(self, position: int, response_expected: bool = True) -> None:
+    async def set_current_position(self, *, position: int, response_expected: bool = True) -> None:
         """
         Sets the current steps of the internal step counter. This can be used to
         set the current position to 0 when some kind of starting position
@@ -521,7 +521,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return cast(int, unpack_payload(payload, "i"))
 
-    async def set_target_position(self, position: int, response_expected: bool = True) -> None:
+    async def set_target_position(self, *, position: int, response_expected: bool = True) -> None:
         """
         Sets the target position of the stepper motor in steps. For example,
         if the current position of the motor is 500 and :func:`set_target_position` is
@@ -551,7 +551,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return cast(int, unpack_payload(payload, "i"))
 
-    async def set_steps(self, steps: int, response_expected: bool = True) -> None:
+    async def set_steps(self, *, steps: int, response_expected: bool = True) -> None:
         """
         Sets the number of steps the stepper motor should run. Positive values
         will drive the motor forward and negative values backward.
@@ -590,6 +590,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
 
     async def set_step_configuration(
         self,
+        *,
         step_resolution: StepResolution | int = StepResolution.STEP_RESOLUTION_256,
         interpolation: bool = True,
         response_expected: bool = True,
@@ -674,7 +675,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
     async def set_motor_current(
-        self, current: float | Decimal = Decimal("0.8"), response_expected: bool = True
+        self, *, current: float | Decimal = Decimal("0.8"), response_expected: bool = True
     ) -> None:
         """
         Sets the current with which the motor will be driven.
@@ -705,7 +706,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return MILLI_AMPERE.to_si(unpack_payload(payload, "H"))
 
-    async def set_enabled(self, enabled: bool = False, response_expected: bool = True) -> None:
+    async def set_enabled(self, *, enabled: bool = False, response_expected: bool = True) -> None:
         """
         Enables/Disables the driver chip. The driver parameters can be configured (maximum velocity,
         acceleration, etc) before it is enabled.
@@ -734,8 +735,9 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_basic_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    async def set_basic_configuration(  # pylint: disable=too-many-arguments,too-many-locals
         self,
+        *,
         standstill_current: float | Decimal = Decimal("0.2"),
         motor_run_current: float | Decimal = Decimal("0.8"),
         standstill_delay_time: Duration = 0,
@@ -854,8 +856,9 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             high_velocity_chopper_mode,
         )
 
-    async def set_spreadcycle_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    async def set_spreadcycle_configuration(  # pylint: disable=too-many-arguments,too-many-locals
         self,
+        *,
         slow_decay_duration: int = 4,
         enable_random_slow_decay: bool = False,
         fast_decay_duration: int = 0,
@@ -970,8 +973,9 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             fast_decay_without_comparator,
         )
 
-    async def set_stealth_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_stealth_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         enable_stealth: bool = True,
         amplitude: int = 128,
         gradient: int = 4,
@@ -1040,8 +1044,9 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             enable_stealth, amplitude, gradient, enable_autoscale, force_symmetric, FreewheelMode(freewheel_mode)
         )
 
-    async def set_coolstep_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_coolstep_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         minimum_stallguard_value: int = 2,
         maximum_stallguard_value: int = 10,
         current_up_step_width: CurrentUpStepIncrement | int = CurrentUpStepIncrement.CURRENT_UP_STEP_INCREMENT_1,
@@ -1134,6 +1139,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
 
     async def set_misc_configuration(
         self,
+        *,
         disable_short_to_ground_protection: bool = False,
         synchronize_phase_frequency: int = 0,
         response_expected: bool = True,
@@ -1173,7 +1179,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         return GetMiscConfiguration(disable_short_to_ground_protection, synchronize_phase_frequency)
 
     async def set_error_led_config(
-        self, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_ERROR, response_expected: bool = True
+        self, *, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_ERROR, response_expected: bool = True
     ) -> None:
         """
         Configures the error LED to be either turned off, turned on, blink in
@@ -1261,7 +1267,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             stealth_voltage_amplitude,
         )
 
-    async def set_minimum_voltage(self, voltage: float | Decimal = 8, response_expected: bool = True) -> None:
+    async def set_minimum_voltage(self, *, voltage: float | Decimal = 8, response_expected: bool = True) -> None:
         """
         Sets the minimum voltage, below which the :attr:`CallbackID.UNDER_VOLTAGE` callback
         is triggered. The minimum possible value that works with the Silent Stepper
@@ -1292,7 +1298,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_time_base(self, time_base: float | Decimal = 1, response_expected: bool = True) -> None:
+    async def set_time_base(self, *, time_base: float | Decimal = 1, response_expected: bool = True) -> None:
         """
         Sets the time base of the velocity and the acceleration of the Silent Stepper
         Bricklet 2.0.
@@ -1355,7 +1361,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             MILLI_AMPERE.to_si(current_consumption),
         )
 
-    async def set_all_callback_configuration(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_all_callback_configuration(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ALL_DATA` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -1380,6 +1386,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
 
     async def set_gpio_configuration(
         self,
+        *,
         channel: int,
         debounce: Duration = Decimal("0.2"),
         stop_deceleration: int = 65535,
@@ -1405,7 +1412,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             response_expected=response_expected,
         )
 
-    async def get_gpio_configuration(self, channel: int) -> GetGPIOConfiguration:
+    async def get_gpio_configuration(self, *, channel: int) -> GetGPIOConfiguration:
         """
         Returns the GPIO configuration for a channel as set by :func:`set_gpio_configuration`.
 
@@ -1423,7 +1430,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         return GetGPIOConfiguration(ms_to_seconds(debounce), stop_deceleration)
 
     async def set_gpio_action(
-        self, channel: int, action: GPIOAction | int = GPIOAction.NONE, response_expected: bool = True
+        self, *, channel: int, action: GPIOAction | int = GPIOAction.NONE, response_expected: bool = True
     ) -> None:
         """
         Sets the GPIO action for the given channel.
@@ -1445,7 +1452,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
             response_expected=response_expected,
         )
 
-    async def get_gpio_action(self, channel: int) -> GPIOAction:
+    async def get_gpio_action(self, *, channel: int) -> GPIOAction:
         """
         Returns the GPIO action for a channel as set by :func:`set_gpio_action`.
         """
@@ -1470,7 +1477,7 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         return tuple(unpack_payload(payload, "2!"))
 
     async def set_motor_stalled_callback_configuration(
-        self, enabled: bool = False, response_expected: bool = True
+        self, *, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ALL_DATA` callback is triggered

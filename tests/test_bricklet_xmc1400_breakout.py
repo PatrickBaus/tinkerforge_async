@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletXMC1400Breakout
 FunctionID = BrickletXMC1400Breakout.FunctionID
@@ -36,47 +36,77 @@ CALLS: list[Call] = [
     Call(
         "set_gpio_config",
         FunctionID.SET_GPIO_CONFIG,
-        (3, 3, DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN, DEVICE.GPIOInputHysteresis.LARGE, True),
+        {
+            "port": 3,
+            "pin": 3,
+            "mode": DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN,
+            "input_hysteresis": DEVICE.GPIOInputHysteresis.LARGE,
+            "output_level": True,
+        },
         sent=("B B B B !", (3, 3, 9, 4, True)),
     ),
     Call(
         "set_gpio_config",
         FunctionID.SET_GPIO_CONFIG,
-        (3, 3, DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN, DEVICE.GPIOInputHysteresis.LARGE, True, False),
+        {
+            "port": 3,
+            "pin": 3,
+            "mode": DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN,
+            "input_hysteresis": DEVICE.GPIOInputHysteresis.LARGE,
+            "output_level": True,
+            "response_expected": False,
+        },
         sent=("B B B B !", (3, 3, 9, 4, True)),
         response_expected=False,
     ),
-    Call("get_gpio_input", FunctionID.GET_GPIO_INPUT, (3, 3), sent=("B B", (3, 3)), reply=("!", (True,)), result=True),
-    Call("set_adc_channel_config", FunctionID.SET_ADC_CHANNEL_CONFIG, (3, True), sent=("B !", (3, True))),
+    Call(
+        "get_gpio_input",
+        FunctionID.GET_GPIO_INPUT,
+        {"port": 3, "pin": 3},
+        sent=("B B", (3, 3)),
+        reply=("!", (True,)),
+        result=True,
+    ),
     Call(
         "set_adc_channel_config",
         FunctionID.SET_ADC_CHANNEL_CONFIG,
-        (3, True, False),
+        {"channel": 3, "enable": True},
+        sent=("B !", (3, True)),
+    ),
+    Call(
+        "set_adc_channel_config",
+        FunctionID.SET_ADC_CHANNEL_CONFIG,
+        {"channel": 3, "enable": True, "response_expected": False},
         sent=("B !", (3, True)),
         response_expected=False,
     ),
     Call(
         "get_adc_channel_config",
         FunctionID.GET_ADC_CHANNEL_CONFIG,
-        (3,),
+        {"channel": 3},
         sent=("B", (3,)),
         reply=("!", (True,)),
         result=True,
     ),
     Call(
-        "get_adc_channel_value", FunctionID.GET_ADC_CHANNEL_VALUE, (3,), sent=("B", (3,)), reply=("H", (3,)), result=3
+        "get_adc_channel_value",
+        FunctionID.GET_ADC_CHANNEL_VALUE,
+        {"channel": 3},
+        sent=("B", (3,)),
+        reply=("H", (3,)),
+        result=3,
     ),
     Call("get_adc_values", FunctionID.GET_ADC_VALUES, (), reply=("8H", ([3] * 8,)), result=(3,) * 8),
     Call(
         "set_adc_values_callback_configuration",
         FunctionID.SET_ADC_VALUES_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_adc_values_callback_configuration",
         FunctionID.SET_ADC_VALUES_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -91,13 +121,20 @@ CALLS: list[Call] = [
     Call(
         "set_count_callback_configuration",
         FunctionID.SET_COUNT_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
         sent=("I ! c I I", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_count_callback_configuration",
         FunctionID.SET_COUNT_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3, False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": 3,
+            "maximum": 3,
+            "response_expected": False,
+        },
         sent=("I ! c I I", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -108,54 +145,102 @@ CALLS: list[Call] = [
         reply=("I ! c I I", (3, True, "o", 6, 7)),
         result=AdvancedCallbackConfiguration(Decimal("0.003"), True, Threshold.OUTSIDE, Decimal("6"), Decimal("7")),
     ),
-    Call("get_value", FunctionID.GET_ADC_VALUES, (0,), reply=("8H", ([3] * 8,)), result=(3,) * 8),
+    Call("get_value", FunctionID.GET_ADC_VALUES, {"sid": 0}, reply=("8H", ([3] * 8,)), result=(3,) * 8),
     Call(
         "set_callback_configuration",
         FunctionID.SET_ADC_VALUES_CALLBACK_CONFIGURATION,
-        (0, 1, True),
+        {"sid": 0, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_ADC_VALUES_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
-    Call("get_value", FunctionID.GET_COUNT, (1,), reply=("I", (3,)), result=3),
+    Call("get_value", FunctionID.GET_COUNT, {"sid": 1}, reply=("I", (3,)), result=3),
     Call(
         "set_callback_configuration",
         FunctionID.SET_COUNT_CALLBACK_CONFIGURATION,
-        (1, 1, True, Threshold.OUTSIDE, 3, 4),
+        {"sid": 1, "period": 1, "value_has_to_change": True, "option": Threshold.OUTSIDE, "minimum": 3, "maximum": 4},
         sent=("I ! c I I", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_COUNT_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I ! c I I", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_gpio_config", (5, 3, DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN, DEVICE.GPIOInputHysteresis.LARGE, True)),
-    ("set_gpio_config", (3, 256, DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN, DEVICE.GPIOInputHysteresis.LARGE, True)),
-    ("set_gpio_config", (3, 3, 12345, DEVICE.GPIOInputHysteresis.LARGE, True)),
-    ("set_gpio_config", (3, 3, DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN, 12345, True)),
-    ("get_gpio_input", (5, 3)),
-    ("get_gpio_input", (3, 256)),
-    ("set_adc_channel_config", (8, True)),
-    ("get_adc_channel_config", (8,)),
-    ("get_adc_channel_value", (8,)),
-    ("set_adc_values_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_count_callback_configuration", (Decimal("4294967.296"), True, "o", 3, 3)),
-    ("set_count_callback_configuration", (Decimal("0.003"), True, "?", 3, 3)),
-    ("set_count_callback_configuration", (Decimal("0.003"), True, "o", 4294967296, 3)),
-    ("set_count_callback_configuration", (Decimal("0.003"), True, "o", 3, 4294967296)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_gpio_config",
+        {
+            "port": 5,
+            "pin": 3,
+            "mode": DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN,
+            "input_hysteresis": DEVICE.GPIOInputHysteresis.LARGE,
+            "output_level": True,
+        },
+    ),
+    (
+        "set_gpio_config",
+        {
+            "port": 3,
+            "pin": 256,
+            "mode": DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN,
+            "input_hysteresis": DEVICE.GPIOInputHysteresis.LARGE,
+            "output_level": True,
+        },
+    ),
+    (
+        "set_gpio_config",
+        {
+            "port": 3,
+            "pin": 3,
+            "mode": 12345,
+            "input_hysteresis": DEVICE.GPIOInputHysteresis.LARGE,
+            "output_level": True,
+        },
+    ),
+    (
+        "set_gpio_config",
+        {
+            "port": 3,
+            "pin": 3,
+            "mode": DEVICE.GPIOMode.OUTPUT_OPEN_DRAIN,
+            "input_hysteresis": 12345,
+            "output_level": True,
+        },
+    ),
+    ("get_gpio_input", {"port": 5, "pin": 3}),
+    ("get_gpio_input", {"port": 3, "pin": 256}),
+    ("set_adc_channel_config", {"channel": 8, "enable": True}),
+    ("get_adc_channel_config", {"channel": 8}),
+    ("get_adc_channel_value", {"channel": 8}),
+    ("set_adc_values_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    (
+        "set_count_callback_configuration",
+        {"period": Decimal("4294967.296"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_count_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "?", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_count_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 4294967296, "maximum": 3},
+    ),
+    (
+        "set_count_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 4294967296},
+    ),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

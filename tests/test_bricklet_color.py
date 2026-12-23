@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_color import BrickletColor, GetColor, GetColorCa
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletColor
 FunctionID = BrickletColor.FunctionID
@@ -40,11 +40,16 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {"COLOR": 8, "COLOR_REACHED": 9, "ILLUMI
 
 CALLS: list[Call] = [
     Call("get_color", FunctionID.GET_COLOR, (), reply=("H H H H", (3, 4, 5, 6)), result=GetColor(3, 4, 5, 6)),
-    Call("set_color_callback_period", FunctionID.SET_COLOR_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
     Call(
         "set_color_callback_period",
         FunctionID.SET_COLOR_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_color_callback_period",
+        FunctionID.SET_COLOR_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -58,13 +63,24 @@ CALLS: list[Call] = [
     Call(
         "set_color_callback_threshold",
         FunctionID.SET_COLOR_CALLBACK_THRESHOLD,
-        ("o", 3, 3, 3, 3, 3, 3, 3, 3),
+        {"option": "o", "min_r": 3, "max_r": 3, "min_g": 3, "max_g": 3, "min_b": 3, "max_b": 3, "min_c": 3, "max_c": 3},
         sent=("c H H H H H H H H", ("o", 3, 3, 3, 3, 3, 3, 3, 3)),
     ),
     Call(
         "set_color_callback_threshold",
         FunctionID.SET_COLOR_CALLBACK_THRESHOLD,
-        ("o", 3, 3, 3, 3, 3, 3, 3, 3, False),
+        {
+            "option": "o",
+            "min_r": 3,
+            "max_r": 3,
+            "min_g": 3,
+            "max_g": 3,
+            "min_b": 3,
+            "max_b": 3,
+            "min_c": 3,
+            "max_c": 3,
+            "response_expected": False,
+        },
         sent=("c H H H H H H H H", ("o", 3, 3, 3, 3, 3, 3, 3, 3)),
         response_expected=False,
     ),
@@ -75,11 +91,13 @@ CALLS: list[Call] = [
         reply=("c H H H H H H H H", ("o", 4, 5, 6, 7, 8, 9, 10, 11)),
         result=GetColorCallbackThreshold(Threshold.OUTSIDE, 4, 5, 6, 7, 8, 9, 10, 11),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -92,13 +110,17 @@ CALLS: list[Call] = [
     Call(
         "set_config",
         FunctionID.SET_CONFIG,
-        (DEVICE.Gain.GAIN_60X, DEVICE.IntegrationTime.INTEGRATION_TIME_700MS),
+        {"gain": DEVICE.Gain.GAIN_60X, "integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_700MS},
         sent=("B B", (3, 4)),
     ),
     Call(
         "set_config",
         FunctionID.SET_CONFIG,
-        (DEVICE.Gain.GAIN_60X, DEVICE.IntegrationTime.INTEGRATION_TIME_700MS, False),
+        {
+            "gain": DEVICE.Gain.GAIN_60X,
+            "integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_700MS,
+            "response_expected": False,
+        },
         sent=("B B", (3, 4)),
         response_expected=False,
     ),
@@ -114,13 +136,13 @@ CALLS: list[Call] = [
     Call(
         "set_illuminance_callback_period",
         FunctionID.SET_ILLUMINANCE_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_illuminance_callback_period",
         FunctionID.SET_ILLUMINANCE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -134,13 +156,13 @@ CALLS: list[Call] = [
     Call(
         "set_color_temperature_callback_period",
         FunctionID.SET_COLOR_TEMPERATURE_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_color_temperature_callback_period",
         FunctionID.SET_COLOR_TEMPERATURE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -151,27 +173,134 @@ CALLS: list[Call] = [
         reply=("I", (3,)),
         result=Decimal("0.003"),
     ),
-    Call("get_value", FunctionID.GET_ILLUMINANCE, (2,), reply=("I", (3,)), result=3),
-    Call("get_value", FunctionID.GET_COLOR_TEMPERATURE, (3,), reply=("H", (3,)), result=Decimal("3")),
+    Call("get_value", FunctionID.GET_ILLUMINANCE, {"sid": 2}, reply=("I", (3,)), result=3),
+    Call("get_value", FunctionID.GET_COLOR_TEMPERATURE, {"sid": 3}, reply=("H", (3,)), result=Decimal("3")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_color_callback_period", (Decimal("4294967.296"),)),
-    ("set_color_callback_threshold", ("?", 3, 3, 3, 3, 3, 3, 3, 3)),
-    ("set_color_callback_threshold", ("o", 65536, 3, 3, 3, 3, 3, 3, 3)),
-    ("set_color_callback_threshold", ("o", 3, 65536, 3, 3, 3, 3, 3, 3)),
-    ("set_color_callback_threshold", ("o", 3, 3, 65536, 3, 3, 3, 3, 3)),
-    ("set_color_callback_threshold", ("o", 3, 3, 3, 65536, 3, 3, 3, 3)),
-    ("set_color_callback_threshold", ("o", 3, 3, 3, 3, 65536, 3, 3, 3)),
-    ("set_color_callback_threshold", ("o", 3, 3, 3, 3, 3, 65536, 3, 3)),
-    ("set_color_callback_threshold", ("o", 3, 3, 3, 3, 3, 3, 65536, 3)),
-    ("set_color_callback_threshold", ("o", 3, 3, 3, 3, 3, 3, 3, 65536)),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_config", (12345, DEVICE.IntegrationTime.INTEGRATION_TIME_700MS)),
-    ("set_config", (DEVICE.Gain.GAIN_60X, 12345)),
-    ("set_illuminance_callback_period", (Decimal("4294967.296"),)),
-    ("set_color_temperature_callback_period", (Decimal("4294967.296"),)),
-    ("get_value", (4,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_color_callback_period", {"period": Decimal("4294967.296")}),
+    (
+        "set_color_callback_threshold",
+        {"option": "?", "min_r": 3, "max_r": 3, "min_g": 3, "max_g": 3, "min_b": 3, "max_b": 3, "min_c": 3, "max_c": 3},
+    ),
+    (
+        "set_color_callback_threshold",
+        {
+            "option": "o",
+            "min_r": 65536,
+            "max_r": 3,
+            "min_g": 3,
+            "max_g": 3,
+            "min_b": 3,
+            "max_b": 3,
+            "min_c": 3,
+            "max_c": 3,
+        },
+    ),
+    (
+        "set_color_callback_threshold",
+        {
+            "option": "o",
+            "min_r": 3,
+            "max_r": 65536,
+            "min_g": 3,
+            "max_g": 3,
+            "min_b": 3,
+            "max_b": 3,
+            "min_c": 3,
+            "max_c": 3,
+        },
+    ),
+    (
+        "set_color_callback_threshold",
+        {
+            "option": "o",
+            "min_r": 3,
+            "max_r": 3,
+            "min_g": 65536,
+            "max_g": 3,
+            "min_b": 3,
+            "max_b": 3,
+            "min_c": 3,
+            "max_c": 3,
+        },
+    ),
+    (
+        "set_color_callback_threshold",
+        {
+            "option": "o",
+            "min_r": 3,
+            "max_r": 3,
+            "min_g": 3,
+            "max_g": 65536,
+            "min_b": 3,
+            "max_b": 3,
+            "min_c": 3,
+            "max_c": 3,
+        },
+    ),
+    (
+        "set_color_callback_threshold",
+        {
+            "option": "o",
+            "min_r": 3,
+            "max_r": 3,
+            "min_g": 3,
+            "max_g": 3,
+            "min_b": 65536,
+            "max_b": 3,
+            "min_c": 3,
+            "max_c": 3,
+        },
+    ),
+    (
+        "set_color_callback_threshold",
+        {
+            "option": "o",
+            "min_r": 3,
+            "max_r": 3,
+            "min_g": 3,
+            "max_g": 3,
+            "min_b": 3,
+            "max_b": 65536,
+            "min_c": 3,
+            "max_c": 3,
+        },
+    ),
+    (
+        "set_color_callback_threshold",
+        {
+            "option": "o",
+            "min_r": 3,
+            "max_r": 3,
+            "min_g": 3,
+            "max_g": 3,
+            "min_b": 3,
+            "max_b": 3,
+            "min_c": 65536,
+            "max_c": 3,
+        },
+    ),
+    (
+        "set_color_callback_threshold",
+        {
+            "option": "o",
+            "min_r": 3,
+            "max_r": 3,
+            "min_g": 3,
+            "max_g": 3,
+            "min_b": 3,
+            "max_b": 3,
+            "min_c": 3,
+            "max_c": 65536,
+        },
+    ),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
+    ("set_config", {"gain": 12345, "integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_700MS}),
+    ("set_config", {"gain": DEVICE.Gain.GAIN_60X, "integration_time": 12345}),
+    ("set_illuminance_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_color_temperature_callback_period", {"period": Decimal("4294967.296")}),
+    ("get_value", {"sid": 4}),
 ]
 
 

@@ -237,15 +237,16 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -259,17 +260,23 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
-    async def set_enabled(self, enabled: bool, response_expected: bool = True) -> None:
+    async def set_enabled(self, *, enabled: bool, response_expected: bool = True) -> None:
         """
         Enables/Disables the driver chip. The driver parameters can be configured
         (velocity, acceleration, etc) before it is enabled.
@@ -290,7 +297,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_velocity(self, velocity: float | Decimal = 0, response_expected: bool = True) -> None:
+    async def set_velocity(self, *, velocity: float | Decimal = 0, response_expected: bool = True) -> None:
         """
         Sets the velocity of the motor. Whereas -32767 is full speed backward,
         0 is stop and 32767 is full speed forward. Depending on the
@@ -339,6 +346,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
 
     async def set_motion(
         self,
+        *,
         acceleration: float | Decimal = Decimal("30.51850947599719229712820826"),
         deceleration: float | Decimal = Decimal("30.51850947599719229712820826"),
         response_expected: bool = True,
@@ -398,7 +406,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         )
 
     async def set_drive_mode(
-        self, mode: DriveMode | int = DriveMode.DRIVE_BRAKE, response_expected: bool = True
+        self, *, mode: DriveMode | int = DriveMode.DRIVE_BRAKE, response_expected: bool = True
     ) -> None:
         """
         Sets the drive mode. Possible modes are:
@@ -433,7 +441,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         )
         return DriveMode(unpack_payload(payload, "B"))
 
-    async def set_pwm_frequency(self, frequency: float | Decimal = 15000, response_expected: bool = True) -> None:
+    async def set_pwm_frequency(self, *, frequency: float | Decimal = 15000, response_expected: bool = True) -> None:
         """
         Sets the frequency of the PWM with which the motor is driven.
         Often a high frequency
@@ -480,7 +488,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
             MILLI_VOLT.to_si(voltage), MILLI_AMPERE.to_si(current), DECI_DEGREE.to_si(temperature)
         )
 
-    async def set_thermal_shutdown(self, temperature: float | Decimal = 125, response_expected: bool = True) -> None:
+    async def set_thermal_shutdown(self, *, temperature: float | Decimal = 125, response_expected: bool = True) -> None:
         """
         Sets a temperature threshold that is used for thermal shutdown.
 
@@ -514,6 +522,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
 
     async def set_gpio_configuration(
         self,
+        *,
         channel: int,
         debounce: Duration = Decimal("0.2"),
         stop_deceleration: float | Decimal = Decimal("200.0030518509475997192297128"),
@@ -539,7 +548,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
             response_expected=response_expected,
         )
 
-    async def get_gpio_configuration(self, channel: int) -> GetGPIOConfiguration:
+    async def get_gpio_configuration(self, *, channel: int) -> GetGPIOConfiguration:
         """
         Returns the GPIO configuration for a channel as set by :func:`set_gpio_configuration`.
 
@@ -557,7 +566,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         return GetGPIOConfiguration(ms_to_seconds(debounce), PERCENT_PER_SECOND_100_32767.to_si(stop_deceleration))
 
     async def set_gpio_action(
-        self, channel: int, action: GPIOAction | int = GPIOAction.NONE, response_expected: bool = True
+        self, *, channel: int, action: GPIOAction | int = GPIOAction.NONE, response_expected: bool = True
     ) -> None:
         """
         Sets the GPIO action for the given channel.
@@ -579,7 +588,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
             response_expected=response_expected,
         )
 
-    async def get_gpio_action(self, channel: int) -> GPIOAction:
+    async def get_gpio_action(self, *, channel: int) -> GPIOAction:
         """
         Returns the GPIO action for a channel as set by :func:`set_gpio_action`.
         """
@@ -604,7 +613,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         return tuple(unpack_payload(payload, "2!"))
 
     async def set_error_led_config(
-        self, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_ERROR, response_expected: bool = True
+        self, *, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_ERROR, response_expected: bool = True
     ) -> None:
         """
         Configures the error LED to be either turned off, turned on, blink in
@@ -633,7 +642,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         return ErrorLEDConfig(unpack_payload(payload, "B"))
 
     async def set_cw_led_config(
-        self, config: CWLEDConfig | int = CWLEDConfig.SHOW_CW_AS_FORWARD, response_expected: bool = True
+        self, *, config: CWLEDConfig | int = CWLEDConfig.SHOW_CW_AS_FORWARD, response_expected: bool = True
     ) -> None:
         """
         Configures the CW LED to be either turned off, turned on, blink in
@@ -656,7 +665,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         return CWLEDConfig(unpack_payload(payload, "B"))
 
     async def set_ccw_led_config(
-        self, config: CCWLEDConfig | int = CCWLEDConfig.SHOW_CCW_AS_FORWARD, response_expected: bool = True
+        self, *, config: CCWLEDConfig | int = CCWLEDConfig.SHOW_CCW_AS_FORWARD, response_expected: bool = True
     ) -> None:
         """
         Configures the CCW LED to be either turned off, turned on, blink in
@@ -680,6 +689,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
 
     async def set_gpio_led_config(
         self,
+        *,
         channel: int,
         config: GPIOLEDConfig | int = GPIOLEDConfig.SHOW_GPIO_ACTIVE_LOW,
         response_expected: bool = True,
@@ -699,7 +709,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
             response_expected=response_expected,
         )
 
-    async def get_gpio_led_config(self, channel: int) -> GPIOLEDConfig:
+    async def get_gpio_led_config(self, *, channel: int) -> GPIOLEDConfig:
         """
         Returns the LED configuration as set by :func:`set_gpio_led_config`
         """
@@ -714,7 +724,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         return GPIOLEDConfig(unpack_payload(payload, "B"))
 
     async def set_emergency_shutdown_callback_configuration(
-        self, enabled: bool = False, response_expected: bool = True
+        self, *, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         Enable/Disable :attr:`CallbackID.EMERGENCY_SHUTDOWN` callback.
@@ -737,7 +747,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         return cast(bool, unpack_payload(payload, "!"))
 
     async def set_velocity_reached_callback_configuration(
-        self, enabled: bool = False, response_expected: bool = True
+        self, *, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         Enable/Disable :attr:`CallbackID.VELOCITY_REACHED` callback.
@@ -760,7 +770,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         return cast(bool, unpack_payload(payload, "!"))
 
     async def set_current_velocity_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.CURRENT_VELOCITY`

@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import UID, Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import UID, Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletSoundPressureLevel
 FunctionID = BrickletSoundPressureLevel.FunctionID
@@ -34,13 +34,26 @@ CALLS: list[Call] = [
     Call(
         "set_decibel_callback_configuration",
         FunctionID.SET_DECIBEL_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("0.3")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_decibel_callback_configuration",
         FunctionID.SET_DECIBEL_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("0.3"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+            "response_expected": False,
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -61,13 +74,13 @@ CALLS: list[Call] = [
     Call(
         "set_spectrum_callback_configuration",
         FunctionID.SET_SPECTRUM_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_spectrum_callback_configuration",
         FunctionID.SET_SPECTRUM_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -81,13 +94,13 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.FFTSize.FFT_SIZE_1024, DEVICE.Weighting.ITU_R_468),
+        {"fft_size": DEVICE.FFTSize.FFT_SIZE_1024, "weighting": DEVICE.Weighting.ITU_R_468},
         sent=("B B", (3, 5)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.FFTSize.FFT_SIZE_1024, DEVICE.Weighting.ITU_R_468, False),
+        {"fft_size": DEVICE.FFTSize.FFT_SIZE_1024, "weighting": DEVICE.Weighting.ITU_R_468, "response_expected": False},
         sent=("B B", (3, 5)),
         response_expected=False,
     ),
@@ -98,33 +111,76 @@ CALLS: list[Call] = [
         reply=("B B", (3, 5)),
         result=GetConfiguration(DEVICE.FFTSize.FFT_SIZE_1024, DEVICE.Weighting.ITU_R_468),
     ),
-    Call("get_value", FunctionID.GET_DECIBEL, (0,), reply=("H", (3,)), result=Decimal("0.3")),
+    Call("get_value", FunctionID.GET_DECIBEL, {"sid": 0}, reply=("H", (3,)), result=Decimal("0.3")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_DECIBEL_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("0.3"), Decimal("0.4")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.4"),
+        },
         sent=("I ! c H H", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_DECIBEL_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c H H", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.3"), Decimal("0.4")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_decibel_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.3"), Decimal("0.3"))),
-    ("set_decibel_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.3"), Decimal("0.3"))),
-    ("set_decibel_callback_configuration", (Decimal("0.003"), True, "o", Decimal("6553.6"), Decimal("0.3"))),
-    ("set_decibel_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.3"), Decimal("6553.6"))),
-    ("set_spectrum_callback_configuration", (Decimal("4294967.296"),)),
-    ("set_configuration", (12345, DEVICE.Weighting.ITU_R_468)),
-    ("set_configuration", (DEVICE.FFTSize.FFT_SIZE_1024, 12345)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_decibel_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_decibel_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_decibel_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("6553.6"),
+            "maximum": Decimal("0.3"),
+        },
+    ),
+    (
+        "set_decibel_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.3"),
+            "maximum": Decimal("6553.6"),
+        },
+    ),
+    ("set_spectrum_callback_configuration", {"period": Decimal("4294967.296")}),
+    ("set_configuration", {"fft_size": 12345, "weighting": DEVICE.Weighting.ITU_R_468}),
+    ("set_configuration", {"fft_size": DEVICE.FFTSize.FFT_SIZE_1024, "weighting": 12345}),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

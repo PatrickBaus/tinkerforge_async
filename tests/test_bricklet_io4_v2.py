@@ -31,11 +31,11 @@ Direction = BrickletIO4V2.Direction
 EdgeType = BrickletIO4V2.EdgeType
 
 CALLS = [
-    Call("set_value", FunctionID.SET_VALUE, ((True, False, 1, 0),), sent=("4!", ((True, False, True, False),))),
+    Call("set_value", FunctionID.SET_VALUE, {"value": (True, False, 1, 0)}, sent=("4!", ((True, False, True, False),))),
     Call(
         "set_value",
         FunctionID.SET_VALUE,
-        ([False, False, False, True], False),
+        {"value": [False, False, False, True], "response_expected": False},
         sent=("4!", ((False, False, False, True),)),
         response_expected=False,
     ),
@@ -45,21 +45,26 @@ CALLS = [
         reply=("4!", ((True, False, False, True),)),
         result=(True, False, False, True),
     ),
-    Call("set_selected_value", FunctionID.SET_SELECTED_VALUE, (3, True), sent=("B !", (3, True))),
-    Call("set_selected_value", FunctionID.SET_SELECTED_VALUE, (0, 0), sent=("B !", (0, False))),
+    Call("set_selected_value", FunctionID.SET_SELECTED_VALUE, {"channel": 3, "value": True}, sent=("B !", (3, True))),
+    Call("set_selected_value", FunctionID.SET_SELECTED_VALUE, {"channel": 0, "value": 0}, sent=("B !", (0, False))),
     # The default is an input with pull-up
-    Call("set_configuration", FunctionID.SET_CONFIGURATION, (0,), sent=("B c !", (0, b"i", True))),
+    Call("set_configuration", FunctionID.SET_CONFIGURATION, {"channel": 0}, sent=("B c !", (0, b"i", True))),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (3, Direction.OUT, False),
+        {"channel": 3, "direction": Direction.OUT, "value": False},
         sent=("B c !", (3, b"o", False)),
     ),
-    Call("set_configuration", FunctionID.SET_CONFIGURATION, (1, "o"), sent=("B c !", (1, b"o", True))),
+    Call(
+        "set_configuration",
+        FunctionID.SET_CONFIGURATION,
+        {"channel": 1, "direction": "o"},
+        sent=("B c !", (1, b"o", True)),
+    ),
     Call(
         "get_configuration",
         FunctionID.GET_CONFIGURATION,
-        (2,),
+        {"channel": 2},
         sent=("B", (2,)),
         reply=("c !", ("o", True)),
         result=GetConfiguration(Direction.OUT, True),
@@ -67,25 +72,25 @@ CALLS = [
     Call(
         "set_input_value_callback_configuration",
         FunctionID.SET_INPUT_VALUE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"channel": 0},
         sent=("B I !", (0, 0, False)),
     ),
     Call(
         "set_input_value_callback_configuration",
         FunctionID.SET_INPUT_VALUE_CALLBACK_CONFIGURATION,
-        (3, Decimal("0.5"), True),
+        {"channel": 3, "period": Decimal("0.5"), "value_has_to_change": True},
         sent=("B I !", (3, 500, True)),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_INPUT_VALUE_CALLBACK_CONFIGURATION,
-        (2, 1, True),
+        {"sid": 2, "period": 1, "value_has_to_change": True},
         sent=("B I !", (2, 1000, True)),
     ),
     Call(
         "get_input_value_callback_configuration",
         FunctionID.GET_INPUT_VALUE_CALLBACK_CONFIGURATION,
-        (3,),
+        {"channel": 3},
         sent=("B", (3,)),
         reply=("I !", (500, True)),
         result=SimpleCallbackConfiguration(Decimal("0.5"), True),
@@ -93,7 +98,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_INPUT_VALUE_CALLBACK_CONFIGURATION,
-        (2,),
+        {"sid": 2},
         sent=("B", (2,)),
         reply=("I !", (500, True)),
         result=AdvancedCallbackConfiguration(Decimal("0.5"), True, None, None, None),
@@ -106,14 +111,14 @@ CALLS = [
     Call(
         "set_all_input_value_callback_configuration",
         FunctionID.SET_ALL_INPUT_VALUE_CALLBACK_CONFIGURATION,
-        (Decimal("0.5"), True),
+        {"period": Decimal("0.5"), "value_has_to_change": True},
         sent=("I !", (500, True)),
     ),
     # The sid 4 are all inputs
     Call(
         "set_callback_configuration",
         FunctionID.SET_ALL_INPUT_VALUE_CALLBACK_CONFIGURATION,
-        (4, 1, True),
+        {"sid": 4, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
@@ -125,50 +130,84 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_ALL_INPUT_VALUE_CALLBACK_CONFIGURATION,
-        (4,),
+        {"sid": 4},
         reply=("I !", (500, True)),
         result=AdvancedCallbackConfiguration(Decimal("0.5"), True, None, None, None),
     ),
-    Call("set_monoflop", FunctionID.SET_MONOFLOP, (0, True, Decimal("1.5")), sent=("B ! I", (0, True, 1500))),
-    Call("set_monoflop", FunctionID.SET_MONOFLOP, (3, False, 0), sent=("B ! I", (3, False, 0))),
+    Call(
+        "set_monoflop",
+        FunctionID.SET_MONOFLOP,
+        {"channel": 0, "value": True, "time": Decimal("1.5")},
+        sent=("B ! I", (0, True, 1500)),
+    ),
+    Call(
+        "set_monoflop",
+        FunctionID.SET_MONOFLOP,
+        {"channel": 3, "value": False, "time": 0},
+        sent=("B ! I", (3, False, 0)),
+    ),
     Call(
         "get_monoflop",
         FunctionID.GET_MONOFLOP,
-        (3,),
+        {"channel": 3},
         sent=("B", (3,)),
         reply=("! I I", (True, 1500, 500)),
         result=GetMonoflop(True, Decimal("1.5"), Decimal("0.5")),
     ),
-    Call("get_edge_count", FunctionID.GET_EDGE_COUNT, (0,), sent=("B !", (0, False)), reply=("I", (42,)), result=42),
-    Call("get_edge_count", FunctionID.GET_EDGE_COUNT, (3, True), sent=("B !", (3, True)), reply=("I", (0,)), result=0),
-    Call("set_edge_count_configuration", FunctionID.SET_EDGE_COUNT_CONFIGURATION, (0,), sent=("B B B", (0, 0, 100))),
+    Call(
+        "get_edge_count",
+        FunctionID.GET_EDGE_COUNT,
+        {"channel": 0},
+        sent=("B !", (0, False)),
+        reply=("I", (42,)),
+        result=42,
+    ),
+    Call(
+        "get_edge_count",
+        FunctionID.GET_EDGE_COUNT,
+        {"channel": 3, "reset_counter": True},
+        sent=("B !", (3, True)),
+        reply=("I", (0,)),
+        result=0,
+    ),
     Call(
         "set_edge_count_configuration",
         FunctionID.SET_EDGE_COUNT_CONFIGURATION,
-        (3, EdgeType.BOTH, Decimal("0.255")),
+        {"channel": 0},
+        sent=("B B B", (0, 0, 100)),
+    ),
+    Call(
+        "set_edge_count_configuration",
+        FunctionID.SET_EDGE_COUNT_CONFIGURATION,
+        {"channel": 3, "edge_type": EdgeType.BOTH, "debounce": Decimal("0.255")},
         sent=("B B B", (3, 2, 255)),
     ),
-    Call("set_edge_count_configuration", FunctionID.SET_EDGE_COUNT_CONFIGURATION, (1, 1, 0), sent=("B B B", (1, 1, 0))),
+    Call(
+        "set_edge_count_configuration",
+        FunctionID.SET_EDGE_COUNT_CONFIGURATION,
+        {"channel": 1, "edge_type": 1, "debounce": 0},
+        sent=("B B B", (1, 1, 0)),
+    ),
     Call(
         "get_edge_count_configuration",
         FunctionID.GET_EDGE_COUNT_CONFIGURATION,
-        (1,),
+        {"channel": 1},
         sent=("B", (1,)),
         reply=("B B", (1, 100)),
         result=GetEdgeCountConfiguration(EdgeType.FALLING, Decimal("0.1")),
     ),
     # The frequency is transferred in 1/10 Hz, the duty cycle in 1/100 %
-    Call("set_pwm_configuration", FunctionID.SET_PWM_CONFIGURATION, (0,), sent=("B I H", (0, 0, 0))),
+    Call("set_pwm_configuration", FunctionID.SET_PWM_CONFIGURATION, {"channel": 0}, sent=("B I H", (0, 0, 0))),
     Call(
         "set_pwm_configuration",
         FunctionID.SET_PWM_CONFIGURATION,
-        (3, Decimal("1000.5"), 0.5),
+        {"channel": 3, "frequency": Decimal("1000.5"), "duty_cycle": 0.5},
         sent=("B I H", (3, 10005, 5000)),
     ),
     Call(
         "get_pwm_configuration",
         FunctionID.GET_PWM_CONFIGURATION,
-        (3,),
+        {"channel": 3},
         sent=("B", (3,)),
         reply=("I H", (10005, 10000)),
         result=GetPWMConfiguration(Decimal("1000.5"), Decimal(1)),
@@ -179,13 +218,13 @@ CALLS += [
     Call(
         "set_capture_input_callback_configuration",
         FunctionID.SET_CAPTURE_INPUT_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enable": True},
         sent=("! H", (True, 50)),
     ),
     Call(
         "set_capture_input_callback_configuration",
         FunctionID.SET_CAPTURE_INPUT_CALLBACK_CONFIGURATION,
-        (False, 0.00002, False),
+        {"enable": False, "time_between_capture": 0.00002, "response_expected": False},
         sent=("! H", (False, 20)),
         response_expected=False,
     ),
@@ -198,30 +237,30 @@ CALLS += [
 ]
 
 REJECTED = [
-    ("set_selected_value", (4, True)),
-    ("set_configuration", (4,)),
-    ("set_configuration", (0, "x")),
-    ("get_configuration", (4,)),
-    ("set_input_value_callback_configuration", (4,)),
-    ("get_input_value_callback_configuration", (4,)),
-    ("set_edge_count_callback_configuration", (4,)),
-    ("set_edge_count_callback_configuration", (0, -1)),
-    ("set_monoflop", (4, True, 1)),
-    ("get_monoflop", (4,)),
-    ("get_edge_count", (4,)),
-    ("set_edge_count_configuration", (4,)),
-    ("set_edge_count_configuration", (0, 3)),
-    ("get_edge_count_configuration", (4,)),
-    ("set_pwm_configuration", (4,)),
-    ("get_pwm_configuration", (4,)),
-    ("get_edge_count_callback_configuration", (4,)),
+    ("set_selected_value", {"channel": 4, "value": True}),
+    ("set_configuration", {"channel": 4}),
+    ("set_configuration", {"channel": 0, "direction": "x"}),
+    ("get_configuration", {"channel": 4}),
+    ("set_input_value_callback_configuration", {"channel": 4}),
+    ("get_input_value_callback_configuration", {"channel": 4}),
+    ("set_edge_count_callback_configuration", {"channel": 4}),
+    ("set_edge_count_callback_configuration", {"channel": 0, "period": -1}),
+    ("set_monoflop", {"channel": 4, "value": True, "time": 1}),
+    ("get_monoflop", {"channel": 4}),
+    ("get_edge_count", {"channel": 4}),
+    ("set_edge_count_configuration", {"channel": 4}),
+    ("set_edge_count_configuration", {"channel": 0, "edge_type": 3}),
+    ("get_edge_count_configuration", {"channel": 4}),
+    ("set_pwm_configuration", {"channel": 4}),
+    ("get_pwm_configuration", {"channel": 4}),
+    ("get_edge_count_callback_configuration", {"channel": 4}),
     # The time between two captures is 20 µs to 65535 µs
-    ("set_capture_input_callback_configuration", (True, Decimal("0.000019"))),
-    ("set_capture_input_callback_configuration", (True, Decimal("0.065536"))),
+    ("set_capture_input_callback_configuration", {"enable": True, "time_between_capture": Decimal("0.000019")}),
+    ("set_capture_input_callback_configuration", {"enable": True, "time_between_capture": Decimal("0.065536")}),
     # The sids are the channels 0 to 3, 4 for all channels, and 5 to 8 for the edge counters of the channels. The
     # captured inputs (sid 9) are not configured by a period.
-    ("set_callback_configuration", (9,)),
-    ("get_callback_configuration", (9,)),
+    ("set_callback_configuration", {"sid": 9}),
+    ("get_callback_configuration", {"sid": 9}),
 ]
 
 
@@ -298,7 +337,7 @@ def test_all_events_are_read_without_a_filter(bricklet: BrickletIO4V2, connectio
     connection.reply(FunctionID.GET_EDGE_COUNT, "I", 7)
 
     async def scenario() -> list[Event]:
-        await bricklet.set_edge_count_callback_configuration(2, period=Decimal("0.001"))
+        await bricklet.set_edge_count_callback_configuration(channel=2, period=Decimal("0.001"))
         return await take(bricklet.read_events(), 4)
 
     assert sorted(summary(run(scenario())), key=lambda event: event[1].value) == [
@@ -366,17 +405,17 @@ def test_edge_count_events_are_polled(bricklet: BrickletIO4V2, connection: FakeC
         connection.reply(FunctionID.GET_EDGE_COUNT, "I", count)
 
     async def scenario() -> list[Event]:
-        await bricklet.set_callback_configuration(6, period=Decimal("0.001"))
+        await bricklet.set_callback_configuration(sid=6, period=Decimal("0.001"))
         return await read_until(bricklet, 5, sids=(6,))
 
     events = run(scenario())
     assert {(event.sid, event.function_id) for event in events} == {(6, CallbackID.EDGE_COUNT)}
     assert [event.payload for event in events] in ([3, 3, 5], [3, 5], [5])
     assert set(connection.requests) == {request(FunctionID.GET_EDGE_COUNT, "B !", 1, True)}
-    assert run(bricklet.get_edge_count_callback_configuration(1)) == SimpleCallbackConfiguration(
+    assert run(bricklet.get_edge_count_callback_configuration(channel=1)) == SimpleCallbackConfiguration(
         Decimal("0.001"), False
     )
-    assert run(bricklet.get_callback_configuration(6)) == AdvancedCallbackConfiguration(
+    assert run(bricklet.get_callback_configuration(sid=6)) == AdvancedCallbackConfiguration(
         Decimal("0.001"), False, None, None, None
     )
 
@@ -387,7 +426,9 @@ def test_edge_count_events_if_the_value_has_to_change(bricklet: BrickletIO4V2, c
         connection.reply(FunctionID.GET_EDGE_COUNT, "I", count)
 
     async def scenario() -> list[Event]:
-        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"), value_has_to_change=True)
+        await bricklet.set_edge_count_callback_configuration(
+            channel=0, period=Decimal("0.001"), value_has_to_change=True
+        )
         async with reading(bricklet, events=(CallbackID.EDGE_COUNT,)) as events:
             await events_read(events, 2)
             # The reading stays 5 from now on, so there are no more events, but it is still polled
@@ -395,7 +436,9 @@ def test_edge_count_events_if_the_value_has_to_change(bricklet: BrickletIO4V2, c
         return events
 
     assert summary(run(scenario())) == [(5, CallbackID.EDGE_COUNT, 3), (5, CallbackID.EDGE_COUNT, 5)]
-    assert run(bricklet.get_edge_count_callback_configuration(0)) == SimpleCallbackConfiguration(Decimal("0.001"), True)
+    assert run(bricklet.get_edge_count_callback_configuration(channel=0)) == SimpleCallbackConfiguration(
+        Decimal("0.001"), True
+    )
 
 
 def test_the_edge_counter_is_only_polled_while_it_is_read(bricklet: BrickletIO4V2, connection: FakeConnection) -> None:
@@ -407,7 +450,7 @@ def test_the_edge_counter_is_only_polled_while_it_is_read(bricklet: BrickletIO4V
 
     async def scenario() -> None:
         tasks = asyncio.all_tasks()
-        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+        await bricklet.set_edge_count_callback_configuration(channel=0, period=Decimal("0.001"))
         await asyncio.sleep(0.02)
         assert not connection.requests
         assert asyncio.all_tasks() == tasks
@@ -425,18 +468,20 @@ def test_edge_count_polling_is_stopped(bricklet: BrickletIO4V2, connection: Fake
     connection.reply(FunctionID.GET_EDGE_COUNT, "I", 1)
 
     async def scenario() -> SimpleCallbackConfiguration:
-        await bricklet.set_edge_count_callback_configuration(0, 0)  # It is not running, there is nothing to stop
+        await bricklet.set_edge_count_callback_configuration(
+            channel=0, period=0
+        )  # It is not running, there is nothing to stop
         async with reading(bricklet, sids=(5,)) as events:
             await asyncio.sleep(0.02)
             assert not connection.requests
-            await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+            await bricklet.set_edge_count_callback_configuration(channel=0, period=Decimal("0.001"))
             await events_read(events, 1)
-            await bricklet.set_edge_count_callback_configuration(0, 0)
+            await bricklet.set_edge_count_callback_configuration(channel=0, period=0)
             await asyncio.sleep(0.01)  # A request, that was on its way, is done
             requests, count = len(connection.requests), len(events)
             await asyncio.sleep(0.02)
             assert (len(connection.requests), len(events)) == (requests, count)
-        return await bricklet.get_edge_count_callback_configuration(0)
+        return await bricklet.get_edge_count_callback_configuration(channel=0)
 
     assert run(scenario()) == SimpleCallbackConfiguration(Decimal(0), False)
 
@@ -448,10 +493,10 @@ def test_a_new_edge_count_configuration_is_applied_while_the_events_are_read(
     connection.reply(FunctionID.GET_EDGE_COUNT, "I", 4)
 
     async def scenario() -> None:
-        await bricklet.set_edge_count_callback_configuration(0, 3600)
+        await bricklet.set_edge_count_callback_configuration(channel=0, period=3600)
         async with reading(bricklet, sids=(5,)) as events:
             await requests_sent(connection, 1)  # The first reading, the next one is due in an hour
-            await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+            await bricklet.set_edge_count_callback_configuration(channel=0, period=Decimal("0.001"))
             await events_read(events, 1)
             assert events[0].payload == 4
             assert len(connection.requests) >= 3  # The reading of the old period, and two of the new one
@@ -471,7 +516,7 @@ def test_all_readers_of_an_edge_counter_get_the_same_events(
 
     async def scenario() -> None:
         tasks = asyncio.all_tasks()
-        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+        await bricklet.set_edge_count_callback_configuration(channel=0, period=Decimal("0.001"))
         async with reading(bricklet, sids=(5,)) as first:
             await events_read(first, 3)
             async with reading(bricklet, sids=(5,)) as second:
@@ -496,7 +541,7 @@ def test_a_slow_reader_gets_all_edge_counts(bricklet: BrickletIO4V2, connection:
         connection.reply(FunctionID.GET_EDGE_COUNT, "I", count)
 
     async def scenario() -> list[int]:
-        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+        await bricklet.set_edge_count_callback_configuration(channel=0, period=Decimal("0.001"))
         async with aclosing(bricklet.read_events(sids=(5,))) as stream:
             async with asyncio.timeout(5):
                 payloads = [(await anext(stream)).payload]
@@ -521,7 +566,7 @@ def test_an_error_of_the_edge_counter_is_raised_by_the_reader(
 
     async def scenario() -> None:
         tasks = asyncio.all_tasks()
-        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+        await bricklet.set_edge_count_callback_configuration(channel=0, period=Decimal("0.001"))
         await asyncio.gather(read(), read())
         assert len(connection.requests) == 1
         await read()
@@ -538,12 +583,12 @@ def test_edge_count_polling_ends_if_the_bricklet_rejects_the_request(
     connection.fail(FunctionID.GET_EDGE_COUNT, ValueError("Invalid parameter."))
 
     async def scenario() -> None:
-        await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+        await bricklet.set_edge_count_callback_configuration(channel=0, period=Decimal("0.001"))
         async with reading(bricklet, sids=(5,)) as events:
             await requests_sent(connection, 1)
             await asyncio.sleep(0.02)
             assert len(connection.requests) == 1  # It does not try again
-            await bricklet.set_edge_count_callback_configuration(0, Decimal("0.001"))
+            await bricklet.set_edge_count_callback_configuration(channel=0, period=Decimal("0.001"))
             await requests_sent(connection, 2)
             assert not events
 

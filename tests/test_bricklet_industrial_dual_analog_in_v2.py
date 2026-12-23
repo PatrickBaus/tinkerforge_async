@@ -25,8 +25,15 @@ CONFIGURATION = AdvancedCallbackConfiguration(Decimal("0.5"), True, Threshold.OU
 
 CALLS = [
     # The voltage is transferred in mV
-    Call("get_voltage", FunctionID.GET_VOLTAGE, (0,), sent=("B", (0,)), reply=("i", (-1500,)), result=Decimal("-1.5")),
-    Call("get_value", FunctionID.GET_VOLTAGE, (1,), sent=("B", (1,)), reply=("i", (35000,)), result=Decimal(35)),
+    Call(
+        "get_voltage",
+        FunctionID.GET_VOLTAGE,
+        {"channel": 0},
+        sent=("B", (0,)),
+        reply=("i", (-1500,)),
+        result=Decimal("-1.5"),
+    ),
+    Call("get_value", FunctionID.GET_VOLTAGE, {"sid": 1}, sent=("B", (1,)), reply=("i", (35000,)), result=Decimal(35)),
     Call(
         "get_all_voltages",
         FunctionID.GET_ALL_VOLTAGES,
@@ -36,33 +43,41 @@ CALLS = [
     Call(
         "get_value",
         FunctionID.GET_ALL_VOLTAGES,
-        (2,),
+        {"sid": 2},
         reply=("2i", ((1, 2),)),
         result=(Decimal("0.001"), Decimal("0.002")),
     ),
     Call(
         "set_voltage_callback_configuration",
         FunctionID.SET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"channel": 0},
         sent=("B I ! c i i", (0, 0, False, b"x", 0, 0)),
     ),
     Call(
         "set_voltage_callback_configuration",
         FunctionID.SET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (1, Decimal("0.5"), True, "o", Decimal("-1.5"), 35, False),
+        {
+            "channel": 1,
+            "period": Decimal("0.5"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("-1.5"),
+            "maximum": 35,
+            "response_expected": False,
+        },
         sent=("B I ! c i i", (1, 500, True, b"o", -1500, 35000)),
         response_expected=False,
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (1, 1, False, Threshold.GREATER_THAN, 0.29),
+        {"sid": 1, "period": 1, "value_has_to_change": False, "option": Threshold.GREATER_THAN, "minimum": 0.29},
         sent=("B I ! c i i", (1, 1000, False, b">", 290, 0)),
     ),
     Call(
         "get_voltage_callback_configuration",
         FunctionID.GET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"channel": 0},
         sent=("B", (0,)),
         reply=("I ! c i i", (500, True, "o", -1500, 35000)),
         result=CONFIGURATION,
@@ -70,7 +85,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         sent=("B", (1,)),
         reply=("I ! c i i", (500, True, "o", -1500, 35000)),
         result=CONFIGURATION,
@@ -83,14 +98,21 @@ CALLS = [
     Call(
         "set_all_voltages_callback_configuration",
         FunctionID.SET_ALL_VOLTAGES_CALLBACK_CONFIGURATION,
-        (Decimal("0.5"), True),
+        {"period": Decimal("0.5"), "value_has_to_change": True},
         sent=("I !", (500, True)),
     ),
     # The callback of all voltages has no thresholds. They are ignored.
     Call(
         "set_callback_configuration",
         FunctionID.SET_ALL_VOLTAGES_CALLBACK_CONFIGURATION,
-        (2, 2, True, Threshold.GREATER_THAN, 1, 2),
+        {
+            "sid": 2,
+            "period": 2,
+            "value_has_to_change": True,
+            "option": Threshold.GREATER_THAN,
+            "minimum": 1,
+            "maximum": 2,
+        },
         sent=("I !", (2000, True)),
     ),
     Call(
@@ -102,17 +124,17 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_ALL_VOLTAGES_CALLBACK_CONFIGURATION,
-        (2,),
+        {"sid": 2},
         reply=("I !", (500, True)),
         result=AdvancedCallbackConfiguration(Decimal("0.5"), True, None, None, None),
     ),
-    Call("set_sample_rate", FunctionID.SET_SAMPLE_RATE, (SamplingRate.RATE_1_SPS,), sent=("B", (7,))),
-    Call("set_sample_rate", FunctionID.SET_SAMPLE_RATE, (0,), sent=("B", (0,))),
+    Call("set_sample_rate", FunctionID.SET_SAMPLE_RATE, {"rate": SamplingRate.RATE_1_SPS}, sent=("B", (7,))),
+    Call("set_sample_rate", FunctionID.SET_SAMPLE_RATE, {"rate": 0}, sent=("B", (0,))),
     Call("get_sample_rate", FunctionID.GET_SAMPLE_RATE, reply=("B", (6,)), result=SamplingRate.RATE_2_SPS),
     Call(
         "set_calibration",
         FunctionID.SET_CALIBRATION,
-        ((-1, 2), [3, -4]),
+        {"offset": (-1, 2), "gain": [3, -4]},
         sent=("2i 2i", ((-1, 2), (3, -4))),
     ),
     Call(
@@ -122,12 +144,19 @@ CALLS = [
         result=GetCalibration((-1, 2), (3, -4)),
     ),
     Call("get_adc_values", FunctionID.GET_ADC_VALUES, reply=("2i", ((-100, 100),)), result=(-100, 100)),
-    Call("set_channel_led_config", FunctionID.SET_CHANNEL_LED_CONFIG, (0, LedConfig.OFF), sent=("B B", (0, 0))),
-    Call("set_channel_led_config", FunctionID.SET_CHANNEL_LED_CONFIG, (1, 3), sent=("B B", (1, 3))),
+    Call(
+        "set_channel_led_config",
+        FunctionID.SET_CHANNEL_LED_CONFIG,
+        {"channel": 0, "config": LedConfig.OFF},
+        sent=("B B", (0, 0)),
+    ),
+    Call(
+        "set_channel_led_config", FunctionID.SET_CHANNEL_LED_CONFIG, {"channel": 1, "config": 3}, sent=("B B", (1, 3))
+    ),
     Call(
         "get_channel_led_config",
         FunctionID.GET_CHANNEL_LED_CONFIG,
-        (1,),
+        {"channel": 1},
         sent=("B", (1,)),
         reply=("B", (2,)),
         result=LedConfig.SHOW_HEARTBEAT,
@@ -135,19 +164,19 @@ CALLS = [
     Call(
         "set_channel_led_status_config",
         FunctionID.SET_CHANNEL_LED_STATUS_CONFIG,
-        (0, Decimal("-1.5"), 35, ChannelLedStatusConfig.INTENSITY),
+        {"channel": 0, "minimum": Decimal("-1.5"), "maximum": 35, "config": ChannelLedStatusConfig.INTENSITY},
         sent=("B i i B", (0, -1500, 35000, 1)),
     ),
     Call(
         "set_channel_led_status_config",
         FunctionID.SET_CHANNEL_LED_STATUS_CONFIG,
-        (1, 0, Decimal("0.01"), 0),
+        {"channel": 1, "minimum": 0, "maximum": Decimal("0.01"), "config": 0},
         sent=("B i i B", (1, 0, 10, 0)),
     ),
     Call(
         "get_channel_led_status_config",
         FunctionID.GET_CHANNEL_LED_STATUS_CONFIG,
-        (1,),
+        {"channel": 1},
         sent=("B", (1,)),
         reply=("i i B", (-1500, 35000, 1)),
         result=GetChannelLEDStatusConfig(Decimal("-1.5"), Decimal(35), ChannelLedStatusConfig.INTENSITY),
@@ -155,22 +184,22 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("get_voltage", (2,)),
-    ("set_voltage_callback_configuration", (2,)),
-    ("set_voltage_callback_configuration", (0, -1)),
-    ("set_voltage_callback_configuration", (0, 1, False, "?")),
-    ("set_all_voltages_callback_configuration", (-1,)),
-    ("set_sample_rate", (8,)),
-    ("set_channel_led_config", (2, 0)),
-    ("set_channel_led_config", (0, 4)),
-    ("get_channel_led_config", (2,)),
-    ("set_channel_led_status_config", (2, 0, 0, 0)),
-    ("set_channel_led_status_config", (0, 0, 0, 2)),
-    ("get_channel_led_status_config", (2,)),
+    ("get_voltage", {"channel": 2}),
+    ("set_voltage_callback_configuration", {"channel": 2}),
+    ("set_voltage_callback_configuration", {"channel": 0, "period": -1}),
+    ("set_voltage_callback_configuration", {"channel": 0, "period": 1, "value_has_to_change": False, "option": "?"}),
+    ("set_all_voltages_callback_configuration", {"period": -1}),
+    ("set_sample_rate", {"rate": 8}),
+    ("set_channel_led_config", {"channel": 2, "config": 0}),
+    ("set_channel_led_config", {"channel": 0, "config": 4}),
+    ("get_channel_led_config", {"channel": 2}),
+    ("set_channel_led_status_config", {"channel": 2, "minimum": 0, "maximum": 0, "config": 0}),
+    ("set_channel_led_status_config", {"channel": 0, "minimum": 0, "maximum": 0, "config": 2}),
+    ("get_channel_led_status_config", {"channel": 2}),
     # The sids are the channels 0 and 1, and 2 for both channels
-    ("get_value", (3,)),
-    ("set_callback_configuration", (3,)),
-    ("get_callback_configuration", (3,)),
+    ("get_value", {"sid": 3}),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 

@@ -114,7 +114,7 @@ class BrickletHallEffect(Device):  # pylint: disable=too-many-public-methods,too
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_edge_count(self, reset_counter: bool) -> int:
+    async def get_edge_count(self, *, reset_counter: bool) -> int:
         """
         Returns the current value of the edge counter. You can configure
         edge type (rising, falling, both) that is counted with
@@ -133,6 +133,7 @@ class BrickletHallEffect(Device):  # pylint: disable=too-many-public-methods,too
 
     async def set_edge_count_config(
         self,
+        *,
         edge_type: EdgeType | int = EdgeType.RISING,
         debounce: Duration = Decimal("0.1"),
         response_expected: bool = True,
@@ -179,7 +180,7 @@ class BrickletHallEffect(Device):  # pylint: disable=too-many-public-methods,too
         edge_type, debounce = unpack_payload(payload, "B B")
         return GetEdgeCountConfig(EdgeType(edge_type), ms_to_seconds(debounce))
 
-    async def set_edge_interrupt(self, edges: int = 0, response_expected: bool = True) -> None:
+    async def set_edge_interrupt(self, *, edges: int = 0, response_expected: bool = True) -> None:
         """
         Sets the number of edges until an interrupt is invoked.
 
@@ -205,7 +206,7 @@ class BrickletHallEffect(Device):  # pylint: disable=too-many-public-methods,too
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def set_edge_count_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_edge_count_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.EDGE_COUNT` callback is triggered
         periodically. A value of 0 turns the callback off.

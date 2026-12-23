@@ -15,7 +15,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletParticulateMatter
 FunctionID = BrickletParticulateMatter.FunctionID
@@ -52,8 +52,14 @@ CALLS: list[Call] = [
             Decimal("30000"), Decimal("40000"), Decimal("50000"), Decimal("60000"), Decimal("70000"), Decimal("80000")
         ),
     ),
-    Call("set_enable", FunctionID.SET_ENABLE, (True,), sent=("!", (True,))),
-    Call("set_enable", FunctionID.SET_ENABLE, (True, False), sent=("!", (True,)), response_expected=False),
+    Call("set_enable", FunctionID.SET_ENABLE, {"enable": True}, sent=("!", (True,))),
+    Call(
+        "set_enable",
+        FunctionID.SET_ENABLE,
+        {"enable": True, "response_expected": False},
+        sent=("!", (True,)),
+        response_expected=False,
+    ),
     Call("get_enable", FunctionID.GET_ENABLE, (), reply=("!", (True,)), result=True),
     Call(
         "get_sensor_info",
@@ -65,13 +71,13 @@ CALLS: list[Call] = [
     Call(
         "set_pm_concentration_callback_configuration",
         FunctionID.SET_PM_CONCENTRATION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_pm_concentration_callback_configuration",
         FunctionID.SET_PM_CONCENTRATION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -85,13 +91,13 @@ CALLS: list[Call] = [
     Call(
         "set_pm_count_callback_configuration",
         FunctionID.SET_PM_COUNT_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_pm_count_callback_configuration",
         FunctionID.SET_PM_COUNT_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -105,36 +111,36 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_PM_CONCENTRATION_CALLBACK_CONFIGURATION,
-        (0, 1, True),
+        {"sid": 0, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_PM_CONCENTRATION_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_PM_COUNT_CALLBACK_CONFIGURATION,
-        (1, 1, True),
+        {"sid": 1, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_PM_COUNT_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_pm_concentration_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_pm_count_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_pm_concentration_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("set_pm_count_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

@@ -148,7 +148,7 @@ class BrickletLCD16x2(Device):  # pylint: disable=too-many-public-methods,too-fe
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_config(self, cursor: bool = False, blinking: bool = False, response_expected: bool = True) -> None:
+    async def set_config(self, *, cursor: bool = False, blinking: bool = False, response_expected: bool = True) -> None:
         """
         Configures if the cursor (shown as "_") should be visible and if it
         should be blinking (shown as a blinking block). The cursor position
@@ -172,7 +172,7 @@ class BrickletLCD16x2(Device):  # pylint: disable=too-many-public-methods,too-fe
         cursor, blinking = unpack_payload(payload, "! !")
         return GetConfig(cursor, blinking)
 
-    async def is_button_pressed(self, button: int) -> bool:
+    async def is_button_pressed(self, *, button: int) -> bool:
         """
         Returns *true* if the button is pressed.
 
@@ -190,7 +190,7 @@ class BrickletLCD16x2(Device):  # pylint: disable=too-many-public-methods,too-fe
         return cast(bool, unpack_payload(payload, "!"))
 
     async def set_custom_character(
-        self, index: int, character: bytes | Sequence[int], response_expected: bool = True
+        self, *, index: int, character: bytes | Sequence[int], response_expected: bool = True
     ) -> None:
         r"""
         The LCD 16x2 Bricklet can store up to 8 custom characters. The characters
@@ -229,7 +229,7 @@ class BrickletLCD16x2(Device):  # pylint: disable=too-many-public-methods,too-fe
             response_expected=response_expected,
         )
 
-    async def get_custom_character(self, index: int) -> tuple[int, ...]:
+    async def get_custom_character(self, *, index: int) -> tuple[int, ...]:
         """
         Returns the custom character for a given index, as set with
         :func:`set_custom_character`.

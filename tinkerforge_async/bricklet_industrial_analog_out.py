@@ -132,7 +132,7 @@ class BrickletIndustrialAnalogOut(Device):  # pylint: disable=too-many-public-me
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_voltage(self, voltage: float | Decimal, response_expected: bool = True) -> None:
+    async def set_voltage(self, *, voltage: float | Decimal, response_expected: bool = True) -> None:
         """
         Sets the output voltage.
 
@@ -161,7 +161,7 @@ class BrickletIndustrialAnalogOut(Device):  # pylint: disable=too-many-public-me
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_current(self, current: float | Decimal, response_expected: bool = True) -> None:
+    async def set_current(self, *, current: float | Decimal, response_expected: bool = True) -> None:
         """
         Sets the output current.
 
@@ -192,6 +192,7 @@ class BrickletIndustrialAnalogOut(Device):  # pylint: disable=too-many-public-me
 
     async def set_configuration(
         self,
+        *,
         voltage_range: VoltageRange | int = VoltageRange.VOLTAGE_RANGE_0_TO_10V,
         current_range: CurrentRange | int = CurrentRange.CURRENT_RANGE_4_TO_20MA,
         response_expected: bool = True,

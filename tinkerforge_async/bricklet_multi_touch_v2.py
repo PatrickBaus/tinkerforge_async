@@ -110,15 +110,16 @@ class BrickletMultiTouchV2(BrickletWithMCU):  # pylint: disable=too-many-public-
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -132,15 +133,21 @@ class BrickletMultiTouchV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_touch_state(self) -> tuple[bool, ...]:
         """
@@ -170,7 +177,7 @@ class BrickletMultiTouchV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         return tuple(unpack_payload(payload, "13!"))
 
     async def set_touch_state_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.TOUCH_STATE` callback
@@ -212,7 +219,7 @@ class BrickletMultiTouchV2(BrickletWithMCU):  # pylint: disable=too-many-public-
             device=self, function_id=FunctionID.RECALIBRATE, response_expected=response_expected
         )
 
-    async def set_electrode_config(self, enabled_electrodes: Sequence[bool], response_expected: bool = True) -> None:
+    async def set_electrode_config(self, *, enabled_electrodes: Sequence[bool], response_expected: bool = True) -> None:
         """
         Enables/disables electrodes with a bool array (see :func:`get_touch_state`).
 
@@ -244,7 +251,7 @@ class BrickletMultiTouchV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
         return tuple(unpack_payload(payload, "13!"))
 
-    async def set_electrode_sensitivity(self, sensitivity: int = 181, response_expected: bool = True) -> None:
+    async def set_electrode_sensitivity(self, *, sensitivity: int = 181, response_expected: bool = True) -> None:
         """
         Sets the sensitivity of the electrodes. An electrode with a high sensitivity
         will register a touch earlier then an electrode with a low sensitivity.
@@ -275,7 +282,7 @@ class BrickletMultiTouchV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         return cast(int, unpack_payload(payload, "B"))
 
     async def set_touch_led_config(
-        self, config: TouchLEDConfig | int = TouchLEDConfig.SHOW_TOUCH, response_expected: bool = True
+        self, *, config: TouchLEDConfig | int = TouchLEDConfig.SHOW_TOUCH, response_expected: bool = True
     ) -> None:
         """
         Configures the touch LED to be either turned off, turned on, blink in

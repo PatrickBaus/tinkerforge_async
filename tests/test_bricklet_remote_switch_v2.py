@@ -15,7 +15,7 @@ from tinkerforge_async.bricklet_remote_switch_v2 import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletRemoteSwitchV2
 FunctionID = BrickletRemoteSwitchV2.FunctionID
@@ -47,8 +47,14 @@ CALLS: list[Call] = [
     Call(
         "get_switching_state", FunctionID.GET_SWITCHING_STATE, (), reply=("B", (1,)), result=DEVICE.SwitchingState.BUSY
     ),
-    Call("set_repeats", FunctionID.SET_REPEATS, (3,), sent=("B", (3,))),
-    Call("set_repeats", FunctionID.SET_REPEATS, (3, False), sent=("B", (3,)), response_expected=False),
+    Call("set_repeats", FunctionID.SET_REPEATS, {"repeats": 3}, sent=("B", (3,))),
+    Call(
+        "set_repeats",
+        FunctionID.SET_REPEATS,
+        {"repeats": 3, "response_expected": False},
+        sent=("B", (3,)),
+        response_expected=False,
+    ),
     Call("get_repeats", FunctionID.GET_REPEATS, (), reply=("B", (3,)), result=3),
     Call("switch_socket_a", FunctionID.SWITCH_SOCKET_A, (3, 3, DEVICE.SwitchTo.ON), sent=("B B B", (3, 3, 1))),
     Call(
@@ -79,13 +85,18 @@ CALLS: list[Call] = [
     Call(
         "set_remote_configuration",
         FunctionID.SET_REMOTE_CONFIGURATION,
-        (DEVICE.RemoteType.C, 3, True),
+        {"remote_type": DEVICE.RemoteType.C, "minimum_repeats": 3, "callback_enabled": True},
         sent=("B H !", (2, 3, True)),
     ),
     Call(
         "set_remote_configuration",
         FunctionID.SET_REMOTE_CONFIGURATION,
-        (DEVICE.RemoteType.C, 3, True, False),
+        {
+            "remote_type": DEVICE.RemoteType.C,
+            "minimum_repeats": 3,
+            "callback_enabled": True,
+            "response_expected": False,
+        },
         sent=("B H !", (2, 3, True)),
         response_expected=False,
     ),
@@ -119,8 +130,8 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_repeats", (256,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_repeats", {"repeats": 256}),
     ("switch_socket_a", (32, 3, DEVICE.SwitchTo.ON)),
     ("switch_socket_a", (3, 32, DEVICE.SwitchTo.ON)),
     ("switch_socket_a", (3, 3, 12345)),
@@ -132,8 +143,11 @@ REJECTED: list[tuple[str, tuple[Any, ...]]] = [
     ("dim_socket_b", (3, 3, 256)),
     ("switch_socket_c", ("a", 17, DEVICE.SwitchTo.ON)),
     ("switch_socket_c", ("a", 3, 12345)),
-    ("set_remote_configuration", (12345, 3, True)),
-    ("set_remote_configuration", (DEVICE.RemoteType.C, 65536, True)),
+    ("set_remote_configuration", {"remote_type": 12345, "minimum_repeats": 3, "callback_enabled": True}),
+    (
+        "set_remote_configuration",
+        {"remote_type": DEVICE.RemoteType.C, "minimum_repeats": 65536, "callback_enabled": True},
+    ),
 ]
 
 

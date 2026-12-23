@@ -348,15 +348,16 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         # Only one transfer of a stream at a time. The chunks of concurrent transfers would mix.
         self._stream_lock = asyncio.Lock()
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -370,15 +371,21 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def write_pixels_low_level(  # pylint: disable=too-many-arguments,too-many-positional-arguments
         self,
@@ -557,6 +564,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
 
     async def set_display_configuration(
         self,
+        *,
         contrast: int = 14,
         backlight: int = 100,
         invert: bool = False,
@@ -666,7 +674,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         return GetTouchPosition(pressure, x, y, ms_to_seconds(age))
 
     async def set_touch_position_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.TOUCH_POSITION` callback
@@ -724,7 +732,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         )
 
     async def set_touch_gesture_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.TOUCH_GESTURE` callback
@@ -856,8 +864,9 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
             response_expected=response_expected,
         )
 
-    async def set_gui_button(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_gui_button(  # pylint: disable=too-many-arguments
         self,
+        *,
         index: int,
         position_x: int,
         position_y: int,
@@ -908,7 +917,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
             response_expected=response_expected,
         )
 
-    async def get_gui_button(self, index: int) -> GetGUIButton:
+    async def get_gui_button(self, *, index: int) -> GetGUIButton:
         """
         Returns the button properties for a given `Index` as set by :func:`set_gui_button`.
 
@@ -943,7 +952,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         )
 
     async def set_gui_button_pressed_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.GUI_BUTTON_PRESSED` callback
@@ -980,7 +989,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         period, value_has_to_change = unpack_payload(payload, "I !")
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
-    async def get_gui_button_pressed(self, index: int) -> bool:
+    async def get_gui_button_pressed(self, *, index: int) -> bool:
         """
         Returns the state of the button for the given index.
 
@@ -998,8 +1007,9 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_gui_slider(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_gui_slider(  # pylint: disable=too-many-arguments
         self,
+        *,
         index: int,
         position_x: int,
         position_y: int,
@@ -1054,7 +1064,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
             response_expected=response_expected,
         )
 
-    async def get_gui_slider(self, index: int) -> GetGUISlider:
+    async def get_gui_slider(self, *, index: int) -> GetGUISlider:
         """
         Returns the slider properties for a given `Index` as set by :func:`set_gui_slider`.
 
@@ -1089,7 +1099,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         )
 
     async def set_gui_slider_value_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.GUI_SLIDER_VALUE` callback
@@ -1126,7 +1136,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         period, value_has_to_change = unpack_payload(payload, "I !")
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
-    async def get_gui_slider_value(self, index: int) -> int:
+    async def get_gui_slider_value(self, *, index: int) -> int:
         """
         Returns the current slider value for the given index.
 
@@ -1144,6 +1154,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
 
     async def set_gui_tab_configuration(
         self,
+        *,
         change_tab_config: ChangeTabOn | int = ChangeTabOn.CLICK_AND_SWIPE,
         clear_gui: bool = True,
         response_expected: bool = True,
@@ -1176,7 +1187,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         change_tab_config, clear_gui = unpack_payload(payload, "B !")
         return GetGUITabConfiguration(ChangeTabOn(change_tab_config), clear_gui)
 
-    async def set_gui_tab_text(self, index: int, text: str, response_expected: bool = True) -> None:
+    async def set_gui_tab_text(self, *, index: int, text: str, response_expected: bool = True) -> None:
         """
         Adds a text-tab with the given index.
 
@@ -1195,7 +1206,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
             response_expected=response_expected,
         )
 
-    async def get_gui_tab_text(self, index: int) -> GetGUITabText:
+    async def get_gui_tab_text(self, *, index: int) -> GetGUITabText:
         """
         Returns the text for a given index as set by :func:`set_gui_tab_text`.
 
@@ -1215,7 +1226,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         active, text = unpack_payload(payload, "! 5s")
         return GetGUITabText(active, text)
 
-    async def set_gui_tab_icon(self, index: int, icon: Sequence[bool], response_expected: bool = True) -> None:
+    async def set_gui_tab_icon(self, *, index: int, icon: Sequence[bool], response_expected: bool = True) -> None:
         """
         Adds a icon-tab with the given index. The icon can have a width of 28 pixels
         with a height of 6 pixels. It is drawn line-by-line from left to right.
@@ -1236,7 +1247,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
             response_expected=response_expected,
         )
 
-    async def get_gui_tab_icon(self, index: int) -> GetGUITabIcon:
+    async def get_gui_tab_icon(self, *, index: int) -> GetGUITabIcon:
         """
         Returns the icon for a given index as set by :func:`set_gui_tab_icon`.
 
@@ -1273,7 +1284,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
             response_expected=response_expected,
         )
 
-    async def set_gui_tab_selected(self, index: int, response_expected: bool = True) -> None:
+    async def set_gui_tab_selected(self, *, index: int, response_expected: bool = True) -> None:
         """
         Sets the tab with the given index as selected (drawn as selected on the display).
 
@@ -1289,7 +1300,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         )
 
     async def set_gui_tab_selected_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.GUI_TAB_SELECTED` callback
@@ -1338,8 +1349,9 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         )
         return cast(int, unpack_payload(payload, "b"))
 
-    async def set_gui_graph_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_gui_graph_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         index: int,
         graph_type: GraphType | int,
         position_x: int,
@@ -1400,7 +1412,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
             response_expected=response_expected,
         )
 
-    async def get_gui_graph_configuration(self, index: int) -> GetGUIGraphConfiguration:
+    async def get_gui_graph_configuration(self, *, index: int) -> GetGUIGraphConfiguration:
         """
         Returns the graph properties for a given `Index` as set by :func:`set_gui_graph_configuration`.
 
@@ -1426,6 +1438,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
 
     async def set_gui_graph_data_low_level(
         self,
+        *,
         index: int,
         data_length: int,
         data_chunk_offset: int,
@@ -1462,7 +1475,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
             response_expected=response_expected,
         )
 
-    async def set_gui_graph_data(self, index: int, data: bytes | Sequence[int]) -> None:
+    async def set_gui_graph_data(self, *, index: int, data: bytes | Sequence[int]) -> None:
         """
         Sets the data for a graph with the given index. You have to configure the graph with
         :func:`set_gui_graph_configuration` before you can set the first data.
@@ -1484,14 +1497,16 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         """
 
         async def send_chunk(length: int, offset: int, chunk: list[Any]) -> None:
-            await self.set_gui_graph_data_low_level(index, length, offset, chunk)
+            await self.set_gui_graph_data_low_level(
+                index=index, data_length=length, data_chunk_offset=offset, data_chunk_data=chunk
+            )
 
         async with self._stream_lock:
             await write_stream(
                 send_chunk, [int(item) for item in data], name="data", chunk_size=59, padding=0, max_length=65535
             )
 
-    async def get_gui_graph_data_low_level(self, index: int) -> GetGUIGraphData:
+    async def get_gui_graph_data_low_level(self, *, index: int) -> GetGUIGraphData:
         """
         Returns the graph data for a given index as set by :func:`set_gui_graph_data`.
 
@@ -1508,7 +1523,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         data_length, data_chunk_offset, data_chunk_data = unpack_payload(payload, "H H 59B")
         return GetGUIGraphData(data_length, data_chunk_offset, tuple(data_chunk_data))
 
-    async def get_gui_graph_data(self, index: int) -> bytes:
+    async def get_gui_graph_data(self, *, index: int) -> bytes:
         """
         Returns the graph data for a given index as set by :func:`set_gui_graph_data`.
 
@@ -1519,7 +1534,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         """
 
         async def read_chunk() -> Chunk:
-            result = await self.get_gui_graph_data_low_level(index)
+            result = await self.get_gui_graph_data_low_level(index=index)
             return Chunk(result.data_length, result.data_chunk_offset, result.data_chunk_data, result)
 
         async with self._stream_lock:
@@ -1554,7 +1569,7 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         )
 
     async def set_touch_led_config(
-        self, config: TouchLEDConfig | int = TouchLEDConfig.SHOW_TOUCH, response_expected: bool = True
+        self, *, config: TouchLEDConfig | int = TouchLEDConfig.SHOW_TOUCH, response_expected: bool = True
     ) -> None:
         """
         Sets the touch LED configuration. By default the LED is on if the

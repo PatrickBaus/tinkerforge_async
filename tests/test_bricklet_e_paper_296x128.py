@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_e_paper_296x128 import BrickletEPaper296x128, Re
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletEPaper296x128
 FunctionID = BrickletEPaper296x128.FunctionID
@@ -120,20 +120,25 @@ CALLS: list[Call] = [
         sent=("H B H B ! B", (3, 3, 3, 3, True, 2)),
         response_expected=False,
     ),
-    Call("set_update_mode", FunctionID.SET_UPDATE_MODE, (DEVICE.UpdateMode.DELTA,), sent=("B", (2,))),
+    Call("set_update_mode", FunctionID.SET_UPDATE_MODE, {"update_mode": DEVICE.UpdateMode.DELTA}, sent=("B", (2,))),
     Call(
         "set_update_mode",
         FunctionID.SET_UPDATE_MODE,
-        (DEVICE.UpdateMode.DELTA, False),
+        {"update_mode": DEVICE.UpdateMode.DELTA, "response_expected": False},
         sent=("B", (2,)),
         response_expected=False,
     ),
     Call("get_update_mode", FunctionID.GET_UPDATE_MODE, (), reply=("B", (2,)), result=DEVICE.UpdateMode.DELTA),
-    Call("set_display_type", FunctionID.SET_DISPLAY_TYPE, (DEVICE.DisplayType.BLACK_WHITE_GRAY,), sent=("B", (1,))),
     Call(
         "set_display_type",
         FunctionID.SET_DISPLAY_TYPE,
-        (DEVICE.DisplayType.BLACK_WHITE_GRAY, False),
+        {"display_type": DEVICE.DisplayType.BLACK_WHITE_GRAY},
+        sent=("B", (1,)),
+    ),
+    Call(
+        "set_display_type",
+        FunctionID.SET_DISPLAY_TYPE,
+        {"display_type": DEVICE.DisplayType.BLACK_WHITE_GRAY, "response_expected": False},
         sent=("B", (1,)),
         response_expected=False,
     ),
@@ -144,21 +149,26 @@ CALLS: list[Call] = [
         reply=("B", (1,)),
         result=DEVICE.DisplayType.BLACK_WHITE_GRAY,
     ),
-    Call("set_display_driver", FunctionID.SET_DISPLAY_DRIVER, (DEVICE.DisplayDriver.SSD1680,), sent=("B", (1,))),
     Call(
         "set_display_driver",
         FunctionID.SET_DISPLAY_DRIVER,
-        (DEVICE.DisplayDriver.SSD1680, False),
+        {"display_driver": DEVICE.DisplayDriver.SSD1680},
+        sent=("B", (1,)),
+    ),
+    Call(
+        "set_display_driver",
+        FunctionID.SET_DISPLAY_DRIVER,
+        {"display_driver": DEVICE.DisplayDriver.SSD1680, "response_expected": False},
         sent=("B", (1,)),
         response_expected=False,
     ),
     Call(
         "get_display_driver", FunctionID.GET_DISPLAY_DRIVER, (), reply=("B", (1,)), result=DEVICE.DisplayDriver.SSD1680
     ),
-    Call("get_value", FunctionID.GET_DRAW_STATUS, (0,), reply=("B", (2,)), result=DEVICE.DrawStatus.DRAWING),
+    Call("get_value", FunctionID.GET_DRAW_STATUS, {"sid": 0}, reply=("B", (2,)), result=DEVICE.DrawStatus.DRAWING),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write_black_white_low_level", (296, 3, 3, 3, 3, 3, [i % 2 == 0 for i in range(432)])),
     ("write_black_white_low_level", (3, 128, 3, 3, 3, 3, [i % 2 == 0 for i in range(432)])),
     ("write_black_white_low_level", (3, 3, 296, 3, 3, 3, [i % 2 == 0 for i in range(432)])),
@@ -210,10 +220,10 @@ REJECTED: list[tuple[str, tuple[Any, ...]]] = [
     ("draw_box", (3, 3, 296, 3, True, DEVICE.Color.GRAY)),
     ("draw_box", (3, 3, 3, 128, True, DEVICE.Color.GRAY)),
     ("draw_box", (3, 3, 3, 3, True, 12345)),
-    ("set_update_mode", (12345,)),
-    ("set_display_type", (12345,)),
-    ("set_display_driver", (12345,)),
-    ("get_value", (1,)),
+    ("set_update_mode", {"update_mode": 12345}),
+    ("set_display_type", {"display_type": 12345}),
+    ("set_display_driver", {"display_driver": 12345}),
+    ("get_value", {"sid": 1}),
 ]
 
 

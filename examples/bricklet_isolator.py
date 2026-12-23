@@ -28,14 +28,14 @@ async def run_example_generic(bricklet: BrickletWithMCU) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -55,13 +55,13 @@ async def run_example(bricklet: BrickletIsolator) -> None:
         # Query a value
         baud_rate = await bricklet.get_spitfp_baudrate()
         print("Set SPITFP baud rate to 400000 baud.")
-        await bricklet.set_spitfp_baudrate(400000)
+        await bricklet.set_spitfp_baudrate(baudrate=400000)
         print("Get SPITFP baud rate:", await bricklet.get_spitfp_baudrate(), "baud")
-        await bricklet.set_spitfp_baudrate(baud_rate)
+        await bricklet.set_spitfp_baudrate(baudrate=baud_rate)
         baud_rate_config = await bricklet.get_spitfp_baudrate_config()
         print("Get SPITFP baud rate config:", baud_rate_config)
         print("Set SPITFP baud rate config:", baud_rate_config)
-        await bricklet.set_spitfp_baudrate_config(*baud_rate_config)
+        await bricklet.set_spitfp_baudrate_config(**baud_rate_config._asdict())
 
         # Use a configuration callback
         print("Set callback period to", 1, "s and wait for callbacks.")

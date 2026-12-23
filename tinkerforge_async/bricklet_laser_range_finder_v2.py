@@ -128,15 +128,16 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -150,15 +151,21 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_distance(self) -> Decimal:
         """
@@ -173,8 +180,9 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
         )
         return CENTI_METER.to_si(unpack_payload(payload, "h"))
 
-    async def set_distance_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_distance_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -262,8 +270,9 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
         )
         return CENTI_METER_PER_SECOND.to_si(unpack_payload(payload, "h"))
 
-    async def set_velocity_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_velocity_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -335,7 +344,7 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
             CENTI_METER_PER_SECOND.to_si(maximum),
         )
 
-    async def set_enable(self, enable: bool = False, response_expected: bool = True) -> None:
+    async def set_enable(self, *, enable: bool = False, response_expected: bool = True) -> None:
         """
         Enables the laser of the LIDAR if set to *true*.
 
@@ -360,6 +369,7 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
 
     async def set_configuration(
         self,
+        *,
         acquisition_count: int = 128,
         enable_quick_termination: bool = False,
         threshold_value: int = 0,
@@ -430,7 +440,7 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
         )
 
     async def set_moving_average(
-        self, distance_average_length: int = 10, velocity_average_length: int = 10, response_expected: bool = True
+        self, *, distance_average_length: int = 10, velocity_average_length: int = 10, response_expected: bool = True
     ) -> None:
         """
         Sets the length of a `moving averaging <https://en.wikipedia.org/wiki/Moving_average>`__
@@ -460,7 +470,7 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
         distance_average_length, velocity_average_length = unpack_payload(payload, "B B")
         return GetMovingAverage(distance_average_length, velocity_average_length)
 
-    async def set_offset_calibration(self, offset: float | Decimal, response_expected: bool = True) -> None:
+    async def set_offset_calibration(self, *, offset: float | Decimal, response_expected: bool = True) -> None:
         """
         The offset is added to the measured distance.
         It is saved in non-volatile memory, you only have to set it once.
@@ -495,7 +505,7 @@ class BrickletLaserRangeFinderV2(BrickletWithMCU):  # pylint: disable=too-many-p
         return CENTI_METER.to_si(unpack_payload(payload, "h"))
 
     async def set_distance_led_config(
-        self, config: DistanceLEDConfig | int = DistanceLEDConfig.SHOW_DISTANCE, response_expected: bool = True
+        self, *, config: DistanceLEDConfig | int = DistanceLEDConfig.SHOW_DISTANCE, response_expected: bool = True
     ) -> None:
         """
         Configures the distance LED to be either turned off, turned on, blink in

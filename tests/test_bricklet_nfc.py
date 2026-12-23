@@ -23,7 +23,7 @@ from tinkerforge_async.bricklet_nfc import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import UID, Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import UID, Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletNFC
 FunctionID = BrickletNFC.FunctionID
@@ -67,8 +67,14 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {
 }
 
 CALLS: list[Call] = [
-    Call("set_mode", FunctionID.SET_MODE, (DEVICE.Mode.SIMPLE,), sent=("B", (4,))),
-    Call("set_mode", FunctionID.SET_MODE, (DEVICE.Mode.SIMPLE, False), sent=("B", (4,)), response_expected=False),
+    Call("set_mode", FunctionID.SET_MODE, {"mode": DEVICE.Mode.SIMPLE}, sent=("B", (4,))),
+    Call(
+        "set_mode",
+        FunctionID.SET_MODE,
+        {"mode": DEVICE.Mode.SIMPLE, "response_expected": False},
+        sent=("B", (4,)),
+        response_expected=False,
+    ),
     Call("get_mode", FunctionID.GET_MODE, (), reply=("B", (4,)), result=DEVICE.Mode.SIMPLE),
     Call("reader_request_tag_id", FunctionID.READER_REQUEST_TAG_ID, ()),
     Call("reader_request_tag_id", FunctionID.READER_REQUEST_TAG_ID, (False,), response_expected=False),
@@ -226,13 +232,13 @@ CALLS: list[Call] = [
     Call(
         "set_detection_led_config",
         FunctionID.SET_DETECTION_LED_CONFIG,
-        (DEVICE.DetectionLEDConfig.SHOW_DETECTION,),
+        {"config": DEVICE.DetectionLEDConfig.SHOW_DETECTION},
         sent=("B", (3,)),
     ),
     Call(
         "set_detection_led_config",
         FunctionID.SET_DETECTION_LED_CONFIG,
-        (DEVICE.DetectionLEDConfig.SHOW_DETECTION, False),
+        {"config": DEVICE.DetectionLEDConfig.SHOW_DETECTION, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -243,11 +249,11 @@ CALLS: list[Call] = [
         reply=("B", (3,)),
         result=DEVICE.DetectionLEDConfig.SHOW_DETECTION,
     ),
-    Call("set_maximum_timeout", FunctionID.SET_MAXIMUM_TIMEOUT, (Decimal("0.003"),), sent=("H", (3,))),
+    Call("set_maximum_timeout", FunctionID.SET_MAXIMUM_TIMEOUT, {"timeout": Decimal("0.003")}, sent=("H", (3,))),
     Call(
         "set_maximum_timeout",
         FunctionID.SET_MAXIMUM_TIMEOUT,
-        (Decimal("0.003"), False),
+        {"timeout": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -255,7 +261,7 @@ CALLS: list[Call] = [
     Call(
         "simple_get_tag_id_low_level",
         FunctionID.SIMPLE_GET_TAG_ID_LOW_LEVEL,
-        (3,),
+        {"index": 3},
         sent=("B", (3,)),
         reply=("B B 10B I", (6, 4, [i % 256 for i in range(10)], 6)),
         result=SimpleGetTagID(DEVICE.TagType.PHONE, 4, tuple(i % 256 for i in range(10)), Decimal("0.006")),
@@ -263,13 +269,13 @@ CALLS: list[Call] = [
     Call(
         "cardemu_set_tag_id",
         FunctionID.CARDEMU_SET_TAG_ID,
-        (3, [i % 256 for i in range(7)]),
+        {"tag_id_length": 3, "tag_id_data": [i % 256 for i in range(7)]},
         sent=("B 7B", (3, [i % 256 for i in range(7)])),
     ),
     Call(
         "cardemu_set_tag_id",
         FunctionID.CARDEMU_SET_TAG_ID,
-        (3, [i % 256 for i in range(7)], False),
+        {"tag_id_length": 3, "tag_id_data": [i % 256 for i in range(7)], "response_expected": False},
         sent=("B 7B", (3, [i % 256 for i in range(7)])),
         response_expected=False,
     ),
@@ -283,13 +289,13 @@ CALLS: list[Call] = [
     Call(
         "set_simple_tag_seen_callback_configuration",
         FunctionID.SET_SIMPLE_TAG_SEEN_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_simple_tag_seen_callback_configuration",
         FunctionID.SET_SIMPLE_TAG_SEEN_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -302,8 +308,8 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_mode", (12345,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_mode", {"mode": 12345}),
     ("reader_write_ndef_low_level", (8193, 3, [i % 256 for i in range(60)])),
     ("reader_write_ndef_low_level", (3, 65536, [i % 256 for i in range(60)])),
     ("reader_write_ndef_low_level", (3, 3, ([i % 256 for i in range(60)])[:-1])),
@@ -328,12 +334,12 @@ REJECTED: list[tuple[str, tuple[Any, ...]]] = [
     ("p2p_write_ndef_low_level", (3, 3, ([i % 256 for i in range(60)])[:-1])),
     ("p2p_write_ndef", ([1] * 65536,)),
     ("p2p_start_transfer", (12345,)),
-    ("set_detection_led_config", (12345,)),
-    ("set_maximum_timeout", (Decimal("65.536"),)),
-    ("simple_get_tag_id_low_level", (8,)),
-    ("cardemu_set_tag_id", (8, [i % 256 for i in range(7)])),
-    ("cardemu_set_tag_id", (3, ([i % 256 for i in range(7)])[:-1])),
-    ("set_simple_tag_seen_callback_configuration", (Decimal("4294967.296"),)),
+    ("set_detection_led_config", {"config": 12345}),
+    ("set_maximum_timeout", {"timeout": Decimal("65.536")}),
+    ("simple_get_tag_id_low_level", {"index": 8}),
+    ("cardemu_set_tag_id", {"tag_id_length": 8, "tag_id_data": [i % 256 for i in range(7)]}),
+    ("cardemu_set_tag_id", {"tag_id_length": 3, "tag_id_data": ([i % 256 for i in range(7)])[:-1]}),
+    ("set_simple_tag_seen_callback_configuration", {"period": Decimal("4294967.296")}),
 ]
 
 
@@ -462,7 +468,7 @@ def test_simple_get_tag_id_transfers_the_stream(device: BrickletNFC, connection:
     data = [i % 256 for i in range(3)]
     for offset in range(0, 1, 10):
         connection.reply(FunctionID.SIMPLE_GET_TAG_ID_LOW_LEVEL, "B B 10B I", *(6, 3, chunk(data, offset, 10, 0), 6))
-    result = run(device.simple_get_tag_id(*(3,)))
+    result = run(device.simple_get_tag_id(index=3))
     assert connection.requests == [request(FunctionID.SIMPLE_GET_TAG_ID_LOW_LEVEL, "B", *(3,))] * 1
     assert result.tag_id == bytes([i % 256 for i in range(3)])
 

@@ -124,8 +124,9 @@ class BrickHAT(BrickletWithMCU):  # pylint: disable=too-many-public-methods,too-
         self.api_version = (2, 0, 2)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -139,18 +140,25 @@ class BrickHAT(BrickletWithMCU):  # pylint: disable=too-many-public-methods,too-
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
-    async def set_sleep_mode(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_sleep_mode(  # pylint: disable=too-many-arguments
         self,
+        *,
         power_off_delay: float | Decimal,
         power_off_duration: float | Decimal,
         raspberry_pi_off: bool,
@@ -224,7 +232,7 @@ class BrickHAT(BrickletWithMCU):  # pylint: disable=too-many-public-methods,too-
             enable_sleep_indicator,
         )
 
-    async def set_bricklet_power(self, bricklet_power: bool = True, response_expected: bool = True) -> None:
+    async def set_bricklet_power(self, *, bricklet_power: bool = True, response_expected: bool = True) -> None:
         """
         Set to true/false to turn the power supply of the connected Bricklets on/off.
         """
@@ -270,7 +278,7 @@ class BrickHAT(BrickletWithMCU):  # pylint: disable=too-many-public-methods,too-
         return GetVoltages(MILLI_VOLT.to_si(voltage_usb), MILLI_VOLT.to_si(voltage_dc))
 
     async def set_voltages_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.VOLTAGES`
@@ -303,7 +311,7 @@ class BrickHAT(BrickletWithMCU):  # pylint: disable=too-many-public-methods,too-
         period, value_has_to_change = unpack_payload(payload, "I !")
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
-    async def set_rtc_driver(self, rtc_driver: RTCDriver | int, response_expected: bool = True) -> None:
+    async def set_rtc_driver(self, *, rtc_driver: RTCDriver | int, response_expected: bool = True) -> None:
         """
         Configures the RTC driver that is given to the Raspberry Pi to be used.
         Currently there are two different RTCs used:

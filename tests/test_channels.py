@@ -3,6 +3,7 @@
 # pylint: disable=protected-access
 
 import asyncio
+import inspect
 from collections.abc import Callable, Coroutine
 from decimal import Decimal
 from enum import Enum
@@ -53,11 +54,12 @@ def test_the_tables_are_used_by_all_the_devices_with_sids() -> None:
 
 @pytest.mark.parametrize("device_class", DEVICES, ids=lambda cls: cls.__name__)
 def test_table_is_consistent_with_the_device(device_class: RegisteredDevice) -> None:
-    """All methods and callbacks, that the table refers to, exist."""
+    """All methods and callbacks, that the table refers to, exist. The methods take the argument of the channel."""
     sids = [channel.sid for channel in device_class.CHANNELS]
     assert len(set(sids)) == len(sids)
     for channel in device_class.CHANNELS:
-        assert channel.getter is None or callable(getattr(device_class, channel.getter))
+        if channel.getter is not None:
+            inspect.signature(getattr(device_class, channel.getter)).bind(device_class, **channel.arguments)
         for callback_id in channel.callbacks:
             assert callback_id in device_class.CALLBACK_FORMATS
         if channel.configuration is not None:
@@ -69,7 +71,7 @@ def test_table_is_consistent_with_the_device(device_class: RegisteredDevice) -> 
                     f"get_{channel.configuration.name}_callback_configuration",
                 ]
             ):
-                assert callable(getattr(device_class, name)), name
+                inspect.signature(getattr(device_class, name)).bind_partial(device_class, **channel.arguments)
 
 
 @pytest.mark.parametrize("device_class", DEVICES, ids=lambda cls: cls.__name__)
@@ -92,7 +94,7 @@ class Toy(Device):
     CHANNELS = (
         Channel(0, "get_split", (Callback.VALUE,), ChannelConfiguration("split", split=True, default=5)),
         Channel(1, "get_combined", (), ChannelConfiguration("combined")),
-        Channel(2, "get_indexed", (), ChannelConfiguration("indexed"), index=7),
+        Channel(2, "get_indexed", (), ChannelConfiguration("indexed"), index=7, index_name="output"),
         Channel(3, "get_plain", (), ChannelConfiguration("plain", thresholds=False, wrap_advanced=True)),
         Channel(4, None, ()),
         Channel(5, "get_unconfigurable", ()),
@@ -100,14 +102,14 @@ class Toy(Device):
 
     def __init__(self) -> None:
         super().__init__("Toy", 1, Mock())
-        self.calls: list[tuple[str, tuple[Any, ...]]] = []
+        self.calls: list[tuple[str, dict[str, Any]]] = []
 
     def __getattr__(self, name: str) -> Callable[..., Coroutine[Any, Any, Any]]:
         if name.startswith("_"):
             raise AttributeError(name)
 
-        async def record(*args: Any) -> Any:
-            self.calls.append((name, args))
+        async def record(**arguments: Any) -> Any:
+            self.calls.append((name, arguments))
             if name == "get_plain_callback_configuration":
                 return SimpleCallbackConfiguration(Decimal(3), True)
             if name.endswith("_callback_configuration"):
@@ -136,49 +138,105 @@ def test_sid_to_callback_of_a_class_without_table_is_untouched() -> None:
 def test_get_value_calls_the_getter_with_the_index() -> None:
     """The getter is called, with the index if there is one. Channels without a getter are rejected."""
     toy = Toy()
-    assert asyncio.run(toy._get_value(0)) == "get_split"
-    assert asyncio.run(toy._get_value(2)) == "get_indexed"
-    assert toy.calls == [("get_split", ()), ("get_indexed", (7,))]
+    assert asyncio.run(toy._get_value(sid=0)) == "get_split"
+    assert asyncio.run(toy._get_value(sid=2)) == "get_indexed"
+    assert toy.calls == [("get_split", {}), ("get_indexed", {"output": 7})]
     with pytest.raises(InvalidSidError):
-        asyncio.run(toy._get_value(4))
+        asyncio.run(toy._get_value(sid=4))
     with pytest.raises(InvalidSidError):
-        asyncio.run(toy._get_value(6))
+        asyncio.run(toy._get_value(sid=6))
 
 
 def test_split_configuration_sets_period_and_threshold_with_the_default() -> None:
     """The default of the channel is used for a missing minimum and maximum."""
     toy = Toy()
-    asyncio.run(toy._set_callback_configuration(0, 2, False, ThresholdOption.INSIDE, None, 9, False))
+    asyncio.run(
+        toy._set_callback_configuration(
+            sid=0,
+            period=2,
+            value_has_to_change=False,
+            option=ThresholdOption.INSIDE,
+            minimum=None,
+            maximum=9,
+            response_expected=False,
+        )
+    )
     assert toy.calls == [
-        ("set_split_callback_period", (2, False)),
-        ("set_split_callback_threshold", (ThresholdOption.INSIDE, 5, 9, False)),
+        ("set_split_callback_period", {"period": 2, "response_expected": False}),
+        (
+            "set_split_callback_threshold",
+            {"option": ThresholdOption.INSIDE, "minimum": 5, "maximum": 9, "response_expected": False},
+        ),
     ]
 
 
 def test_combined_and_indexed_configuration() -> None:
-    """A combined configuration is set by one call. The index is the first argument."""
+    """A combined configuration is set by one call. The index is passed by its name."""
     toy = Toy()
-    asyncio.run(toy._set_callback_configuration(1, 2, True, ThresholdOption.INSIDE, 3, 4, True))
-    asyncio.run(toy._set_callback_configuration(2, 2, True))
+    asyncio.run(
+        toy._set_callback_configuration(
+            sid=1,
+            period=2,
+            value_has_to_change=True,
+            option=ThresholdOption.INSIDE,
+            minimum=3,
+            maximum=4,
+            response_expected=True,
+        )
+    )
+    asyncio.run(toy._set_callback_configuration(sid=2, period=2, value_has_to_change=True))
     assert toy.calls == [
-        ("set_combined_callback_configuration", (2, True, ThresholdOption.INSIDE, 3, 4, True)),
-        ("set_indexed_callback_configuration", (7, 2, True, ThresholdOption.OFF, 0, 0, True)),
+        (
+            "set_combined_callback_configuration",
+            {
+                "period": 2,
+                "value_has_to_change": True,
+                "option": ThresholdOption.INSIDE,
+                "minimum": 3,
+                "maximum": 4,
+                "response_expected": True,
+            },
+        ),
+        (
+            "set_indexed_callback_configuration",
+            {
+                "output": 7,
+                "period": 2,
+                "value_has_to_change": True,
+                "option": ThresholdOption.OFF,
+                "minimum": 0,
+                "maximum": 0,
+                "response_expected": True,
+            },
+        ),
     ]
 
 
 def test_configuration_without_thresholds_ignores_them() -> None:
     """Only the period and value_has_to_change are set. The result has no thresholds."""
     toy = Toy()
-    asyncio.run(toy._set_callback_configuration(3, 2, True, ThresholdOption.INSIDE, 3, 4, False))
-    assert toy.calls == [("set_plain_callback_configuration", (2, True, False))]
-    result = asyncio.run(toy._get_callback_configuration(3))
+    asyncio.run(
+        toy._set_callback_configuration(
+            sid=3,
+            period=2,
+            value_has_to_change=True,
+            option=ThresholdOption.INSIDE,
+            minimum=3,
+            maximum=4,
+            response_expected=False,
+        )
+    )
+    assert toy.calls == [
+        ("set_plain_callback_configuration", {"period": 2, "value_has_to_change": True, "response_expected": False})
+    ]
+    result = asyncio.run(toy._get_callback_configuration(sid=3))
     assert result == AdvancedCallbackConfiguration(Decimal(3), True, None, None, None)
 
 
 def test_split_configuration_is_returned_as_advanced_configuration() -> None:
     """The period and threshold of old devices are combined. They have no value_has_to_change option."""
     toy = Toy()
-    result = asyncio.run(toy._get_callback_configuration(0))
+    result = asyncio.run(toy._get_callback_configuration(sid=0))
     assert result == AdvancedCallbackConfiguration(Decimal(2), True, ThresholdOption.OFF, Decimal(0), Decimal(0))
 
 
@@ -187,17 +245,19 @@ def test_channels_without_configuration_are_rejected(sid: int) -> None:
     """Only channels with a configuration can be configured."""
     toy = Toy()
     with pytest.raises(InvalidSidError):
-        asyncio.run(toy._set_callback_configuration(sid))
+        asyncio.run(toy._set_callback_configuration(sid=sid))
     with pytest.raises(InvalidSidError):
-        asyncio.run(toy._get_callback_configuration(sid))
+        asyncio.run(toy._get_callback_configuration(sid=sid))
 
 
 async def configure_and_read_back(
     device: Device, sid: int
 ) -> AdvancedCallbackConfiguration | SimpleCallbackConfiguration:
     """Configure a channel and read the configuration back. Typed as `Device`, like code that handles any device."""
-    await device.set_callback_configuration(sid, 2, True, ThresholdOption.INSIDE, 3, 4)
-    return await device.get_callback_configuration(sid)
+    await device.set_callback_configuration(
+        sid=sid, period=2, value_has_to_change=True, option=ThresholdOption.INSIDE, minimum=3, maximum=4
+    )
+    return await device.get_callback_configuration(sid=sid)
 
 
 def test_the_public_methods_of_device_use_the_table() -> None:
@@ -205,8 +265,18 @@ def test_the_public_methods_of_device_use_the_table() -> None:
     toy = Toy()
     result = asyncio.run(configure_and_read_back(toy, 1))
     assert toy.calls == [
-        ("set_combined_callback_configuration", (2, True, ThresholdOption.INSIDE, 3, 4, True)),
-        ("get_combined_callback_configuration", ()),
+        (
+            "set_combined_callback_configuration",
+            {
+                "period": 2,
+                "value_has_to_change": True,
+                "option": ThresholdOption.INSIDE,
+                "minimum": 3,
+                "maximum": 4,
+                "response_expected": True,
+            },
+        ),
+        ("get_combined_callback_configuration", {}),
     ]
     assert result == AdvancedCallbackConfiguration(Decimal(1), False, ThresholdOption.OFF, Decimal(0), Decimal(0))
 
@@ -216,7 +286,7 @@ def test_the_public_methods_of_device_reject_invalid_sids(sid: int) -> None:
     """A sid without a callback configuration or without a channel raises an InvalidSidError."""
     toy = Toy()
     with pytest.raises(InvalidSidError):
-        asyncio.run(toy.set_callback_configuration(sid))
+        asyncio.run(toy.set_callback_configuration(sid=sid))
     with pytest.raises(InvalidSidError):
-        asyncio.run(toy.get_callback_configuration(sid))
+        asyncio.run(toy.get_callback_configuration(sid=sid))
     assert not toy.calls
