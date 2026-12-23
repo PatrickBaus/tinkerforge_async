@@ -162,13 +162,13 @@
 | tinkerforge\_async/bricklet\_voltage\_current\_v2.py             |      155 |        0 |        4 |        0 |     100% |           |
 | tinkerforge\_async/bricklet\_xmc1400\_breakout.py                |      121 |        0 |        2 |        0 |     100% |           |
 | tinkerforge\_async/device\_factory.py                            |      322 |        0 |        2 |        0 |     100% |           |
-| tinkerforge\_async/devices.py                                    |      435 |        0 |       34 |        0 |     100% |           |
+| tinkerforge\_async/devices.py                                    |      436 |        0 |       34 |        0 |     100% |           |
 | tinkerforge\_async/helper.py                                     |       49 |        0 |       16 |        0 |     100% |           |
 | tinkerforge\_async/ip\_connection.py                             |      391 |        0 |       84 |        0 |     100% |           |
 | tinkerforge\_async/ip\_connection\_helper.py                     |       85 |        0 |       48 |        0 |     100% |           |
 | tinkerforge\_async/quantities.py                                 |       27 |        0 |        0 |        0 |     100% |           |
 | tinkerforge\_async/streams.py                                    |       76 |        0 |       34 |        0 |     100% |           |
-| **TOTAL**                                                        | **22551** |    **0** | **1364** |    **0** | **100%** |           |
+| **TOTAL**                                                        | **22552** |    **0** | **1364** |    **0** | **100%** |           |
 
 
 ## Setup coverage badge
