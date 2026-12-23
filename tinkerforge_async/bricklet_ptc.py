@@ -171,12 +171,13 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
             f"(uid={self.uid}, ipcon={self.ipcon!r}, sensor_type={self.sensor_type})"
         )
 
-    async def get_value(self, sid: int) -> Decimal | bool:
-        return cast(Decimal | bool, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal | bool:
+        return cast(Decimal | bool, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -187,13 +188,19 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
     ) -> None:
         # The sensor connected callback (sid 2) cannot be configured.
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         # The sensor connected callback (sid 2) cannot be configured.
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_temperature(self) -> Decimal:
         """
@@ -227,7 +234,7 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
         )
         return self.__value_to_si_resistance(unpack_payload(payload, "i"))
 
-    async def set_temperature_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_temperature_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period in s with which the :cb:`Temperature` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -256,7 +263,7 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_resistance_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_resistance_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :cb:`Resistance` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -285,6 +292,7 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
 
     async def set_temperature_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = CELSIUS_ZERO,
         maximum: float | Decimal = CELSIUS_ZERO,
@@ -337,6 +345,7 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
 
     async def set_resistance_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = 0,
         maximum: float | Decimal = 0,
@@ -388,7 +397,7 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
         return BasicCallbackConfiguration(option, minimum, maximum)
 
     async def set_debounce_period(
-        self, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
     ) -> None:
         """
         Sets the period in s with which the threshold callback
@@ -425,7 +434,7 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
         return ms_to_seconds(unpack_payload(payload, "I"))
 
     async def set_noise_rejection_filter(
-        self, line_filter: LineFilter | int = LineFilter.FREQUENCY_50HZ, response_expected: bool = True
+        self, *, line_filter: LineFilter | int = LineFilter.FREQUENCY_50HZ, response_expected: bool = True
     ) -> None:
         """
         Sets the noise rejection filter to either 50Hz (0) or 60Hz (1).
@@ -467,7 +476,7 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_wire_mode(self, mode: WireMode | int = WireMode.WIRE_2, response_expected: bool = True) -> None:
+    async def set_wire_mode(self, *, mode: WireMode | int = WireMode.WIRE_2, response_expected: bool = True) -> None:
         """
         Sets the wire mode of the sensor. Possible values are 2, 3 and 4 which
         correspond to 2-, 3- and 4-wire sensors. The value has to match the jumper
@@ -493,7 +502,9 @@ class BrickletPtc(Device):  # pylint: disable=too-many-public-methods
         )
         return WireMode(unpack_payload(payload, "B"))
 
-    async def set_sensor_connected_callback_configuration(self, enabled: bool, response_expected: bool = True) -> None:
+    async def set_sensor_connected_callback_configuration(
+        self, *, enabled: bool, response_expected: bool = True
+    ) -> None:
         """
         If you enable this callback, the :cb:`Sensor Connected` callback is triggered
         every time a Pt sensor is connected/disconnected.

@@ -77,8 +77,8 @@ class BrickletMotionDetectorV2(BrickletWithMCU):
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> bool:
-        return cast(bool, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> bool:
+        return cast(bool, await self._get_value(sid=sid))
 
     async def get_motion_detected(self) -> bool:
         """
@@ -93,7 +93,7 @@ class BrickletMotionDetectorV2(BrickletWithMCU):
         )
         return bool(unpack_payload(payload, "B"))
 
-    async def set_sensitivity(self, sensitivity: int = 50, response_expected: bool = True) -> None:
+    async def set_sensitivity(self, *, sensitivity: int = 50, response_expected: bool = True) -> None:
         """
         Sets the sensitivity of the PIR sensor. At full
         sensitivity (100), the Bricklet can detect motion in a range of approximately 12m.
@@ -124,7 +124,7 @@ class BrickletMotionDetectorV2(BrickletWithMCU):
         return cast(int, unpack_payload(payload, "B"))
 
     async def set_indicator(
-        self, top_left: int = 0, top_right: int = 0, bottom: int = 0, response_expected: bool = True
+        self, *, top_left: int = 0, top_right: int = 0, bottom: int = 0, response_expected: bool = True
     ) -> None:
         """
         Sets the blue backlight of the fresnel lens. The backlight consists of three LEDs. The brightness of each LED

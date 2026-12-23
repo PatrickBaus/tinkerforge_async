@@ -130,15 +130,16 @@ class BrickletXMC1400Breakout(BrickletWithMCU):  # pylint: disable=too-many-publ
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -152,18 +153,25 @@ class BrickletXMC1400Breakout(BrickletWithMCU):  # pylint: disable=too-many-publ
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
-    async def set_gpio_config(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_gpio_config(  # pylint: disable=too-many-arguments
         self,
+        *,
         port: int,
         pin: int,
         mode: GPIOMode | int,
@@ -189,7 +197,7 @@ class BrickletXMC1400Breakout(BrickletWithMCU):  # pylint: disable=too-many-publ
             response_expected=response_expected,
         )
 
-    async def get_gpio_input(self, port: int, pin: int) -> bool:
+    async def get_gpio_input(self, *, port: int, pin: int) -> bool:
         """
         Example for a getter function. Returns the result of a
         XMC_GPIO_GetInput call for the given port/pin.
@@ -206,7 +214,7 @@ class BrickletXMC1400Breakout(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_adc_channel_config(self, channel: int, enable: bool, response_expected: bool = True) -> None:
+    async def set_adc_channel_config(self, *, channel: int, enable: bool, response_expected: bool = True) -> None:
         """
         Enables a ADC channel for the ADC driver example (adc.c/adc.h).
 
@@ -230,7 +238,7 @@ class BrickletXMC1400Breakout(BrickletWithMCU):  # pylint: disable=too-many-publ
             response_expected=response_expected,
         )
 
-    async def get_adc_channel_config(self, channel: int) -> bool:
+    async def get_adc_channel_config(self, *, channel: int) -> bool:
         """
         Returns the config for the given channel as set by :func:`set_adc_channel_config`.
         """
@@ -244,7 +252,7 @@ class BrickletXMC1400Breakout(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_adc_channel_value(self, channel: int) -> int:
+    async def get_adc_channel_value(self, *, channel: int) -> int:
         """
         Returns the 12-bit value of the given ADC channel of the ADC driver example.
         """
@@ -272,7 +280,7 @@ class BrickletXMC1400Breakout(BrickletWithMCU):  # pylint: disable=too-many-publ
         return tuple(unpack_payload(payload, "8H"))
 
     async def set_adc_values_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ADC_VALUES`
@@ -318,8 +326,9 @@ class BrickletXMC1400Breakout(BrickletWithMCU):  # pylint: disable=too-many-publ
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def set_count_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_count_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,

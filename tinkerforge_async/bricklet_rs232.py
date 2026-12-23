@@ -271,8 +271,9 @@ class BrickletRS232(Device):  # pylint: disable=too-many-public-methods,too-few-
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         baudrate: Baudrate | int = Baudrate.BAUDRATE_115200,
         parity: Parity | int = Parity.NONE,
         stopbits: Stopbits | int = Stopbits.STOPBITS_1,
@@ -322,7 +323,7 @@ class BrickletRS232(Device):  # pylint: disable=too-many-public-methods,too-few-
             SoftwareFlowcontrol(software_flowcontrol),
         )
 
-    async def set_break_condition(self, break_time: Duration, response_expected: bool = True) -> None:
+    async def set_break_condition(self, *, break_time: Duration, response_expected: bool = True) -> None:
         """
         Sets a break condition (the TX output is forced to a logic 0 state).
         The parameter sets the hold-time of the break condition.
@@ -341,7 +342,7 @@ class BrickletRS232(Device):  # pylint: disable=too-many-public-methods,too-few-
         )
 
     async def set_frame_readable_callback_configuration(
-        self, frame_size: int = 0, response_expected: bool = True
+        self, *, frame_size: int = 0, response_expected: bool = True
     ) -> None:
         """
         Configures the :attr:`CallbackID.FRAME_READABLE` callback. The frame size is the number of bytes, that have to

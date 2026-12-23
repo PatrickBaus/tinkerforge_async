@@ -16,7 +16,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletEnergyMonitor
 FunctionID = BrickletEnergyMonitor.FunctionID
@@ -69,11 +69,16 @@ CALLS: list[Call] = [
         reply=("! !", (True, True)),
         result=GetTransformerStatus(True, True),
     ),
-    Call("set_transformer_calibration", FunctionID.SET_TRANSFORMER_CALIBRATION, (3, 3, 0), sent=("H H h", (3, 3, 0))),
     Call(
         "set_transformer_calibration",
         FunctionID.SET_TRANSFORMER_CALIBRATION,
-        (3, 3, 0, False),
+        {"voltage_ratio": 3, "current_ratio": 3, "phase_shift": 0},
+        sent=("H H h", (3, 3, 0)),
+    ),
+    Call(
+        "set_transformer_calibration",
+        FunctionID.SET_TRANSFORMER_CALIBRATION,
+        {"voltage_ratio": 3, "current_ratio": 3, "phase_shift": 0, "response_expected": False},
         sent=("H H h", (3, 3, 0)),
         response_expected=False,
     ),
@@ -89,13 +94,13 @@ CALLS: list[Call] = [
     Call(
         "set_energy_data_callback_configuration",
         FunctionID.SET_ENERGY_DATA_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_energy_data_callback_configuration",
         FunctionID.SET_ENERGY_DATA_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -109,25 +114,25 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_ENERGY_DATA_CALLBACK_CONFIGURATION,
-        (0, 1, True),
+        {"sid": 0, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_ENERGY_DATA_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_transformer_calibration", (65536, 3, 0)),
-    ("set_transformer_calibration", (3, 65536, 0)),
-    ("set_transformer_calibration", (3, 3, 1)),
-    ("set_energy_data_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_transformer_calibration", {"voltage_ratio": 65536, "current_ratio": 3, "phase_shift": 0}),
+    ("set_transformer_calibration", {"voltage_ratio": 3, "current_ratio": 65536, "phase_shift": 0}),
+    ("set_transformer_calibration", {"voltage_ratio": 3, "current_ratio": 3, "phase_shift": 1}),
+    ("set_energy_data_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

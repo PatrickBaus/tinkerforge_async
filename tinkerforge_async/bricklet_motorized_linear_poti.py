@@ -105,15 +105,16 @@ class BrickletMotorizedLinearPoti(BrickletWithMCU):  # pylint: disable=too-many-
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -127,15 +128,21 @@ class BrickletMotorizedLinearPoti(BrickletWithMCU):  # pylint: disable=too-many-
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_position(self) -> int:
         """
@@ -147,8 +154,9 @@ class BrickletMotorizedLinearPoti(BrickletWithMCU):  # pylint: disable=too-many-
         )
         return cast(int, unpack_payload(payload, "H"))
 
-    async def set_position_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_position_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -213,7 +221,7 @@ class BrickletMotorizedLinearPoti(BrickletWithMCU):  # pylint: disable=too-many-
         )
 
     async def set_motor_position(
-        self, position: int, drive_mode: DriveMode | int, hold_position: bool, response_expected: bool = True
+        self, *, position: int, drive_mode: DriveMode | int, hold_position: bool, response_expected: bool = True
     ) -> None:
         """
         Sets the position of the potentiometer. The motorized potentiometer will
@@ -269,7 +277,7 @@ class BrickletMotorizedLinearPoti(BrickletWithMCU):  # pylint: disable=too-many-
         )
 
     async def set_position_reached_callback_configuration(
-        self, enabled: bool = True, response_expected: bool = True
+        self, *, enabled: bool = True, response_expected: bool = True
     ) -> None:
         """
         Enables/Disables :attr:`CallbackID.POSITION_REACHED` callback.

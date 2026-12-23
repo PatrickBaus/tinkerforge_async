@@ -13,7 +13,7 @@ from tinkerforge_async.bricklet_industrial_digital_in_4 import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletIndustrialDigitalIn4
 FunctionID = BrickletIndustrialDigitalIn4.FunctionID
@@ -37,11 +37,13 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {"INTERRUPT": 9}
 
 CALLS: list[Call] = [
     Call("get_value", FunctionID.GET_VALUE, (), reply=("H", (3,)), result=3),
-    Call("set_group", FunctionID.SET_GROUP, (("abcdefgh" * 4)[:4],), sent=("4c", (list(("abcdefgh" * 4)[:4]),))),
+    Call(
+        "set_group", FunctionID.SET_GROUP, {"group": ("abcdefgh" * 4)[:4]}, sent=("4c", (list(("abcdefgh" * 4)[:4]),))
+    ),
     Call(
         "set_group",
         FunctionID.SET_GROUP,
-        (("abcdefgh" * 4)[:4], False),
+        {"group": ("abcdefgh" * 4)[:4], "response_expected": False},
         sent=("4c", (list(("abcdefgh" * 4)[:4]),)),
         response_expected=False,
     ),
@@ -53,51 +55,72 @@ CALLS: list[Call] = [
         result=tuple(("abcdefgh" * 4)[:4]),
     ),
     Call("get_available_for_group", FunctionID.GET_AVAILABLE_FOR_GROUP, (), reply=("B", (3,)), result=3),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("set_interrupt", FunctionID.SET_INTERRUPT, (3,), sent=("H", (3,))),
-    Call("set_interrupt", FunctionID.SET_INTERRUPT, (3, False), sent=("H", (3,)), response_expected=False),
+    Call("set_interrupt", FunctionID.SET_INTERRUPT, {"interrupt_mask": 3}, sent=("H", (3,))),
+    Call(
+        "set_interrupt",
+        FunctionID.SET_INTERRUPT,
+        {"interrupt_mask": 3, "response_expected": False},
+        sent=("H", (3,)),
+        response_expected=False,
+    ),
     Call("get_interrupt", FunctionID.GET_INTERRUPT, (), reply=("H", (3,)), result=3),
-    Call("get_edge_count", FunctionID.GET_EDGE_COUNT, (3, True), sent=("B !", (3, True)), reply=("I", (3,)), result=3),
+    Call(
+        "get_edge_count",
+        FunctionID.GET_EDGE_COUNT,
+        {"pin": 3, "reset_counter": True},
+        sent=("B !", (3, True)),
+        reply=("I", (3,)),
+        result=3,
+    ),
     Call(
         "set_edge_count_config",
         FunctionID.SET_EDGE_COUNT_CONFIG,
-        (3, DEVICE.EdgeType.BOTH, Decimal("0.003")),
+        {"selection_mask": 3, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003")},
         sent=("H B B", (3, 2, 3)),
     ),
     Call(
         "set_edge_count_config",
         FunctionID.SET_EDGE_COUNT_CONFIG,
-        (3, DEVICE.EdgeType.BOTH, Decimal("0.003"), False),
+        {
+            "selection_mask": 3,
+            "edge_type": DEVICE.EdgeType.BOTH,
+            "debounce": Decimal("0.003"),
+            "response_expected": False,
+        },
         sent=("H B B", (3, 2, 3)),
         response_expected=False,
     ),
     Call(
         "get_edge_count_config",
         FunctionID.GET_EDGE_COUNT_CONFIG,
-        (3,),
+        {"pin": 3},
         sent=("B", (3,)),
         reply=("B B", (2, 4)),
         result=GetEdgeCountConfig(DEVICE.EdgeType.BOTH, Decimal("0.004")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_group", ((("abcdefgh" * 4)[:4])[:-1],)),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_interrupt", (65536,)),
-    ("get_edge_count", (4, True)),
-    ("set_edge_count_config", (65536, DEVICE.EdgeType.BOTH, Decimal("0.003"))),
-    ("set_edge_count_config", (3, 12345, Decimal("0.003"))),
-    ("set_edge_count_config", (3, DEVICE.EdgeType.BOTH, Decimal("0.256"))),
-    ("get_edge_count_config", (256,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_group", {"group": (("abcdefgh" * 4)[:4])[:-1]}),
+    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_interrupt", {"interrupt_mask": 65536}),
+    ("get_edge_count", {"pin": 4, "reset_counter": True}),
+    (
+        "set_edge_count_config",
+        {"selection_mask": 65536, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003")},
+    ),
+    ("set_edge_count_config", {"selection_mask": 3, "edge_type": 12345, "debounce": Decimal("0.003")}),
+    ("set_edge_count_config", {"selection_mask": 3, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.256")}),
+    ("get_edge_count_config", {"pin": 256}),
 ]
 
 

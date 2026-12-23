@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletLoadCellV2
 FunctionID = BrickletLoadCellV2.FunctionID
@@ -37,13 +37,26 @@ CALLS: list[Call] = [
     Call(
         "set_weight_callback_configuration",
         FunctionID.SET_WEIGHT_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("0.003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_weight_callback_configuration",
         FunctionID.SET_WEIGHT_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("0.003"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+            "response_expected": False,
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -56,16 +69,25 @@ CALLS: list[Call] = [
             Decimal("0.003"), True, Threshold.OUTSIDE, Decimal("0.006"), Decimal("0.007")
         ),
     ),
-    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, (3,), sent=("H", (3,))),
-    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, (3, False), sent=("H", (3,)), response_expected=False),
+    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, {"average": 3}, sent=("H", (3,))),
+    Call(
+        "set_moving_average",
+        FunctionID.SET_MOVING_AVERAGE,
+        {"average": 3, "response_expected": False},
+        sent=("H", (3,)),
+        response_expected=False,
+    ),
     Call("get_moving_average", FunctionID.GET_MOVING_AVERAGE, (), reply=("H", (3,)), result=3),
     Call(
-        "set_info_led_config", FunctionID.SET_INFO_LED_CONFIG, (DEVICE.InfoLEDConfig.SHOW_HEARTBEAT,), sent=("B", (2,))
+        "set_info_led_config",
+        FunctionID.SET_INFO_LED_CONFIG,
+        {"config": DEVICE.InfoLEDConfig.SHOW_HEARTBEAT},
+        sent=("B", (2,)),
     ),
     Call(
         "set_info_led_config",
         FunctionID.SET_INFO_LED_CONFIG,
-        (DEVICE.InfoLEDConfig.SHOW_HEARTBEAT, False),
+        {"config": DEVICE.InfoLEDConfig.SHOW_HEARTBEAT, "response_expected": False},
         sent=("B", (2,)),
         response_expected=False,
     ),
@@ -83,13 +105,13 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.Rate.RATE_80HZ, DEVICE.Gain.GAIN_32X),
+        {"rate": DEVICE.Rate.RATE_80HZ, "gain": DEVICE.Gain.GAIN_32X},
         sent=("B B", (1, 2)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.Rate.RATE_80HZ, DEVICE.Gain.GAIN_32X, False),
+        {"rate": DEVICE.Rate.RATE_80HZ, "gain": DEVICE.Gain.GAIN_32X, "response_expected": False},
         sent=("B B", (1, 2)),
         response_expected=False,
     ),
@@ -100,35 +122,78 @@ CALLS: list[Call] = [
         reply=("B B", (1, 2)),
         result=GetConfiguration(DEVICE.Rate.RATE_80HZ, DEVICE.Gain.GAIN_32X),
     ),
-    Call("get_value", FunctionID.GET_WEIGHT, (0,), reply=("i", (3,)), result=Decimal("0.003")),
+    Call("get_value", FunctionID.GET_WEIGHT, {"sid": 0}, reply=("i", (3,)), result=Decimal("0.003")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_WEIGHT_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.004"),
+        },
         sent=("I ! c i i", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_WEIGHT_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c i i", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_weight_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.003"), Decimal("0.003"))),
-    ("set_weight_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.003"), Decimal("0.003"))),
-    ("set_weight_callback_configuration", (Decimal("0.003"), True, "o", Decimal("2147483.648"), Decimal("0.003"))),
-    ("set_weight_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("2147483.648"))),
-    ("set_moving_average", (101,)),
-    ("set_info_led_config", (12345,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_weight_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_weight_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_weight_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("2147483.648"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_weight_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("2147483.648"),
+        },
+    ),
+    ("set_moving_average", {"average": 101}),
+    ("set_info_led_config", {"config": 12345}),
     ("calibrate", (Decimal("4294967.296"),)),
-    ("set_configuration", (12345, DEVICE.Gain.GAIN_32X)),
-    ("set_configuration", (DEVICE.Rate.RATE_80HZ, 12345)),
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+    ("set_configuration", {"rate": 12345, "gain": DEVICE.Gain.GAIN_32X}),
+    ("set_configuration", {"rate": DEVICE.Rate.RATE_80HZ, "gain": 12345}),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

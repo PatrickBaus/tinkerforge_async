@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_oled_128x64_v2 import BrickletOLED128x64V2, GetD
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletOLED128x64V2
 FunctionID = BrickletOLED128x64V2.FunctionID
@@ -55,13 +55,13 @@ CALLS: list[Call] = [
     Call(
         "set_display_configuration",
         FunctionID.SET_DISPLAY_CONFIGURATION,
-        (3, True, True),
+        {"contrast": 3, "invert": True, "automatic_draw": True},
         sent=("B ! !", (3, True, True)),
     ),
     Call(
         "set_display_configuration",
         FunctionID.SET_DISPLAY_CONFIGURATION,
-        (3, True, True, False),
+        {"contrast": 3, "invert": True, "automatic_draw": True, "response_expected": False},
         sent=("B ! !", (3, True, True)),
         response_expected=False,
     ),
@@ -98,7 +98,7 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write_pixels_low_level", (128, 3, 3, 3, 3, 3, [i % 2 == 0 for i in range(448)])),
     ("write_pixels_low_level", (3, 64, 3, 3, 3, 3, [i % 2 == 0 for i in range(448)])),
     ("write_pixels_low_level", (3, 3, 128, 3, 3, 3, [i % 2 == 0 for i in range(448)])),
@@ -111,7 +111,7 @@ REJECTED: list[tuple[str, tuple[Any, ...]]] = [
     ("read_pixels_low_level", (3, 64, 3, 3)),
     ("read_pixels_low_level", (3, 3, 128, 3)),
     ("read_pixels_low_level", (3, 3, 3, 64)),
-    ("set_display_configuration", (256, True, True)),
+    ("set_display_configuration", {"contrast": 256, "invert": True, "automatic_draw": True}),
     ("write_line", (8, 3, "abc")),
     ("write_line", (3, 22, "abc")),
     ("write_line", (3, 3, "aaaaaaaaaaaaaaaaaaaaaaa")),

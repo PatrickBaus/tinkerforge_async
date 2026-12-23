@@ -250,7 +250,7 @@ class BrickletOutdoorWeather(BrickletWithMCU):  # pylint: disable=too-many-publi
             data, _ = await read_stream(read_chunk, name="identifiers", chunk_size=60)
         return bytes(data)
 
-    async def get_station_data(self, identifier: int) -> GetStationData:
+    async def get_station_data(self, *, identifier: int) -> GetStationData:
         """
         Returns the last received data for a station with the given identifier.
         Call :func:`get_station_identifiers` for a list of all available identifiers.
@@ -291,7 +291,7 @@ class BrickletOutdoorWeather(BrickletWithMCU):  # pylint: disable=too-many-publi
             SECOND.to_si(last_change),
         )
 
-    async def get_sensor_data(self, identifier: int) -> GetSensorData:
+    async def get_sensor_data(self, *, identifier: int) -> GetSensorData:
         """
         Returns the last measured data for a sensor with the given identifier.
         Call :func:`get_sensor_identifiers` for a list of all available identifiers.
@@ -318,7 +318,7 @@ class BrickletOutdoorWeather(BrickletWithMCU):  # pylint: disable=too-many-publi
         )
 
     async def set_station_callback_configuration(
-        self, enable_callback: bool = False, response_expected: bool = True
+        self, *, enable_callback: bool = False, response_expected: bool = True
     ) -> None:
         """
         Turns callback for station data on or off.
@@ -340,7 +340,7 @@ class BrickletOutdoorWeather(BrickletWithMCU):  # pylint: disable=too-many-publi
         return cast(bool, unpack_payload(payload, "!"))
 
     async def set_sensor_callback_configuration(
-        self, enable_callback: bool = False, response_expected: bool = True
+        self, *, enable_callback: bool = False, response_expected: bool = True
     ) -> None:
         """
         Turns callback for sensor data on or off.

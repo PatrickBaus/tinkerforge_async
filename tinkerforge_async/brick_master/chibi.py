@@ -50,7 +50,7 @@ class ChibiExtension(Device):
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_chibi_address(self, address: int, response_expected: bool = True) -> None:
+    async def set_chibi_address(self, *, address: int, response_expected: bool = True) -> None:
         """
         Sets the address (1-255) belonging to the Chibi Extension.
 
@@ -77,7 +77,7 @@ class ChibiExtension(Device):
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def set_chibi_master_address(self, address: int, response_expected: bool = True) -> None:
+    async def set_chibi_master_address(self, *, address: int, response_expected: bool = True) -> None:
         """
         Sets the address (1-255) of the Chibi Master. This address is used if the
         Chibi Extension is used as slave (i.e. it does not have a USB connection).
@@ -105,7 +105,7 @@ class ChibiExtension(Device):
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def __set_chibi_slave_address(self, num: int, address: int, response_expected: bool = True) -> None:
+    async def __set_chibi_slave_address(self, *, num: int, address: int, response_expected: bool = True) -> None:
         """
         Sets up to 254 slave addresses. Valid addresses are in range 1-255. 0 has a
         special meaning, it is used as list terminator and not allowed as normal slave
@@ -134,7 +134,7 @@ class ChibiExtension(Device):
         )
 
     async def set_chibi_slave_addresses(
-        self, addresses: tuple[int, ...] | list[int], response_expected: bool = True
+        self, *, addresses: tuple[int, ...] | list[int], response_expected: bool = True
     ) -> None:
         """
         Sets up to 254 slave addresses. Valid addresses are in range 1-255. For
@@ -159,11 +159,12 @@ class ChibiExtension(Device):
             raise ValueError(f"Invalid argument: expected len(addresses) <= 255, got addresses={addresses!r}")
 
         coros = [
-            self.__set_chibi_slave_address(index, address, response_expected) for index, address in enumerate(addresses)
+            self.__set_chibi_slave_address(num=index, address=address, response_expected=response_expected)
+            for index, address in enumerate(addresses)
         ]
         await asyncio.gather(*coros)
 
-    async def __get_chibi_slave_address(self, num: int) -> int:
+    async def __get_chibi_slave_address(self, *, num: int) -> int:
         """
         Returns the slave address for a given ``num`` as set by
         :func:`Set Chibi Slave Address`.
@@ -181,10 +182,10 @@ class ChibiExtension(Device):
         """
         Returns the slave addresses as a tuple.
         """
-        addresses = [await self.__get_chibi_slave_address(0)]
+        addresses = [await self.__get_chibi_slave_address(num=0)]
         index = 1
         while addresses[-1] != 0:
-            addresses.append(await self.__get_chibi_slave_address(index))
+            addresses.append(await self.__get_chibi_slave_address(num=index))
             index += 1
 
         return tuple(addresses[:-1])
@@ -211,7 +212,7 @@ class ChibiExtension(Device):
         )
         return GetChibiErrorLog(*unpack_payload(payload, "H H H H"))
 
-    async def set_chibi_frequency(self, frequency: ChibiFrequency | int, response_expected: bool = True) -> None:
+    async def set_chibi_frequency(self, *, frequency: ChibiFrequency | int, response_expected: bool = True) -> None:
         """
         Sets the Chibi frequency range for the Chibi Extension. Possible values are:
 
@@ -246,7 +247,7 @@ class ChibiExtension(Device):
         )
         return ChibiFrequency(unpack_payload(payload, "B"))
 
-    async def set_chibi_channel(self, channel: int, response_expected: bool = True) -> None:
+    async def set_chibi_channel(self, *, channel: int, response_expected: bool = True) -> None:
         """
         Sets the channel used by the Chibi Extension. Possible channels are
         different for different frequencies:

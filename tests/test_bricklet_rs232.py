@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_rs232 import BrickletRS232, GetConfiguration, Re
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletRS232
 FunctionID = BrickletRS232.FunctionID
@@ -55,28 +55,28 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (
-            DEVICE.Baudrate.BAUDRATE_230400,
-            DEVICE.Parity.FORCED_PARITY_0,
-            DEVICE.Stopbits.STOPBITS_2,
-            DEVICE.Wordlength.WORDLENGTH_8,
-            DEVICE.HardwareFlowcontrol.ON,
-            DEVICE.SoftwareFlowcontrol.ON,
-        ),
+        {
+            "baudrate": DEVICE.Baudrate.BAUDRATE_230400,
+            "parity": DEVICE.Parity.FORCED_PARITY_0,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "hardware_flowcontrol": DEVICE.HardwareFlowcontrol.ON,
+            "software_flowcontrol": DEVICE.SoftwareFlowcontrol.ON,
+        },
         sent=("B B B B B B", (12, 4, 2, 8, 1, 1)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (
-            DEVICE.Baudrate.BAUDRATE_230400,
-            DEVICE.Parity.FORCED_PARITY_0,
-            DEVICE.Stopbits.STOPBITS_2,
-            DEVICE.Wordlength.WORDLENGTH_8,
-            DEVICE.HardwareFlowcontrol.ON,
-            DEVICE.SoftwareFlowcontrol.ON,
-            False,
-        ),
+        {
+            "baudrate": DEVICE.Baudrate.BAUDRATE_230400,
+            "parity": DEVICE.Parity.FORCED_PARITY_0,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "hardware_flowcontrol": DEVICE.HardwareFlowcontrol.ON,
+            "software_flowcontrol": DEVICE.SoftwareFlowcontrol.ON,
+            "response_expected": False,
+        },
         sent=("B B B B B B", (12, 4, 2, 8, 1, 1)),
         response_expected=False,
     ),
@@ -94,24 +94,24 @@ CALLS: list[Call] = [
             DEVICE.SoftwareFlowcontrol.ON,
         ),
     ),
-    Call("set_break_condition", FunctionID.SET_BREAK_CONDITION, (Decimal("0.003"),), sent=("H", (3,))),
+    Call("set_break_condition", FunctionID.SET_BREAK_CONDITION, {"break_time": Decimal("0.003")}, sent=("H", (3,))),
     Call(
         "set_break_condition",
         FunctionID.SET_BREAK_CONDITION,
-        (Decimal("0.003"), False),
+        {"break_time": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (3,),
+        {"frame_size": 3},
         sent=("B", (3,)),
     ),
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (3, False),
+        {"frame_size": 3, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -131,77 +131,77 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write", ((("abcdefgh" * 60)[:60])[:-1], 3)),
     ("write", (("abcdefgh" * 60)[:60], 61)),
     (
         "set_configuration",
-        (
-            12345,
-            DEVICE.Parity.FORCED_PARITY_0,
-            DEVICE.Stopbits.STOPBITS_2,
-            DEVICE.Wordlength.WORDLENGTH_8,
-            DEVICE.HardwareFlowcontrol.ON,
-            DEVICE.SoftwareFlowcontrol.ON,
-        ),
+        {
+            "baudrate": 12345,
+            "parity": DEVICE.Parity.FORCED_PARITY_0,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "hardware_flowcontrol": DEVICE.HardwareFlowcontrol.ON,
+            "software_flowcontrol": DEVICE.SoftwareFlowcontrol.ON,
+        },
     ),
     (
         "set_configuration",
-        (
-            DEVICE.Baudrate.BAUDRATE_230400,
-            12345,
-            DEVICE.Stopbits.STOPBITS_2,
-            DEVICE.Wordlength.WORDLENGTH_8,
-            DEVICE.HardwareFlowcontrol.ON,
-            DEVICE.SoftwareFlowcontrol.ON,
-        ),
+        {
+            "baudrate": DEVICE.Baudrate.BAUDRATE_230400,
+            "parity": 12345,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "hardware_flowcontrol": DEVICE.HardwareFlowcontrol.ON,
+            "software_flowcontrol": DEVICE.SoftwareFlowcontrol.ON,
+        },
     ),
     (
         "set_configuration",
-        (
-            DEVICE.Baudrate.BAUDRATE_230400,
-            DEVICE.Parity.FORCED_PARITY_0,
-            12345,
-            DEVICE.Wordlength.WORDLENGTH_8,
-            DEVICE.HardwareFlowcontrol.ON,
-            DEVICE.SoftwareFlowcontrol.ON,
-        ),
+        {
+            "baudrate": DEVICE.Baudrate.BAUDRATE_230400,
+            "parity": DEVICE.Parity.FORCED_PARITY_0,
+            "stopbits": 12345,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "hardware_flowcontrol": DEVICE.HardwareFlowcontrol.ON,
+            "software_flowcontrol": DEVICE.SoftwareFlowcontrol.ON,
+        },
     ),
     (
         "set_configuration",
-        (
-            DEVICE.Baudrate.BAUDRATE_230400,
-            DEVICE.Parity.FORCED_PARITY_0,
-            DEVICE.Stopbits.STOPBITS_2,
-            12345,
-            DEVICE.HardwareFlowcontrol.ON,
-            DEVICE.SoftwareFlowcontrol.ON,
-        ),
+        {
+            "baudrate": DEVICE.Baudrate.BAUDRATE_230400,
+            "parity": DEVICE.Parity.FORCED_PARITY_0,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": 12345,
+            "hardware_flowcontrol": DEVICE.HardwareFlowcontrol.ON,
+            "software_flowcontrol": DEVICE.SoftwareFlowcontrol.ON,
+        },
     ),
     (
         "set_configuration",
-        (
-            DEVICE.Baudrate.BAUDRATE_230400,
-            DEVICE.Parity.FORCED_PARITY_0,
-            DEVICE.Stopbits.STOPBITS_2,
-            DEVICE.Wordlength.WORDLENGTH_8,
-            12345,
-            DEVICE.SoftwareFlowcontrol.ON,
-        ),
+        {
+            "baudrate": DEVICE.Baudrate.BAUDRATE_230400,
+            "parity": DEVICE.Parity.FORCED_PARITY_0,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "hardware_flowcontrol": 12345,
+            "software_flowcontrol": DEVICE.SoftwareFlowcontrol.ON,
+        },
     ),
     (
         "set_configuration",
-        (
-            DEVICE.Baudrate.BAUDRATE_230400,
-            DEVICE.Parity.FORCED_PARITY_0,
-            DEVICE.Stopbits.STOPBITS_2,
-            DEVICE.Wordlength.WORDLENGTH_8,
-            DEVICE.HardwareFlowcontrol.ON,
-            12345,
-        ),
+        {
+            "baudrate": DEVICE.Baudrate.BAUDRATE_230400,
+            "parity": DEVICE.Parity.FORCED_PARITY_0,
+            "stopbits": DEVICE.Stopbits.STOPBITS_2,
+            "wordlength": DEVICE.Wordlength.WORDLENGTH_8,
+            "hardware_flowcontrol": DEVICE.HardwareFlowcontrol.ON,
+            "software_flowcontrol": 12345,
+        },
     ),
-    ("set_break_condition", (Decimal("65.536"),)),
-    ("set_frame_readable_callback_configuration", (101,)),
+    ("set_break_condition", {"break_time": Decimal("65.536")}),
+    ("set_frame_readable_callback_configuration", {"frame_size": 101}),
 ]
 
 

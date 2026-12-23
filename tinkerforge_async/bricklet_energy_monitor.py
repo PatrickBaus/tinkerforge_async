@@ -137,8 +137,9 @@ class BrickletEnergyMonitor(BrickletWithMCU):  # pylint: disable=too-many-public
         self._stream_lock = asyncio.Lock()
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -152,15 +153,21 @@ class BrickletEnergyMonitor(BrickletWithMCU):  # pylint: disable=too-many-public
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_energy_data(self) -> GetEnergyData:
         """
@@ -268,7 +275,12 @@ class BrickletEnergyMonitor(BrickletWithMCU):  # pylint: disable=too-many-public
         return GetTransformerStatus(voltage_transformer_connected, current_transformer_connected)
 
     async def set_transformer_calibration(
-        self, voltage_ratio: int = 1923, current_ratio: int = 3000, phase_shift: int = 0, response_expected: bool = True
+        self,
+        *,
+        voltage_ratio: int = 1923,
+        current_ratio: int = 3000,
+        phase_shift: int = 0,
+        response_expected: bool = True,
     ) -> None:
         """
         Sets the transformer ratio for the voltage and current transformer in 1/100 form.
@@ -327,7 +339,7 @@ class BrickletEnergyMonitor(BrickletWithMCU):  # pylint: disable=too-many-public
         )
 
     async def set_energy_data_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ENERGY_DATA`

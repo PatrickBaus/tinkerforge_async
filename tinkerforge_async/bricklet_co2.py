@@ -102,15 +102,16 @@ class BrickletCO2(Device):  # pylint: disable=too-many-public-methods,too-few-pu
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -124,15 +125,21 @@ class BrickletCO2(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_co2_concentration(self) -> Decimal:
         """
@@ -149,7 +156,9 @@ class BrickletCO2(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         )
         return PARTS_PER_MILLION.to_si(unpack_payload(payload, "H"))
 
-    async def set_co2_concentration_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_co2_concentration_callback_period(
+        self, *, period: Duration = 0, response_expected: bool = True
+    ) -> None:
         """
         Sets the period with which the :attr:`CallbackID.CO2_CONCENTRATION` callback is
         triggered periodically. A value of 0 turns the callback off.
@@ -177,6 +186,7 @@ class BrickletCO2(Device):  # pylint: disable=too-many-public-methods,too-few-pu
 
     async def set_co2_concentration_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = 0,
         maximum: float | Decimal = 0,
@@ -224,7 +234,7 @@ class BrickletCO2(Device):  # pylint: disable=too-many-public-methods,too-few-pu
             Threshold(option), PARTS_PER_MILLION.to_si(minimum), PARTS_PER_MILLION.to_si(maximum)
         )
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(self, *, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
         """
         Sets the period with which the threshold callbacks
 

@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletRotaryEncoderV2
 FunctionID = BrickletRotaryEncoderV2.FunctionID
@@ -26,17 +26,24 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"COUNT": 4, "PRESSED": 6, "RELEASED": 7}
 
 CALLS: list[Call] = [
-    Call("get_count", FunctionID.GET_COUNT, (True,), sent=("!", (True,)), reply=("i", (3,)), result=3),
+    Call("get_count", FunctionID.GET_COUNT, {"reset": True}, sent=("!", (True,)), reply=("i", (3,)), result=3),
     Call(
         "set_count_callback_configuration",
         FunctionID.SET_COUNT_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
         sent=("I ! c i i", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_count_callback_configuration",
         FunctionID.SET_COUNT_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3, False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": 3,
+            "maximum": 3,
+            "response_expected": False,
+        },
         sent=("I ! c i i", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -51,25 +58,37 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_COUNT_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, 3, 4),
+        {"sid": 0, "period": 1, "value_has_to_change": True, "option": Threshold.OUTSIDE, "minimum": 3, "maximum": 4},
         sent=("I ! c i i", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_COUNT_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c i i", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_count_callback_configuration", (Decimal("4294967.296"), True, "o", 3, 3)),
-    ("set_count_callback_configuration", (Decimal("0.003"), True, "?", 3, 3)),
-    ("set_count_callback_configuration", (Decimal("0.003"), True, "o", 2147483648, 3)),
-    ("set_count_callback_configuration", (Decimal("0.003"), True, "o", 3, 2147483648)),
-    ("set_callback_configuration", (3,)),
-    ("get_callback_configuration", (3,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_count_callback_configuration",
+        {"period": Decimal("4294967.296"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_count_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "?", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_count_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 2147483648, "maximum": 3},
+    ),
+    (
+        "set_count_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 2147483648},
+    ),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 

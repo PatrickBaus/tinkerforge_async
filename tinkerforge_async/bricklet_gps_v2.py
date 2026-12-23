@@ -334,7 +334,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
 
     async def get_satellite_system_status_low_level(
-        self, satellite_system: SatelliteSystem | int
+        self, *, satellite_system: SatelliteSystem | int
     ) -> GetSatelliteSystemStatus:
         """
         Returns the
@@ -371,7 +371,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
 
     async def get_satellite_system_status(
-        self, satellite_system: SatelliteSystem | int
+        self, *, satellite_system: SatelliteSystem | int
     ) -> GetSatelliteSystemStatusResult:
         """
         Returns the
@@ -393,7 +393,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         :func:`get_satellite_system_status_low_level` as often as necessary. Concurrent transfers of the stream are
         serialized.
         """
-        result = await self.get_satellite_system_status_low_level(satellite_system)
+        result = await self.get_satellite_system_status_low_level(satellite_system=satellite_system)
         return GetSatelliteSystemStatusResult(
             result.fix,
             result.pdop,
@@ -403,7 +403,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
 
     async def get_satellite_status(
-        self, satellite_system: SatelliteSystem | int, satellite_number: int
+        self, *, satellite_system: SatelliteSystem | int, satellite_number: int
     ) -> GetSatelliteStatus:
         """
         Returns the current elevation, azimuth and SNR
@@ -428,7 +428,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return GetSatelliteStatus(DEGREE.to_si(elevation), DEGREE.to_si(azimuth), DECIBEL.to_si(snr))
 
     async def set_fix_led_config(
-        self, config: FixLEDConfig | int = FixLEDConfig.SHOW_FIX, response_expected: bool = True
+        self, *, config: FixLEDConfig | int = FixLEDConfig.SHOW_FIX, response_expected: bool = True
     ) -> None:
         """
         Sets the fix LED configuration. By default the LED shows if
@@ -456,7 +456,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return FixLEDConfig(unpack_payload(payload, "B"))
 
-    async def set_coordinates_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_coordinates_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.COORDINATES` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -482,7 +482,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_status_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_status_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.STATUS` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -508,7 +508,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_altitude_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_altitude_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ALTITUDE` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -534,7 +534,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_motion_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_motion_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.MOTION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -560,7 +560,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_date_time_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_date_time_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.DATE_TIME` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -586,7 +586,7 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_sbas_config(self, sbas_config: SBAS | int = SBAS.ENABLED, response_expected: bool = True) -> None:
+    async def set_sbas_config(self, *, sbas_config: SBAS | int = SBAS.ENABLED, response_expected: bool = True) -> None:
         """
         If `SBAS <https://en.wikipedia.org/wiki/GNSS_augmentation#Satellite-based_augmentation_system>`__ is enabled,
         the position accuracy increases (if SBAS satellites are in view),

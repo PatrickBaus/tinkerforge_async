@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_multi_touch import BrickletMultiTouch
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletMultiTouch
 FunctionID = BrickletMultiTouch.FunctionID
@@ -30,27 +30,31 @@ CALLS: list[Call] = [
     Call("get_touch_state", FunctionID.GET_TOUCH_STATE, (), reply=("H", (3,)), result=3),
     Call("recalibrate", FunctionID.RECALIBRATE, ()),
     Call("recalibrate", FunctionID.RECALIBRATE, (False,), response_expected=False),
-    Call("set_electrode_config", FunctionID.SET_ELECTRODE_CONFIG, (3,), sent=("H", (3,))),
+    Call("set_electrode_config", FunctionID.SET_ELECTRODE_CONFIG, {"enabled_electrodes": 3}, sent=("H", (3,))),
     Call(
-        "set_electrode_config", FunctionID.SET_ELECTRODE_CONFIG, (3, False), sent=("H", (3,)), response_expected=False
+        "set_electrode_config",
+        FunctionID.SET_ELECTRODE_CONFIG,
+        {"enabled_electrodes": 3, "response_expected": False},
+        sent=("H", (3,)),
+        response_expected=False,
     ),
     Call("get_electrode_config", FunctionID.GET_ELECTRODE_CONFIG, (), reply=("H", (3,)), result=3),
-    Call("set_electrode_sensitivity", FunctionID.SET_ELECTRODE_SENSITIVITY, (5,), sent=("B", (5,))),
+    Call("set_electrode_sensitivity", FunctionID.SET_ELECTRODE_SENSITIVITY, {"sensitivity": 5}, sent=("B", (5,))),
     Call(
         "set_electrode_sensitivity",
         FunctionID.SET_ELECTRODE_SENSITIVITY,
-        (5, False),
+        {"sensitivity": 5, "response_expected": False},
         sent=("B", (5,)),
         response_expected=False,
     ),
     Call("get_electrode_sensitivity", FunctionID.GET_ELECTRODE_SENSITIVITY, (), reply=("B", (5,)), result=5),
-    Call("get_value", FunctionID.GET_TOUCH_STATE, (0,), reply=("H", (3,)), result=3),
+    Call("get_value", FunctionID.GET_TOUCH_STATE, {"sid": 0}, reply=("H", (3,)), result=3),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_electrode_config", (8192,)),
-    ("set_electrode_sensitivity", (202,)),
-    ("get_value", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_electrode_config", {"enabled_electrodes": 8192}),
+    ("set_electrode_sensitivity", {"sensitivity": 202}),
+    ("get_value", {"sid": 1}),
 ]
 
 

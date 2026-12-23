@@ -26,12 +26,16 @@ CONFIGURATION = AdvancedCallbackConfiguration(
 
 CALLS = [
     Call("get_temperature", FunctionID.GET_TEMPERATURE, reply=("i", (2500,)), result=Decimal("298.15")),
-    Call("get_value", FunctionID.GET_TEMPERATURE, (0,), reply=("i", (-4000,)), result=Decimal("233.15")),
+    Call("get_value", FunctionID.GET_TEMPERATURE, {"sid": 0}, reply=("i", (-4000,)), result=Decimal("233.15")),
     Call(
         "get_error_state", FunctionID.GET_ERROR_STATE, reply=("! !", (True, False)), result=GetErrorState(True, False)
     ),
     Call(
-        "get_value", FunctionID.GET_ERROR_STATE, (1,), reply=("! !", (False, True)), result=GetErrorState(False, True)
+        "get_value",
+        FunctionID.GET_ERROR_STATE,
+        {"sid": 1},
+        reply=("! !", (False, True)),
+        result=GetErrorState(False, True),
     ),
     # The default of the thresholds is 0 °C
     Call(
@@ -42,14 +46,27 @@ CALLS = [
     Call(
         "set_temperature_callback_configuration",
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.25"), True, "i", Decimal("272.15"), 275.15, False),
+        {
+            "period": Decimal("0.25"),
+            "value_has_to_change": True,
+            "option": "i",
+            "minimum": Decimal("272.15"),
+            "maximum": 275.15,
+            "response_expected": False,
+        },
         sent=("I ! c i i", (250, True, b"i", -100, 200)),
         response_expected=False,
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (0, 1, False, Threshold.GREATER_THAN, Decimal("283.15")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": False,
+            "option": Threshold.GREATER_THAN,
+            "minimum": Decimal("283.15"),
+        },
         sent=("I ! c i i", (1000, False, b">", 1000, 0)),
     ),
     Call(
@@ -61,7 +78,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c i i", (250, True, "i", -100, 200)),
         result=CONFIGURATION,
     ),
@@ -69,10 +86,19 @@ CALLS = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (Averaging.AVERAGING_1, SensorType.TYPE_B, LineFilter.FREQUENCY_60HZ),
+        {
+            "averaging": Averaging.AVERAGING_1,
+            "sensor_type": SensorType.TYPE_B,
+            "line_filter": LineFilter.FREQUENCY_60HZ,
+        },
         sent=("B B B", (1, 0, 1)),
     ),
-    Call("set_configuration", FunctionID.SET_CONFIGURATION, (2, 9, 1), sent=("B B B", (2, 9, 1))),
+    Call(
+        "set_configuration",
+        FunctionID.SET_CONFIGURATION,
+        {"averaging": 2, "sensor_type": 9, "line_filter": 1},
+        sent=("B B B", (2, 9, 1)),
+    ),
     Call(
         "get_configuration",
         FunctionID.GET_CONFIGURATION,
@@ -82,15 +108,15 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_temperature_callback_configuration", (-1,)),
-    ("set_temperature_callback_configuration", (1, False, "?")),
-    ("set_configuration", (3, 0, 0)),
-    ("set_configuration", (1, 10, 0)),
-    ("set_configuration", (1, 0, 2)),
+    ("set_temperature_callback_configuration", {"period": -1}),
+    ("set_temperature_callback_configuration", {"period": 1, "value_has_to_change": False, "option": "?"}),
+    ("set_configuration", {"averaging": 3, "sensor_type": 0, "line_filter": 0}),
+    ("set_configuration", {"averaging": 1, "sensor_type": 10, "line_filter": 0}),
+    ("set_configuration", {"averaging": 1, "sensor_type": 0, "line_filter": 2}),
     # There are the sids 0 and 1, but the sid 1 has no callback configuration
-    ("get_value", (2,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 
@@ -130,7 +156,11 @@ def test_the_gain_types_return_a_voltage(connection: FakeConnection, sensor_type
 
     assert run(bricklet.get_temperature()) == Decimal("1.25")
     assert run(bricklet.get_temperature_callback_configuration())[3:] == (Decimal("1.25"), Decimal("-1.25"))
-    run(bricklet.set_temperature_callback_configuration(0, False, Threshold.OFF, Decimal("1.25"), -1.25))
+    run(
+        bricklet.set_temperature_callback_configuration(
+            period=0, value_has_to_change=False, option=Threshold.OFF, minimum=Decimal("1.25"), maximum=-1.25
+        )
+    )
     assert connection.requests[-1] == request(
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION, "I ! c i i", 0, False, b"x", raw, -raw
     )

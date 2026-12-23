@@ -72,7 +72,7 @@ class BrickletAnalogOutV2(Device):  # pylint: disable=too-many-public-methods,to
 
         self.api_version = (2, 0, 0)
 
-    async def set_output_voltage(self, voltage: float | Decimal = 0, response_expected: bool = True) -> None:
+    async def set_output_voltage(self, *, voltage: float | Decimal = 0, response_expected: bool = True) -> None:
         """
         Sets the voltage.
 

@@ -231,15 +231,16 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -253,17 +254,23 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
-    async def get_counter(self, channel: Channel | int) -> int:
+    async def get_counter(self, *, channel: Channel | int) -> int:
         """
         Returns the current counter value for the given channel.
         """
@@ -284,7 +291,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
         )
         return tuple(unpack_payload(payload, "4q"))
 
-    async def set_counter(self, channel: Channel | int, counter: int, response_expected: bool = True) -> None:
+    async def set_counter(self, *, channel: Channel | int, counter: int, response_expected: bool = True) -> None:
         """
         Sets the counter value for the given channel.
 
@@ -299,7 +306,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
             response_expected=response_expected,
         )
 
-    async def set_all_counter(self, counter: Sequence[int], response_expected: bool = True) -> None:
+    async def set_all_counter(self, *, counter: Sequence[int], response_expected: bool = True) -> None:
         """
         Sets the counter values for all four channels.
 
@@ -313,7 +320,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
             response_expected=response_expected,
         )
 
-    async def get_signal_data(self, channel: Channel | int) -> GetSignalData:
+    async def get_signal_data(self, *, channel: Channel | int) -> GetSignalData:
         """
         Returns the signal data (duty cycle, period, frequency and value) for the
         given channel.
@@ -350,7 +357,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
         )
 
     async def set_counter_active(
-        self, channel: Channel | int, active: bool = True, response_expected: bool = True
+        self, *, channel: Channel | int, active: bool = True, response_expected: bool = True
     ) -> None:
         """
         Activates/deactivates the counter of the given channel.
@@ -366,7 +373,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
             response_expected=response_expected,
         )
 
-    async def set_all_counter_active(self, active: Sequence[bool], response_expected: bool = True) -> None:
+    async def set_all_counter_active(self, *, active: Sequence[bool], response_expected: bool = True) -> None:
         """
         Activates/deactivates the counter of all four channels.
 
@@ -382,7 +389,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
             response_expected=response_expected,
         )
 
-    async def get_counter_active(self, channel: Channel | int) -> bool:
+    async def get_counter_active(self, *, channel: Channel | int) -> bool:
         """
         Returns the activation state of the given channel.
 
@@ -407,8 +414,9 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
         )
         return tuple(unpack_payload(payload, "4!"))
 
-    async def set_counter_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_counter_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         channel: Channel | int,
         count_edge: CountEdge | int = CountEdge.RISING,
         count_direction: CountDirection | int = CountDirection.UP,
@@ -453,7 +461,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
             response_expected=response_expected,
         )
 
-    async def get_counter_configuration(self, channel: Channel | int) -> GetCounterConfiguration:
+    async def get_counter_configuration(self, *, channel: Channel | int) -> GetCounterConfiguration:
         """
         Returns the counter configuration as set by :func:`set_counter_configuration`.
         """
@@ -474,7 +482,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
         )
 
     async def set_all_counter_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ALL_COUNTER`
@@ -508,7 +516,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_all_signal_data_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ALL_SIGNAL_DATA`
@@ -543,6 +551,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
 
     async def set_channel_led_config(
         self,
+        *,
         channel: Channel | int,
         config: ChannelLEDConfig | int = ChannelLEDConfig.SHOW_CHANNEL_STATUS,
         response_expected: bool = True,
@@ -559,7 +568,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
             response_expected=response_expected,
         )
 
-    async def get_channel_led_config(self, channel: Channel | int) -> ChannelLEDConfig:
+    async def get_channel_led_config(self, *, channel: Channel | int) -> ChannelLEDConfig:
         """
         Returns the channel LED configuration as set by :func:`set_channel_led_config`
         """

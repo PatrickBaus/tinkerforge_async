@@ -230,8 +230,9 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_wifi_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_wifi_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         ssid: str | bytes,
         connection: WifiConnection | int,
         ip_address: tuple[int, int, int, int] | list[int] = (0, 0, 0, 0),
@@ -328,8 +329,9 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
             ssid, WifiConnection(connection), ip_addr[::-1], subnet_mask[::-1], gateway[::-1], port
         )
 
-    async def set_wifi_encryption(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_wifi_encryption(  # pylint: disable=too-many-arguments
         self,
+        *,
         encryption: WifiEncryptionMode,
         key_index: int = 1,
         eap_options: EapOptions | int | None = None,
@@ -486,7 +488,7 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
             device=self, function_id=FunctionID.REFRESH_WIFI_STATUS, response_expected=response_expected
         )
 
-    async def set_wpa_enterprise_username(self, username: str | bytes, response_expected: bool = True) -> None:
+    async def set_wpa_enterprise_username(self, *, username: str | bytes, response_expected: bool = True) -> None:
         """
         This is a convenience method, that wraps set_wifi_certificate() to allow setting
         the WPA Enterprise username without worrying about the correct offsets.
@@ -498,17 +500,19 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
 
         data = list(username) + [0] * (32 - len(username))  # pad with null bytes
 
-        return await self.set_wifi_certificate(0xFFFF, data, len(username), response_expected)
+        return await self.set_wifi_certificate(
+            index=0xFFFF, data=data, data_length=len(username), response_expected=response_expected
+        )
 
     async def get_wpa_enterprise_username(self) -> bytes:
         """
         This is a convenience method, that wraps get_wifi_certificate() without worrying about
         the correct offsets and return type. It will return a string.
         """
-        data = await self.get_wifi_certificate(0xFFFF)
+        data = await self.get_wifi_certificate(index=0xFFFF)
         return bytes(data.data[: data.data_length])
 
-    async def set_wpa_enterprise_password(self, password: bytes | str, response_expected: bool = True) -> None:
+    async def set_wpa_enterprise_password(self, *, password: bytes | str, response_expected: bool = True) -> None:
         """
         This is a convenience method, that wraps set_wifi_certificate() to allow setting
         the WPA Enterprise password without worrying about the correct offsets.
@@ -520,18 +524,20 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
 
         data = list(password) + [0] * (32 - len(password))  # pad with null bytes
 
-        return await self.set_wifi_certificate(0xFFFE, data, len(password), response_expected)
+        return await self.set_wifi_certificate(
+            index=0xFFFE, data=data, data_length=len(password), response_expected=response_expected
+        )
 
     async def get_wpa_enterprise_password(self) -> bytes:
         """
         This is a convenience method, that wraps get_wifi_certificate() without worrying about
         the correct offsets and return type. It will return a string.
         """
-        data = await self.get_wifi_certificate(0xFFFE)
+        data = await self.get_wifi_certificate(index=0xFFFE)
         return bytes(data.data[: data.data_length])
 
     async def set_wifi_certificate(
-        self, index: int, data: Iterable[int], data_length: int, response_expected: bool = True
+        self, *, index: int, data: Iterable[int], data_length: int, response_expected: bool = True
     ) -> None:
         """
         This function is used to set the certificate as well as password and username
@@ -567,7 +573,7 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
             response_expected=response_expected,
         )
 
-    async def get_wifi_certificate(self, index: int) -> GetWifiCertificate:
+    async def get_wifi_certificate(self, *, index: int) -> GetWifiCertificate:
         """
         Returns the certificate for a given index as set by :func:`Set Wifi Certificate`.
         """
@@ -581,7 +587,7 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
 
         return GetWifiCertificate(*unpack_payload(payload, "32B B"))
 
-    async def set_wifi_power_mode(self, mode: WifiPowerMode, response_expected: bool = True) -> None:
+    async def set_wifi_power_mode(self, *, mode: WifiPowerMode, response_expected: bool = True) -> None:
         """
         Sets the power mode of the Wi-Fi Extension. Possible modes are:
 
@@ -633,7 +639,7 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
 
         return GetWifiBufferInfo(*unpack_payload(payload, "I H H"))
 
-    async def set_wifi_regulatory_domain(self, domain: WifiDomain, response_expected: bool = True) -> None:
+    async def set_wifi_regulatory_domain(self, *, domain: WifiDomain, response_expected: bool = True) -> None:
         """
         Sets the regulatory domain of the Wi-Fi Extension. Possible domains are:
 
@@ -667,7 +673,7 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
 
         return WifiDomain(unpack_payload(payload, "B"))
 
-    async def set_long_wifi_key(self, key: bytes | str, response_expected: bool = True) -> None:
+    async def set_long_wifi_key(self, *, key: bytes | str, response_expected: bool = True) -> None:
         """
         Sets a long Wi-Fi key (up to 63 chars, at least 8 chars) for WPA encryption. This key will be used if the key
         in :func:`Set Wifi Encryption` is set to "-". In the old protocol, a payload of size 63 was not possible, so the
@@ -704,7 +710,7 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
 
         return cast(str, unpack_payload(payload, "64s"))
 
-    async def set_wifi_hostname(self, hostname: bytes | str, response_expected: bool = True) -> None:
+    async def set_wifi_hostname(self, *, hostname: bytes | str, response_expected: bool = True) -> None:
         """
         Sets the hostname of the Wi-Fi Extension. The hostname will be displayed by access points as the hostname in the
         DHCP clients table.
@@ -748,7 +754,7 @@ class WifiExtension(Device):  # pylint: disable=too-many-public-methods
 
         return cast(str, unpack_payload(payload, "16s"))
 
-    async def set_wifi_authentication_secret(self, secret: bytes | str, response_expected: bool = True) -> None:
+    async def set_wifi_authentication_secret(self, *, secret: bytes | str, response_expected: bool = True) -> None:
         """
         Sets the Wi-Fi authentication secret. The secret can be a string of up to 64
         characters. An empty string disables the authentication.

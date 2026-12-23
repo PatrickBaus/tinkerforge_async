@@ -183,7 +183,7 @@ class BrickletAccelerometer(Device):  # pylint: disable=too-many-public-methods,
             MILLI_STANDARD_GRAVITY.to_si(x), MILLI_STANDARD_GRAVITY.to_si(y), MILLI_STANDARD_GRAVITY.to_si(z)
         )
 
-    async def set_acceleration_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_acceleration_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ACCELERATION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -209,8 +209,9 @@ class BrickletAccelerometer(Device):  # pylint: disable=too-many-public-methods,
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_acceleration_callback_threshold(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_acceleration_callback_threshold(  # pylint: disable=too-many-arguments
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         min_x: float | Decimal = 0,
         max_x: float | Decimal = 0,
@@ -279,7 +280,7 @@ class BrickletAccelerometer(Device):  # pylint: disable=too-many-public-methods,
             MILLI_STANDARD_GRAVITY.to_si(max_z),
         )
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(self, *, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
         """
         Sets the period with which the threshold callback
 
@@ -326,6 +327,7 @@ class BrickletAccelerometer(Device):  # pylint: disable=too-many-public-methods,
 
     async def set_configuration(
         self,
+        *,
         data_rate: DataRate | int = DataRate.DATA_RATE_100HZ,
         full_scale: FullScale | int = FullScale.FULL_SCALE_4G,
         filter_bandwidth: FilterBandwidth | int = FilterBandwidth.FILTER_BANDWIDTH_200HZ,

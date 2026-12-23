@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_solid_state_relay import BrickletSolidStateRelay
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletSolidStateRelay
 FunctionID = BrickletSolidStateRelay.FunctionID
@@ -20,14 +20,20 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {"SET_STATE": 1, "GET_STATE": 2, "SET_MO
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"MONOFLOP_DONE": 5}
 
 CALLS: list[Call] = [
-    Call("set_state", FunctionID.SET_STATE, (True,), sent=("!", (True,))),
-    Call("set_state", FunctionID.SET_STATE, (True, False), sent=("!", (True,)), response_expected=False),
+    Call("set_state", FunctionID.SET_STATE, {"state": True}, sent=("!", (True,))),
+    Call(
+        "set_state",
+        FunctionID.SET_STATE,
+        {"state": True, "response_expected": False},
+        sent=("!", (True,)),
+        response_expected=False,
+    ),
     Call("get_state", FunctionID.GET_STATE, (), reply=("!", (True,)), result=True),
-    Call("set_monoflop", FunctionID.SET_MONOFLOP, (True, Decimal("0.003")), sent=("! I", (True, 3))),
+    Call("set_monoflop", FunctionID.SET_MONOFLOP, {"state": True, "time": Decimal("0.003")}, sent=("! I", (True, 3))),
     Call(
         "set_monoflop",
         FunctionID.SET_MONOFLOP,
-        (True, Decimal("0.003"), False),
+        {"state": True, "time": Decimal("0.003"), "response_expected": False},
         sent=("! I", (True, 3)),
         response_expected=False,
     ),
@@ -40,8 +46,8 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_monoflop", (True, Decimal("4294967.296"))),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_monoflop", {"state": True, "time": Decimal("4294967.296")}),
 ]
 
 

@@ -9,7 +9,7 @@ from tinkerforge_async.brick_esp32_ethernet import BrickESP32Ethernet
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, chunk, read_events, request, run, summary
 
 DEVICE = BrickESP32Ethernet
 FunctionID = BrickESP32Ethernet.FunctionID
@@ -21,7 +21,7 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {}
 
 CALLS: list[Call] = []
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = []
+REJECTED: list[tuple[str, Arguments]] = []
 
 
 def test_identity(device: BrickESP32Ethernet) -> None:

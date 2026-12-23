@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_one_wire import BrickletOneWire, Read, SearchBus
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletOneWire
 FunctionID = BrickletOneWire.FunctionID
@@ -49,13 +49,13 @@ CALLS: list[Call] = [
     Call(
         "set_communication_led_config",
         FunctionID.SET_COMMUNICATION_LED_CONFIG,
-        (DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION,),
+        {"config": DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION},
         sent=("B", (3,)),
     ),
     Call(
         "set_communication_led_config",
         FunctionID.SET_COMMUNICATION_LED_CONFIG,
-        (DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION, False),
+        {"config": DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -68,11 +68,11 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write", (256,)),
     ("write_command", (18446744073709551616, 3)),
     ("write_command", (3, 256)),
-    ("set_communication_led_config", (12345,)),
+    ("set_communication_led_config", {"config": 12345}),
 ]
 
 

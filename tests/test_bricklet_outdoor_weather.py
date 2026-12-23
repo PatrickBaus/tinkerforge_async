@@ -17,7 +17,7 @@ from tinkerforge_async.bricklet_outdoor_weather import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletOutdoorWeather
 FunctionID = BrickletOutdoorWeather.FunctionID
@@ -54,7 +54,7 @@ CALLS: list[Call] = [
     Call(
         "get_station_data",
         FunctionID.GET_STATION_DATA,
-        (3,),
+        {"identifier": 3},
         sent=("B", (3,)),
         reply=("h B I I I B ! H", (3, 10, 5, 6, 7, 255, True, 10)),
         result=GetStationData(
@@ -71,7 +71,7 @@ CALLS: list[Call] = [
     Call(
         "get_sensor_data",
         FunctionID.GET_SENSOR_DATA,
-        (3,),
+        {"identifier": 3},
         sent=("B", (3,)),
         reply=("h B H", (3, 4, 5)),
         result=GetSensorData(Decimal("273.45"), Decimal("4"), Decimal("5")),
@@ -79,13 +79,13 @@ CALLS: list[Call] = [
     Call(
         "set_station_callback_configuration",
         FunctionID.SET_STATION_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enable_callback": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_station_callback_configuration",
         FunctionID.SET_STATION_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enable_callback": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -97,12 +97,15 @@ CALLS: list[Call] = [
         result=True,
     ),
     Call(
-        "set_sensor_callback_configuration", FunctionID.SET_SENSOR_CALLBACK_CONFIGURATION, (True,), sent=("!", (True,))
+        "set_sensor_callback_configuration",
+        FunctionID.SET_SENSOR_CALLBACK_CONFIGURATION,
+        {"enable_callback": True},
+        sent=("!", (True,)),
     ),
     Call(
         "set_sensor_callback_configuration",
         FunctionID.SET_SENSOR_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enable_callback": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -115,9 +118,9 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("get_station_data", (256,)),
-    ("get_sensor_data", (256,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("get_station_data", {"identifier": 256}),
+    ("get_sensor_data", {"identifier": 256}),
 ]
 
 

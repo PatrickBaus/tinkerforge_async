@@ -72,7 +72,7 @@ class BrickletRGBLEDV2(BrickletWithMCU):  # pylint: disable=too-many-public-meth
 
         self.api_version = (2, 0, 0)
 
-    async def set_rgb_value(self, r: int, g: int, b: int, response_expected: bool = True) -> None:
+    async def set_rgb_value(self, *, r: int, g: int, b: int, response_expected: bool = True) -> None:
         """
         Sets the *r*, *g* and *b* values for the LED.
         """

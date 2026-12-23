@@ -108,12 +108,13 @@ class BrickletHumidity(Device):
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> int | Decimal:
-        return cast(int | Decimal, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> int | Decimal:
+        return cast(int | Decimal, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -123,12 +124,18 @@ class BrickletHumidity(Device):
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_humidity(self) -> Decimal:
         """
@@ -168,7 +175,7 @@ class BrickletHumidity(Device):
         )
         return cast(int, unpack_payload(payload, "H"))
 
-    async def set_humidity_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_humidity_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period in s with which the :cb:`Humidity` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -197,7 +204,7 @@ class BrickletHumidity(Device):
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_analog_value_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_analog_value_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period in s with which the :cb:`Analog Value` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -228,6 +235,7 @@ class BrickletHumidity(Device):
 
     async def set_humidity_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = 0,
         maximum: float | Decimal = 0,
@@ -276,6 +284,7 @@ class BrickletHumidity(Device):
 
     async def set_analog_value_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = 0,
         maximum: float | Decimal = 0,
@@ -319,7 +328,7 @@ class BrickletHumidity(Device):
         return BasicCallbackConfiguration(Threshold(payload[0]), Decimal(payload[1]), Decimal(payload[2]))
 
     async def set_debounce_period(
-        self, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
     ) -> None:
         """
         Sets the period in s with which the threshold callbacks

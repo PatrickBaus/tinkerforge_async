@@ -176,15 +176,16 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -198,15 +199,21 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_all_values(self) -> GetAllValues:
         """
@@ -235,7 +242,7 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
             CENTI_HECTOPASCAL.to_si(air_pressure),
         )
 
-    async def set_temperature_offset(self, offset: float | Decimal, response_expected: bool = True) -> None:
+    async def set_temperature_offset(self, *, offset: float | Decimal, response_expected: bool = True) -> None:
         """
         Sets a temperature offset. A offset of 10 will decrease the measured temperature by 0.1 K.
 
@@ -276,7 +283,7 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
         return CENTI_DEGREE_CELSIUS_DIFFERENCE.to_si(unpack_payload(payload, "i"))
 
     async def set_all_values_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ALL_VALUES`
@@ -330,7 +337,7 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
         return GetIAQIndex(iaq_index, Accuracy(iaq_index_accuracy))
 
     async def set_iaq_index_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.IAQ_INDEX`
@@ -374,8 +381,9 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
         )
         return TEMPERATURE.to_si(unpack_payload(payload, "i"))
 
-    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_temperature_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -458,8 +466,9 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
         )
         return CENTI_PERCENT_RELATIVE_HUMIDITY.to_si(unpack_payload(payload, "i"))
 
-    async def set_humidity_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_humidity_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -542,8 +551,9 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
         )
         return CENTI_HECTOPASCAL.to_si(unpack_payload(payload, "i"))
 
-    async def set_air_pressure_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_air_pressure_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -634,6 +644,7 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
 
     async def set_background_calibration_duration(
         self,
+        *,
         duration: BackgroundCalibrationDuration | int = BackgroundCalibrationDuration.DURATION_28_DAYS,
         response_expected: bool = True,
     ) -> None:

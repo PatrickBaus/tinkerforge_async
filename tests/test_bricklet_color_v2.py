@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletColorV2
 FunctionID = BrickletColorV2.FunctionID
@@ -39,13 +39,13 @@ CALLS: list[Call] = [
     Call(
         "set_color_callback_configuration",
         FunctionID.SET_COLOR_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_color_callback_configuration",
         FunctionID.SET_COLOR_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -60,13 +60,20 @@ CALLS: list[Call] = [
     Call(
         "set_illuminance_callback_configuration",
         FunctionID.SET_ILLUMINANCE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
         sent=("I ! c I I", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_illuminance_callback_configuration",
         FunctionID.SET_ILLUMINANCE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", 3, 3, False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": 3,
+            "maximum": 3,
+            "response_expected": False,
+        },
         sent=("I ! c I I", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -81,13 +88,26 @@ CALLS: list[Call] = [
     Call(
         "set_color_temperature_callback_configuration",
         FunctionID.SET_COLOR_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("3"), Decimal("3")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("3"),
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_color_temperature_callback_configuration",
         FunctionID.SET_COLOR_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("3"), Decimal("3"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("3"),
+            "response_expected": False,
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -98,19 +118,29 @@ CALLS: list[Call] = [
         reply=("I ! c H H", (3, True, "o", 6, 7)),
         result=AdvancedCallbackConfiguration(Decimal("0.003"), True, Threshold.OUTSIDE, Decimal("6"), Decimal("7")),
     ),
-    Call("set_light", FunctionID.SET_LIGHT, (True,), sent=("!", (True,))),
-    Call("set_light", FunctionID.SET_LIGHT, (True, False), sent=("!", (True,)), response_expected=False),
+    Call("set_light", FunctionID.SET_LIGHT, {"enable": True}, sent=("!", (True,))),
+    Call(
+        "set_light",
+        FunctionID.SET_LIGHT,
+        {"enable": True, "response_expected": False},
+        sent=("!", (True,)),
+        response_expected=False,
+    ),
     Call("get_light", FunctionID.GET_LIGHT, (), reply=("!", (True,)), result=True),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.Gain.GAIN_60X, DEVICE.IntegrationTime.INTEGRATION_TIME_700MS),
+        {"gain": DEVICE.Gain.GAIN_60X, "integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_700MS},
         sent=("B B", (3, 4)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.Gain.GAIN_60X, DEVICE.IntegrationTime.INTEGRATION_TIME_700MS, False),
+        {
+            "gain": DEVICE.Gain.GAIN_60X,
+            "integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_700MS,
+            "response_expected": False,
+        },
         sent=("B B", (3, 4)),
         response_expected=False,
     ),
@@ -124,61 +154,116 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_COLOR_CALLBACK_CONFIGURATION,
-        (0, 1, True),
+        {"sid": 0, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_COLOR_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
-    Call("get_value", FunctionID.GET_ILLUMINANCE, (1,), reply=("I", (3,)), result=3),
+    Call("get_value", FunctionID.GET_ILLUMINANCE, {"sid": 1}, reply=("I", (3,)), result=3),
     Call(
         "set_callback_configuration",
         FunctionID.SET_ILLUMINANCE_CALLBACK_CONFIGURATION,
-        (1, 1, True, Threshold.OUTSIDE, 3, 4),
+        {"sid": 1, "period": 1, "value_has_to_change": True, "option": Threshold.OUTSIDE, "minimum": 3, "maximum": 4},
         sent=("I ! c I I", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_ILLUMINANCE_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I ! c I I", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
     ),
-    Call("get_value", FunctionID.GET_COLOR_TEMPERATURE, (2,), reply=("H", (3,)), result=Decimal("3")),
+    Call("get_value", FunctionID.GET_COLOR_TEMPERATURE, {"sid": 2}, reply=("H", (3,)), result=Decimal("3")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_COLOR_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (2, 1, True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
+        {
+            "sid": 2,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("3"),
+            "maximum": Decimal("4"),
+        },
         sent=("I ! c H H", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_COLOR_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (2,),
+        {"sid": 2},
         reply=("I ! c H H", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_color_callback_configuration", (Decimal("4294967.296"), True)),
-    ("set_illuminance_callback_configuration", (Decimal("4294967.296"), True, "o", 3, 3)),
-    ("set_illuminance_callback_configuration", (Decimal("0.003"), True, "?", 3, 3)),
-    ("set_illuminance_callback_configuration", (Decimal("0.003"), True, "o", 4294967296, 3)),
-    ("set_illuminance_callback_configuration", (Decimal("0.003"), True, "o", 3, 4294967296)),
-    ("set_color_temperature_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("3"), Decimal("3"))),
-    ("set_color_temperature_callback_configuration", (Decimal("0.003"), True, "?", Decimal("3"), Decimal("3"))),
-    ("set_color_temperature_callback_configuration", (Decimal("0.003"), True, "o", Decimal("65536"), Decimal("3"))),
-    ("set_color_temperature_callback_configuration", (Decimal("0.003"), True, "o", Decimal("3"), Decimal("65536"))),
-    ("set_configuration", (12345, DEVICE.IntegrationTime.INTEGRATION_TIME_700MS)),
-    ("set_configuration", (DEVICE.Gain.GAIN_60X, 12345)),
-    ("get_value", (3,)),
-    ("set_callback_configuration", (3,)),
-    ("get_callback_configuration", (3,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_color_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    (
+        "set_illuminance_callback_configuration",
+        {"period": Decimal("4294967.296"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_illuminance_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "?", "minimum": 3, "maximum": 3},
+    ),
+    (
+        "set_illuminance_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 4294967296, "maximum": 3},
+    ),
+    (
+        "set_illuminance_callback_configuration",
+        {"period": Decimal("0.003"), "value_has_to_change": True, "option": "o", "minimum": 3, "maximum": 4294967296},
+    ),
+    (
+        "set_color_temperature_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("3"),
+        },
+    ),
+    (
+        "set_color_temperature_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("3"),
+        },
+    ),
+    (
+        "set_color_temperature_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("65536"),
+            "maximum": Decimal("3"),
+        },
+    ),
+    (
+        "set_color_temperature_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("65536"),
+        },
+    ),
+    ("set_configuration", {"gain": 12345, "integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_700MS}),
+    ("set_configuration", {"gain": DEVICE.Gain.GAIN_60X, "integration_time": 12345}),
+    ("get_value", {"sid": 3}),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 

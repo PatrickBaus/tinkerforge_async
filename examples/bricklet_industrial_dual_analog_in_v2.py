@@ -28,14 +28,14 @@ async def run_example_generic(bricklet: BrickletWithMCU) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -50,7 +50,7 @@ async def run_example(bricklet: BrickletIndustrialDualAnalogInV2) -> None:
     try:
         print("Identity:", await bricklet.get_identity())
 
-        await bricklet.set_sample_rate(bricklet.SamplingRate.RATE_1_SPS)
+        await bricklet.set_sample_rate(rate=bricklet.SamplingRate.RATE_1_SPS)
         print("Sampling rate:", await bricklet.get_sample_rate())
 
         cal_data = await bricklet.get_calibration()
@@ -59,37 +59,45 @@ async def run_example(bricklet: BrickletIndustrialDualAnalogInV2) -> None:
         print("ADC raw values (with offset subtracted):", await bricklet.get_adc_values())
 
         # Query LEDs
-        print("Channel 0 led configuration:", await bricklet.get_channel_led_config(0))
-        print("Channel 1 led config:", await bricklet.get_channel_led_config(1))
-        led_status_config = await bricklet.get_channel_led_status_config(0)
+        print("Channel 0 led configuration:", await bricklet.get_channel_led_config(channel=0))
+        print("Channel 1 led config:", await bricklet.get_channel_led_config(channel=1))
+        led_status_config = await bricklet.get_channel_led_status_config(channel=0)
         print("Channel 0 led status config", led_status_config)
-        await bricklet.set_channel_led_status_config(0, **led_status_config._asdict())
-        led_status_config = await bricklet.get_channel_led_status_config(1)
+        await bricklet.set_channel_led_status_config(channel=0, **led_status_config._asdict())
+        led_status_config = await bricklet.get_channel_led_status_config(channel=1)
         print("Channel 1 led status config", led_status_config)
         conf = led_status_config._asdict()
         conf["config"] = conf["config"].value  # convert to int. Both int and enum work
-        await bricklet.set_channel_led_status_config(1, **conf)
+        await bricklet.set_channel_led_status_config(channel=1, **conf)
 
         print("Setting channel leds to heartbeat")
-        await bricklet.set_channel_led_config(0, bricklet.ChannelLedConfig.SHOW_HEARTBEAT)
-        await bricklet.set_channel_led_config(1, bricklet.ChannelLedConfig.SHOW_HEARTBEAT)
+        await bricklet.set_channel_led_config(channel=0, config=bricklet.ChannelLedConfig.SHOW_HEARTBEAT)
+        await bricklet.set_channel_led_config(channel=1, config=bricklet.ChannelLedConfig.SHOW_HEARTBEAT)
 
         # Query a value
-        print("Get voltage, channel 0:", await bricklet.get_voltage(0), "V")
-        print("Get voltage, channel 1:", await bricklet.get_voltage(1), "V")
+        print("Get voltage, channel 0:", await bricklet.get_voltage(channel=0), "V")
+        print("Get voltage, channel 1:", await bricklet.get_voltage(channel=1), "V")
 
         # Use a voltage value callback
         print("Set callback period to", 1, "s and wait for callbacks")
         await bricklet.set_voltage_callback_configuration(channel=0, period=1)
         await bricklet.set_voltage_callback_configuration(channel=1, period=0.5)
-        print("Voltage callback configuration, channel 0:", await bricklet.get_voltage_callback_configuration(0))
-        print("Voltage callback configuration, channel 1:", await bricklet.get_voltage_callback_configuration(1))
+        print(
+            "Voltage callback configuration, channel 0:", await bricklet.get_voltage_callback_configuration(channel=0)
+        )
+        print(
+            "Voltage callback configuration, channel 1:", await bricklet.get_voltage_callback_configuration(channel=1)
+        )
         await asyncio.sleep(2.1)  # Wait for 2-3 callbacks
         print("Disable callbacks")
-        await bricklet.set_voltage_callback_configuration(0)
-        await bricklet.set_voltage_callback_configuration(1)
-        print("Voltage callback configuration, channel 0:", await bricklet.get_voltage_callback_configuration(0))
-        print("Voltage callback configuration, channel 1:", await bricklet.get_voltage_callback_configuration(1))
+        await bricklet.set_voltage_callback_configuration(channel=0)
+        await bricklet.set_voltage_callback_configuration(channel=1)
+        print(
+            "Voltage callback configuration, channel 0:", await bricklet.get_voltage_callback_configuration(channel=0)
+        )
+        print(
+            "Voltage callback configuration, channel 1:", await bricklet.get_voltage_callback_configuration(channel=1)
+        )
 
         # Use all voltages callback
         print("Get all voltages:", await bricklet.get_all_voltages())
@@ -102,8 +110,8 @@ async def run_example(bricklet: BrickletIndustrialDualAnalogInV2) -> None:
         print("All voltages callback configuration:", await bricklet.get_all_voltages_callback_configuration())
 
         print("Resetting channel leds to status")
-        await bricklet.set_channel_led_config(0, bricklet.ChannelLedConfig.SHOW_STATUS)
-        await bricklet.set_channel_led_config(1, bricklet.ChannelLedConfig.SHOW_STATUS)
+        await bricklet.set_channel_led_config(channel=0, config=bricklet.ChannelLedConfig.SHOW_STATUS)
+        await bricklet.set_channel_led_config(channel=1, config=bricklet.ChannelLedConfig.SHOW_STATUS)
 
         # Test the generic features of the bricklet. These are available with all new bricklets that have a
         # microcontroller

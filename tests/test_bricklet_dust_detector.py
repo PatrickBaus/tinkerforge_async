@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallba
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletDustDetector
 FunctionID = BrickletDustDetector.FunctionID
@@ -35,13 +35,13 @@ CALLS: list[Call] = [
     Call(
         "set_dust_density_callback_period",
         FunctionID.SET_DUST_DENSITY_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_dust_density_callback_period",
         FunctionID.SET_DUST_DENSITY_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -55,13 +55,13 @@ CALLS: list[Call] = [
     Call(
         "set_dust_density_callback_threshold",
         FunctionID.SET_DUST_DENSITY_CALLBACK_THRESHOLD,
-        ("o", Decimal("3E-9"), Decimal("3E-9")),
+        {"option": "o", "minimum": Decimal("3E-9"), "maximum": Decimal("3E-9")},
         sent=("c H H", ("o", 3, 3)),
     ),
     Call(
         "set_dust_density_callback_threshold",
         FunctionID.SET_DUST_DENSITY_CALLBACK_THRESHOLD,
-        ("o", Decimal("3E-9"), Decimal("3E-9"), False),
+        {"option": "o", "minimum": Decimal("3E-9"), "maximum": Decimal("3E-9"), "response_expected": False},
         sent=("c H H", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -72,31 +72,43 @@ CALLS: list[Call] = [
         reply=("c H H", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("4E-9"), Decimal("5E-9")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, (3,), sent=("B", (3,))),
-    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, (3, False), sent=("B", (3,)), response_expected=False),
+    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, {"average": 3}, sent=("B", (3,))),
+    Call(
+        "set_moving_average",
+        FunctionID.SET_MOVING_AVERAGE,
+        {"average": 3, "response_expected": False},
+        sent=("B", (3,)),
+        response_expected=False,
+    ),
     Call("get_moving_average", FunctionID.GET_MOVING_AVERAGE, (), reply=("B", (3,)), result=3),
-    Call("get_value", FunctionID.GET_DUST_DENSITY, (0,), reply=("H", (3,)), result=Decimal("3E-9")),
+    Call("get_value", FunctionID.GET_DUST_DENSITY, {"sid": 0}, reply=("H", (3,)), result=Decimal("3E-9")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_dust_density_callback_period", (Decimal("4294967.296"),)),
-    ("set_dust_density_callback_threshold", ("?", Decimal("3E-9"), Decimal("3E-9"))),
-    ("set_dust_density_callback_threshold", ("o", Decimal("0.000065536"), Decimal("3E-9"))),
-    ("set_dust_density_callback_threshold", ("o", Decimal("3E-9"), Decimal("0.000065536"))),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_moving_average", (101,)),
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_dust_density_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_dust_density_callback_threshold", {"option": "?", "minimum": Decimal("3E-9"), "maximum": Decimal("3E-9")}),
+    (
+        "set_dust_density_callback_threshold",
+        {"option": "o", "minimum": Decimal("0.000065536"), "maximum": Decimal("3E-9")},
+    ),
+    (
+        "set_dust_density_callback_threshold",
+        {"option": "o", "minimum": Decimal("3E-9"), "maximum": Decimal("0.000065536")},
+    ),
+    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_moving_average", {"average": 101}),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 
@@ -122,7 +134,16 @@ class TestRequests(DeviceTests):
 
 def test_callback_configuration_of_sid_0(device: BrickletDustDetector, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(0, 1, True, Threshold.OUTSIDE, Decimal("3E-9"), Decimal("4E-9")))
+    run(
+        device.set_callback_configuration(
+            sid=0,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("3E-9"),
+            maximum=Decimal("4E-9"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_DUST_DENSITY_CALLBACK_PERIOD, "I", *(1000,)),
@@ -133,7 +154,7 @@ def test_callback_configuration_of_sid_0(device: BrickletDustDetector, connectio
     connection.requests.clear()
     connection.reply(FunctionID.GET_DUST_DENSITY_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_DUST_DENSITY_CALLBACK_THRESHOLD, "c H H", "o", 3, 4)
-    assert run(device.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("3E-9"), Decimal("4E-9")
     )
 

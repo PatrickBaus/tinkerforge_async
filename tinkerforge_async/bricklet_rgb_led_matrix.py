@@ -84,7 +84,7 @@ class BrickletRGBLEDMatrix(BrickletWithMCU):  # pylint: disable=too-many-public-
 
         self.api_version = (2, 0, 0)
 
-    async def set_red(self, red: bytes | Sequence[int], response_expected: bool = True) -> None:
+    async def set_red(self, *, red: bytes | Sequence[int], response_expected: bool = True) -> None:
         """
         Sets the 64 red LED values of the matrix.
         """
@@ -103,7 +103,7 @@ class BrickletRGBLEDMatrix(BrickletWithMCU):  # pylint: disable=too-many-public-
         _, payload = await self.ipcon.send_request(device=self, function_id=FunctionID.GET_RED, response_expected=True)
         return tuple(unpack_payload(payload, "64B"))
 
-    async def set_green(self, green: bytes | Sequence[int], response_expected: bool = True) -> None:
+    async def set_green(self, *, green: bytes | Sequence[int], response_expected: bool = True) -> None:
         """
         Sets the 64 green LED values of the matrix.
         """
@@ -124,7 +124,7 @@ class BrickletRGBLEDMatrix(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
         return tuple(unpack_payload(payload, "64B"))
 
-    async def set_blue(self, blue: bytes | Sequence[int], response_expected: bool = True) -> None:
+    async def set_blue(self, *, blue: bytes | Sequence[int], response_expected: bool = True) -> None:
         """
         Sets the 64 blue LED values of the matrix.
         """
@@ -143,7 +143,7 @@ class BrickletRGBLEDMatrix(BrickletWithMCU):  # pylint: disable=too-many-public-
         _, payload = await self.ipcon.send_request(device=self, function_id=FunctionID.GET_BLUE, response_expected=True)
         return tuple(unpack_payload(payload, "64B"))
 
-    async def set_frame_duration(self, frame_duration: Duration = 0, response_expected: bool = True) -> None:
+    async def set_frame_duration(self, *, frame_duration: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the frame duration.
 

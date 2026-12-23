@@ -28,19 +28,30 @@ FlowControl = BrickletRS232V2.FlowControl
 
 CALLS = [
     Call("set_read_callback", FunctionID.DISABLE_READ_CALLBACK),
-    Call("set_read_callback", FunctionID.ENABLE_READ_CALLBACK, (True, False), response_expected=False),
+    Call(
+        "set_read_callback",
+        FunctionID.ENABLE_READ_CALLBACK,
+        {"enable": True, "response_expected": False},
+        response_expected=False,
+    ),
     Call("is_read_callback_enabled", FunctionID.IS_READ_CALLBACK_ENABLED, reply=("!", (True,)), result=True),
     Call("set_configuration", FunctionID.SET_CONFIGURATION, sent=("I B B B B", (115200, 0, 1, 8, 0))),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (100, Parity.EVEN, StopBits.TWO, WordLength.LENGTH_5, FlowControl.HARDWARE),
+        {
+            "baudrate": 100,
+            "parity": Parity.EVEN,
+            "stopbits": StopBits.TWO,
+            "wordlength": WordLength.LENGTH_5,
+            "flowcontrol": FlowControl.HARDWARE,
+        },
         sent=("I B B B B", (100, 2, 2, 5, 2)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (2000000, 1, 1, 7, 1),
+        {"baudrate": 2000000, "parity": 1, "stopbits": 1, "wordlength": 7, "flowcontrol": 1},
         sent=("I B B B B", (2000000, 1, 1, 7, 1)),
     ),
     Call(
@@ -50,7 +61,12 @@ CALLS = [
         result=GetConfiguration(9600, Parity.ODD, StopBits.TWO, WordLength.LENGTH_7, FlowControl.SOFTWARE),
     ),
     Call("set_buffer_config", FunctionID.SET_BUFFER_CONFIG, sent=("H H", (5120, 5120))),
-    Call("set_buffer_config", FunctionID.SET_BUFFER_CONFIG, (1024, 9216), sent=("H H", (1024, 9216))),
+    Call(
+        "set_buffer_config",
+        FunctionID.SET_BUFFER_CONFIG,
+        {"send_buffer_size": 1024, "receive_buffer_size": 9216},
+        sent=("H H", (1024, 9216)),
+    ),
     Call(
         "get_buffer_config",
         FunctionID.GET_BUFFER_CONFIG,
@@ -67,7 +83,7 @@ CALLS = [
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (9216,),
+        {"frame_size": 9216},
         sent=("H", (9216,)),
     ),
     Call(
@@ -79,19 +95,19 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_configuration", (99,)),
-    ("set_configuration", (2000001,)),
-    ("set_configuration", (9600, 3)),
-    ("set_configuration", (9600, 0, 3)),
-    ("set_configuration", (9600, 0, 1, 9)),
-    ("set_configuration", (9600, 0, 1, 8, 3)),
-    ("set_buffer_config", (1023, 1024)),
-    ("set_buffer_config", (9217, 1024)),
-    ("set_buffer_config", (1024, 1023)),
-    ("set_buffer_config", (1024, 9217)),
-    ("set_buffer_config", (5120, 5121)),
-    ("set_frame_readable_callback_configuration", (-1,)),
-    ("set_frame_readable_callback_configuration", (9217,)),
+    ("set_configuration", {"baudrate": 99}),
+    ("set_configuration", {"baudrate": 2000001}),
+    ("set_configuration", {"baudrate": 9600, "parity": 3}),
+    ("set_configuration", {"baudrate": 9600, "parity": 0, "stopbits": 3}),
+    ("set_configuration", {"baudrate": 9600, "parity": 0, "stopbits": 1, "wordlength": 9}),
+    ("set_configuration", {"baudrate": 9600, "parity": 0, "stopbits": 1, "wordlength": 8, "flowcontrol": 3}),
+    ("set_buffer_config", {"send_buffer_size": 1023, "receive_buffer_size": 1024}),
+    ("set_buffer_config", {"send_buffer_size": 9217, "receive_buffer_size": 1024}),
+    ("set_buffer_config", {"send_buffer_size": 1024, "receive_buffer_size": 1023}),
+    ("set_buffer_config", {"send_buffer_size": 1024, "receive_buffer_size": 9217}),
+    ("set_buffer_config", {"send_buffer_size": 5120, "receive_buffer_size": 5121}),
+    ("set_frame_readable_callback_configuration", {"frame_size": -1}),
+    ("set_frame_readable_callback_configuration", {"frame_size": 9217}),
 ]
 
 

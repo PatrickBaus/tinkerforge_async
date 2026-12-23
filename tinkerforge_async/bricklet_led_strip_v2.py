@@ -157,6 +157,7 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
 
     async def set_led_values_low_level(
         self,
+        *,
         index: int,
         value_length: int,
         value_chunk_offset: int,
@@ -204,7 +205,7 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
             response_expected=response_expected,
         )
 
-    async def set_led_values(self, index: int, value: bytes | Sequence[int]) -> None:
+    async def set_led_values(self, *, index: int, value: bytes | Sequence[int]) -> None:
         """
         Sets the RGB(W) values for the LEDs starting from *index*.
         You can set at most 2048 RGB values or 1536 RGBW values (6144 byte each).
@@ -237,14 +238,16 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         """
 
         async def send_chunk(length: int, offset: int, chunk: list[Any]) -> None:
-            await self.set_led_values_low_level(index, length, offset, chunk)
+            await self.set_led_values_low_level(
+                index=index, value_length=length, value_chunk_offset=offset, value_chunk_data=chunk
+            )
 
         async with self._stream_lock:
             await write_stream(
                 send_chunk, [int(item) for item in value], name="value", chunk_size=58, padding=0, max_length=65535
             )
 
-    async def get_led_values_low_level(self, index: int, length: int) -> GetLEDValues:
+    async def get_led_values_low_level(self, *, index: int, length: int) -> GetLEDValues:
         """
         Returns *length* RGB(W) values starting from the
         given *index*.
@@ -267,7 +270,7 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         value_length, value_chunk_offset, value_chunk_data = unpack_payload(payload, "H H 60B")
         return GetLEDValues(value_length, value_chunk_offset, tuple(value_chunk_data))
 
-    async def get_led_values(self, index: int, length: int) -> bytes:
+    async def get_led_values(self, *, index: int, length: int) -> bytes:
         """
         Returns *length* RGB(W) values starting from the
         given *index*.
@@ -282,14 +285,14 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         """
 
         async def read_chunk() -> Chunk:
-            result = await self.get_led_values_low_level(index, length)
+            result = await self.get_led_values_low_level(index=index, length=length)
             return Chunk(result.value_length, result.value_chunk_offset, result.value_chunk_data, result)
 
         async with self._stream_lock:
             data, _ = await read_stream(read_chunk, name="value", chunk_size=60)
         return bytes(data)
 
-    async def set_frame_duration(self, duration: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_frame_duration(self, *, duration: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
         """
         Sets the frame duration.
 
@@ -336,7 +339,9 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_clock_frequency(self, frequency: float | Decimal = 1666666, response_expected: bool = True) -> None:
+    async def set_clock_frequency(
+        self, *, frequency: float | Decimal = 1666666, response_expected: bool = True
+    ) -> None:
         """
         Sets the frequency of the clock.
 
@@ -373,7 +378,7 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         )
         return HERTZ.to_si(unpack_payload(payload, "I"))
 
-    async def set_chip_type(self, chip: ChipType | int = ChipType.WS2801, response_expected: bool = True) -> None:
+    async def set_chip_type(self, *, chip: ChipType | int = ChipType.WS2801, response_expected: bool = True) -> None:
         """
         Sets the type of the LED driver chip. We currently support the chips
 
@@ -402,7 +407,7 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         return ChipType(unpack_payload(payload, "H"))
 
     async def set_channel_mapping(
-        self, mapping: ChannelMapping | int = ChannelMapping.BGR, response_expected: bool = True
+        self, *, mapping: ChannelMapping | int = ChannelMapping.BGR, response_expected: bool = True
     ) -> None:
         """
         Sets the channel mapping for the connected LEDs.
@@ -438,7 +443,7 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         return ChannelMapping(unpack_payload(payload, "B"))
 
     async def set_frame_started_callback_configuration(
-        self, enable: bool = True, response_expected: bool = True
+        self, *, enable: bool = True, response_expected: bool = True
     ) -> None:
         """
         Enables/disables the :attr:`CallbackID.FRAME_STARTED` callback.
@@ -501,7 +506,7 @@ class BrickletLEDStripV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
             response_expected=response_expected,
         )
 
-    async def set_auto_truncate(self, length: int = 6144, response_expected: bool = True) -> None:
+    async def set_auto_truncate(self, *, length: int = 6144, response_expected: bool = True) -> None:
         """
         Automatically truncates the frame after it was sent.
         See :func:`truncate_frame`.

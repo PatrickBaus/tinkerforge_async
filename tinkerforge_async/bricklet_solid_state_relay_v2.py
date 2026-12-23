@@ -79,7 +79,7 @@ class BrickletSolidStateRelayV2(BrickletWithMCU):  # pylint: disable=too-many-pu
 
         self.api_version = (2, 0, 0)
 
-    async def set_state(self, state: bool = False, response_expected: bool = True) -> None:
+    async def set_state(self, *, state: bool = False, response_expected: bool = True) -> None:
         """
         Sets the state of the relays *true* means on and *false* means off.
 
@@ -101,7 +101,7 @@ class BrickletSolidStateRelayV2(BrickletWithMCU):  # pylint: disable=too-many-pu
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_monoflop(self, state: bool, time: Duration, response_expected: bool = True) -> None:
+    async def set_monoflop(self, *, state: bool, time: Duration, response_expected: bool = True) -> None:
         """
         The first parameter  is the desired state of the relay (*true* means on
         and *false* means off). The second parameter indicates the time that

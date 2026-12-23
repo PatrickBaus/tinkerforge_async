@@ -133,12 +133,13 @@ class BrickletAmbientLightV2(Device):
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> Decimal:
-        return cast(Decimal, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal:
+        return cast(Decimal, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -148,12 +149,18 @@ class BrickletAmbientLightV2(Device):
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_illuminance(self) -> Decimal:
         """
@@ -172,7 +179,7 @@ class BrickletAmbientLightV2(Device):
         )
         return ILLUMINANCE.to_si(unpack_payload(payload, "I"))
 
-    async def set_illuminance_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_illuminance_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :cb:`Illuminance` callback is triggered periodically. A value of 0 turns the
         callback off.
@@ -200,6 +207,7 @@ class BrickletAmbientLightV2(Device):
 
     async def set_illuminance_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: float | Decimal = 0,
         maximum: float | Decimal = 0,
@@ -249,7 +257,7 @@ class BrickletAmbientLightV2(Device):
         return BasicCallbackConfiguration(option, minimum, maximum)
 
     async def set_debounce_period(
-        self, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
     ) -> None:
         """
         Sets the period with which the threshold callbacks
@@ -285,6 +293,7 @@ class BrickletAmbientLightV2(Device):
 
     async def set_configuration(
         self,
+        *,
         illuminance_range: IlluminanceRange | int,
         integration_time: IntegrationTime | int,
         response_expected: bool = True,

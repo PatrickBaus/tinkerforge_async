@@ -78,8 +78,9 @@ class EthernetExtension(Device):
 
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_ethernet_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_ethernet_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         connection: EthernetConnection,
         ip_address: tuple[int, int, int, int] = (0, 0, 0, 0),
         subnet_mask: tuple[int, int, int, int] = (0, 0, 0, 0),
@@ -185,7 +186,7 @@ class EthernetExtension(Device):
 
         return GetEthernetStatus(*unpack_payload(payload, "6B 4B 4B 4B I I 32s"))
 
-    async def set_ethernet_hostname(self, hostname: bytes | str, response_expected: bool = True) -> None:
+    async def set_ethernet_hostname(self, *, hostname: bytes | str, response_expected: bool = True) -> None:
         """
         Sets the hostname of the Ethernet Extension. The hostname will be displayed
         by access points as the hostname in the DHCP clients table.
@@ -218,7 +219,7 @@ class EthernetExtension(Device):
         )
 
     async def set_ethernet_mac_address(
-        self, mac_address: tuple[int, int, int, int, int, int], response_expected: bool = True
+        self, *, mac_address: tuple[int, int, int, int, int, int], response_expected: bool = True
     ) -> None:
         """
         Sets the MAC address of the Ethernet Extension. The Ethernet Extension should
@@ -244,7 +245,7 @@ class EthernetExtension(Device):
         )
 
     async def set_ethernet_websocket_configuration(
-        self, sockets: int, port: int, response_expected: bool = True
+        self, *, sockets: int, port: int, response_expected: bool = True
     ) -> None:
         """
         Sets the Ethernet WebSocket configuration. The first parameter sets the number of socket
@@ -294,7 +295,7 @@ class EthernetExtension(Device):
 
         return GetEthernetWebsocketConfiguration(*unpack_payload(payload, "B H"))
 
-    async def set_ethernet_authentication_secret(self, secret: bytes | str, response_expected: bool = True) -> None:
+    async def set_ethernet_authentication_secret(self, *, secret: bytes | str, response_expected: bool = True) -> None:
         """
         Sets the Ethernet authentication secret. The secret can be a string of up to 64
         characters. An empty string disables the authentication.

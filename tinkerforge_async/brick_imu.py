@@ -409,7 +409,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_acceleration_range(self, range_: int, response_expected: bool = True) -> None:
+    async def set_acceleration_range(self, *, range_: int, response_expected: bool = True) -> None:
         """
         Not implemented yet.
         """
@@ -431,7 +431,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def set_magnetometer_range(self, range_: int, response_expected: bool = True) -> None:
+    async def set_magnetometer_range(self, *, range_: int, response_expected: bool = True) -> None:
         """
         Not implemented yet.
         """
@@ -453,7 +453,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def set_convergence_speed(self, speed: float | Decimal = 30, response_expected: bool = True) -> None:
+    async def set_convergence_speed(self, *, speed: float | Decimal = 30, response_expected: bool = True) -> None:
         """
         Sets the convergence speed of the IMU Brick. The convergence speed
         determines how the different sensor measurements are fused.
@@ -504,7 +504,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         return DEGREE_PER_SECOND.to_si(unpack_payload(payload, "H"))
 
     async def set_calibration(
-        self, typ: CalibrationType | int, data: Sequence[int], response_expected: bool = True
+        self, *, typ: CalibrationType | int, data: Sequence[int], response_expected: bool = True
     ) -> None:
         """
         There are several different types that can be calibrated:
@@ -551,7 +551,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
             response_expected=response_expected,
         )
 
-    async def get_calibration(self, typ: CalibrationType | int) -> tuple[int, ...]:
+    async def get_calibration(self, *, typ: CalibrationType | int) -> tuple[int, ...]:
         """
         Returns the calibration for a given type as set by :func:`set_calibration`.
         """
@@ -563,7 +563,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return tuple(unpack_payload(payload, "10h"))
 
-    async def set_acceleration_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_acceleration_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ACCELERATION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -586,7 +586,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_magnetic_field_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_magnetic_field_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.MAGNETIC_FIELD` callback is
         triggered periodically. A value of 0 turns the callback off.
@@ -609,7 +609,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_angular_velocity_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_angular_velocity_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ANGULAR_VELOCITY` callback is
         triggered periodically. A value of 0 turns the callback off.
@@ -632,7 +632,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_all_data_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_all_data_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ALL_DATA` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -655,7 +655,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_orientation_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_orientation_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ORIENTATION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -678,7 +678,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_quaternion_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_quaternion_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.QUATERNION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -741,6 +741,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
 
     async def set_spitfp_baudrate_config(
         self,
+        *,
         enable_dynamic_baudrate: bool = True,
         minimum_dynamic_baudrate: int = 400000,
         response_expected: bool = True,
@@ -772,7 +773,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         enable_dynamic_baudrate, minimum_dynamic_baudrate = unpack_payload(payload, "! I")
         return GetSPITFPBaudrateConfig(enable_dynamic_baudrate, minimum_dynamic_baudrate)
 
-    async def get_send_timeout_count(self, communication_method: CommunicationMethod | int) -> int:
+    async def get_send_timeout_count(self, *, communication_method: CommunicationMethod | int) -> int:
         """
         Returns the timeout count for the different communication methods.
 
@@ -788,7 +789,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         return cast(int, unpack_payload(payload, "I"))
 
     async def set_spitfp_baudrate(
-        self, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
+        self, *, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
     ) -> None:
         """
         Sets the baudrate for a specific Bricklet port. If you want to increase the throughput of Bricklets you can
@@ -804,7 +805,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
             response_expected=response_expected,
         )
 
-    async def get_spitfp_baudrate(self, bricklet_port: Port | str) -> int:
+    async def get_spitfp_baudrate(self, *, bricklet_port: Port | str) -> int:
         """
         Returns the baudrate for a given Bricklet port, see :func:`set_spitfp_baudrate`.
         """
@@ -816,7 +817,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def get_spitfp_error_count(self, bricklet_port: Port | str) -> GetSPITFPErrorCount:
+    async def get_spitfp_error_count(self, *, bricklet_port: Port | str) -> GetSPITFPErrorCount:
         """
         Returns the error count for the communication between Brick and Bricklet. The errors counts are for errors that
         occur on the Brick side.
@@ -859,7 +860,7 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_protocol1_bricklet_name(self, port: Port | str) -> GetProtocol1BrickletName:
+    async def get_protocol1_bricklet_name(self, *, port: Port | str) -> GetProtocol1BrickletName:
         """
         Returns the firmware and protocol version and the name of the Bricklet for a given port.
         """

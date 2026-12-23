@@ -154,7 +154,7 @@ class BrickletIO16(Device):
 
         self.api_version = (2, 0, 1)
 
-    async def set_port(self, port: Port | str, value_mask: int, response_expected: bool = True) -> None:
+    async def set_port(self, *, port: Port | str, value_mask: int, response_expected: bool = True) -> None:
         """
         Sets the output value (high or low) for a port ("a" or "b") with a bitmask (8bit). A 1 in the bitmask means high
          and a 0 in the bitmask means low.
@@ -182,7 +182,7 @@ class BrickletIO16(Device):
             response_expected=response_expected,
         )
 
-    async def get_port(self, port: Port | str) -> int:
+    async def get_port(self, *, port: Port | str) -> int:
         """
         Returns a bitmask of the values that are currently measured on the specified port. This function works if the
         pin is configured to input as well as if it is configured to output.
@@ -198,8 +198,9 @@ class BrickletIO16(Device):
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def set_port_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_port_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         port: Port | str,
         selection_mask: int,
         direction: Direction | str,
@@ -248,7 +249,7 @@ class BrickletIO16(Device):
             response_expected=response_expected,
         )
 
-    async def get_port_configuration(self, port: Port | str) -> GetPortConfiguration:
+    async def get_port_configuration(self, *, port: Port | str) -> GetPortConfiguration:
         """
         Returns a direction bitmask and a value bitmask for the specified port. A 1 in the direction bitmask means
         input and a 0 in the bitmask means output.
@@ -272,8 +273,9 @@ class BrickletIO16(Device):
         return GetPortConfiguration(*unpack_payload(payload, "B B"))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments,unused-argument
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments,unused-argument
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -285,22 +287,22 @@ class BrickletIO16(Device):
         self._validate_sid(sid, range(16))
 
         port = Port.A if sid < 8 else Port.B
-        interrupt_mask = await self.get_port_interrupt(port)
+        interrupt_mask = await self.get_port_interrupt(port=port)
         interrupt_mask &= ~(1 << (sid % 8))  # Reset the bit a position sid
         interrupt_mask |= int(bool(period)) << (sid % 8)  # if period is non-zero, enable the interrupt
-        await self.set_port_interrupt(port, interrupt_mask)
+        await self.set_port_interrupt(port=port, interrupt_mask=interrupt_mask)
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         self._validate_sid(sid, range(16))
 
         port = Port.A if sid < 8 else Port.B
-        interrupt_mask = await self.get_port_interrupt(port)
+        interrupt_mask = await self.get_port_interrupt(port=port)
         value = interrupt_mask & (1 << (sid % 8))
         return AdvancedCallbackConfiguration(Decimal(int(bool(value))), False, None, None, None)
 
     async def set_debounce_period(
-        self, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
     ) -> None:
         """
         Sets the debounce-period of the :cb:`Interrupt` callback.
@@ -329,7 +331,9 @@ class BrickletIO16(Device):
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_port_interrupt(self, port: Port | str, interrupt_mask: int, response_expected: bool = True) -> None:
+    async def set_port_interrupt(
+        self, *, port: Port | str, interrupt_mask: int, response_expected: bool = True
+    ) -> None:
         """
         Sets the pins on which an interrupt is activated with a bitmask. Interrupts are triggered on changes of the
         voltage level of the pin, i.e. changes from high to low and low to high.
@@ -354,7 +358,7 @@ class BrickletIO16(Device):
             response_expected=response_expected,
         )
 
-    async def get_port_interrupt(self, port: Port | str) -> int:
+    async def get_port_interrupt(self, *, port: Port | str) -> int:
         """
         Returns the interrupt bitmask for the specified port as set by :func:`Set Port Interrupt`.
         """
@@ -369,8 +373,9 @@ class BrickletIO16(Device):
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def set_port_monoflop(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_port_monoflop(  # pylint: disable=too-many-arguments
         self,
+        *,
         port: Port | str,
         selection_mask: int,
         value_mask: int,
@@ -417,7 +422,7 @@ class BrickletIO16(Device):
             response_expected=response_expected,
         )
 
-    async def get_port_monoflop(self, port: Port | str, pin: int) -> GetPortMonoflop:
+    async def get_port_monoflop(self, *, port: Port | str, pin: int) -> GetPortMonoflop:
         """
         Returns the interrupt bitmask for the specified port as set by :func:`Set Port Interrupt`.
         """
@@ -436,7 +441,7 @@ class BrickletIO16(Device):
         return GetPortMonoflop(value, ms_to_seconds(time), ms_to_seconds(time_remaining))
 
     async def set_selected_values(
-        self, port: Port | str, selection_mask: int, value_mask: int, response_expected: bool = True
+        self, *, port: Port | str, selection_mask: int, value_mask: int, response_expected: bool = True
     ) -> None:
         """
         Sets the output value (high or low) for a port ("a" or "b" with a bitmask, according to the selection mask. The
@@ -472,7 +477,7 @@ class BrickletIO16(Device):
             response_expected=response_expected,
         )
 
-    async def get_edge_count(self, pin: int, reset_counter: bool = False) -> int:
+    async def get_edge_count(self, *, pin: int, reset_counter: bool = False) -> int:
         """
         Returns the current value of the edge counter for the selected pin on port A. You can configure the edges that
         are counted with :func:`Set Edge Count Config`.
@@ -494,6 +499,7 @@ class BrickletIO16(Device):
 
     async def set_edge_count_config(
         self,
+        *,
         pin: int,
         edge_type: EdgeType | int = EdgeType.RISING,
         debounce: Duration = Decimal("0.1"),
@@ -530,7 +536,7 @@ class BrickletIO16(Device):
             response_expected=response_expected,
         )
 
-    async def get_edge_count_config(self, pin: int) -> GetEdgeCountConfiguration:
+    async def get_edge_count_config(self, *, pin: int) -> GetEdgeCountConfiguration:
         """
         Returns the edge type and debounce time for the selected pin of port A as set by :func:`Set Edge Count Config`.
 

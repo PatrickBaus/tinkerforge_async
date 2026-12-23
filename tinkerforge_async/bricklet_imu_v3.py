@@ -337,15 +337,16 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -359,15 +360,21 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_acceleration(self) -> GetAcceleration:
         """
@@ -615,8 +622,9 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_sensor_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_sensor_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         magnetometer_rate: MagnetometerRate | int = MagnetometerRate.MAGNETOMETER_RATE_20HZ,
         gyroscope_range: GyroscopeRange | int = GyroscopeRange.GYROSCOPE_RANGE_2000DPS,
         gyroscope_bandwidth: GyroscopeBandwidth | int = GyroscopeBandwidth.GYROSCOPE_BANDWIDTH_32HZ,
@@ -664,7 +672,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
 
     async def set_sensor_fusion_mode(
-        self, mode: SensorFusion | int = SensorFusion.ON, response_expected: bool = True
+        self, *, mode: SensorFusion | int = SensorFusion.ON, response_expected: bool = True
     ) -> None:
         """
         If the fusion mode is turned off, the functions :func:`get_acceleration`,
@@ -699,7 +707,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SensorFusion(unpack_payload(payload, "B"))
 
     async def set_acceleration_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ACCELERATION` callback
@@ -732,7 +740,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_magnetic_field_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.MAGNETIC_FIELD` callback
@@ -765,7 +773,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_angular_velocity_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ANGULAR_VELOCITY` callback
@@ -798,7 +806,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_temperature_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.TEMPERATURE` callback
@@ -831,7 +839,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_orientation_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ORIENTATION` callback
@@ -864,7 +872,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_linear_acceleration_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.LINEAR_ACCELERATION` callback
@@ -897,7 +905,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_gravity_vector_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.GRAVITY_VECTOR` callback
@@ -930,7 +938,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_quaternion_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.QUATERNION` callback
@@ -963,7 +971,7 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_all_data_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ALL_DATA` callback

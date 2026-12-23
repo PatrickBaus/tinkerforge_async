@@ -755,7 +755,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_string_length(self, string_id: int) -> GetStringLength:
+    async def get_string_length(self, *, string_id: int) -> GetStringLength:
         """
         Returns the length of a string object and the resulting error code.
         """
@@ -770,7 +770,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, length = unpack_payload(payload, "B I")
         return GetStringLength(ErrorCode(error_code), length)
 
-    async def set_string_chunk(self, string_id: int, offset: int, buffer: str) -> ErrorCode:
+    async def set_string_chunk(self, *, string_id: int, offset: int, buffer: str) -> ErrorCode:
         """
         Sets a chunk of up to 58 bytes in a string object beginning at ``offset``.
 
@@ -788,7 +788,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_string_chunk(self, string_id: int, offset: int) -> GetStringChunk:
+    async def get_string_chunk(self, *, string_id: int, offset: int) -> GetStringChunk:
         """
         Returns a chunk up to 63 bytes from a string object beginning at ``offset`` and
         returns the resulting error code.
@@ -830,7 +830,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, list_id = unpack_payload(payload, "B H")
         return AllocateList(ErrorCode(error_code), list_id)
 
-    async def get_list_length(self, list_id: int) -> GetListLength:
+    async def get_list_length(self, *, list_id: int) -> GetListLength:
         """
         Returns the length of a list object in items and the resulting error code.
         """
@@ -845,7 +845,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, length = unpack_payload(payload, "B H")
         return GetListLength(ErrorCode(error_code), length)
 
-    async def get_list_item(self, list_id: int, index: int, session_id: int) -> GetListItem:
+    async def get_list_item(self, *, list_id: int, index: int, session_id: int) -> GetListItem:
         """
         Returns the object ID and type of the object stored at ``index`` in a list
         object and returns the resulting error code.
@@ -1014,6 +1014,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
 
     async def get_file_info(  # pylint: disable=too-many-locals
         self,
+        *,
         file_id: int,
         session_id: int,
     ) -> GetFileInfo:
@@ -1225,7 +1226,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
             response_expected=response_expected,
         )
 
-    async def set_file_position(self, file_id: int, offset: int, origin: FileOrigin | int) -> SetFilePosition:
+    async def set_file_position(self, *, file_id: int, offset: int, origin: FileOrigin | int) -> SetFilePosition:
         """
         Set the current seek position of a file object relative to ``origin``.
 
@@ -1253,7 +1254,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, position = unpack_payload(payload, "B Q")
         return SetFilePosition(ErrorCode(error_code), position)
 
-    async def get_file_position(self, file_id: int) -> GetFilePosition:
+    async def get_file_position(self, *, file_id: int) -> GetFilePosition:
         """
         Returns the current seek position of a file object and returns the
         resulting error code.
@@ -1272,7 +1273,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, position = unpack_payload(payload, "B Q")
         return GetFilePosition(ErrorCode(error_code), position)
 
-    async def set_file_events(self, file_id: int, events: FileEvent | int) -> ErrorCode:
+    async def set_file_events(self, *, file_id: int, events: FileEvent | int) -> ErrorCode:
         """
         Set File Events.
         """
@@ -1286,7 +1287,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_file_events(self, file_id: int) -> GetFileEvents:
+    async def get_file_events(self, *, file_id: int) -> GetFileEvents:
         """
         Get File Events.
         """
@@ -1327,7 +1328,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, directory_id = unpack_payload(payload, "B H")
         return OpenDirectory(ErrorCode(error_code), directory_id)
 
-    async def get_directory_name(self, directory_id: int, session_id: int) -> GetDirectoryName:
+    async def get_directory_name(self, *, directory_id: int, session_id: int) -> GetDirectoryName:
         """
         Returns the name of a directory object, as passed to :func:`open_directory`, and
         the resulting error code.
@@ -1345,7 +1346,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, name_string_id = unpack_payload(payload, "B H")
         return GetDirectoryName(ErrorCode(error_code), name_string_id)
 
-    async def get_next_directory_entry(self, directory_id: int, session_id: int) -> GetNextDirectoryEntry:
+    async def get_next_directory_entry(self, *, directory_id: int, session_id: int) -> GetNextDirectoryEntry:
         """
         Returns the next entry in a directory object and the resulting error code.
 
@@ -1412,7 +1413,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_processes(self, session_id: int) -> GetProcesses:
+    async def get_processes(self, *, session_id: int) -> GetProcesses:
         """
         Get Processes.
         """
@@ -1512,7 +1513,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_process_command(self, process_id: int, session_id: int) -> GetProcessCommand:
+    async def get_process_command(self, *, process_id: int, session_id: int) -> GetProcessCommand:
         """
         Returns the executable, arguments, environment and working directory used to
         spawn a process object, as passed to :func:`spawn_process`, and the resulting
@@ -1539,7 +1540,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
             working_directory_string_id,
         )
 
-    async def get_process_identity(self, process_id: int) -> GetProcessIdentity:
+    async def get_process_identity(self, *, process_id: int) -> GetProcessIdentity:
         """
         Returns the process ID and the user and group ID used to spawn a process object,
         as passed to :func:`spawn_process`, and the resulting error code.
@@ -1558,7 +1559,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, pid, uid, gid = unpack_payload(payload, "B I I I")
         return GetProcessIdentity(ErrorCode(error_code), pid, uid, gid)
 
-    async def get_process_stdio(self, process_id: int, session_id: int) -> GetProcessStdio:
+    async def get_process_stdio(self, *, process_id: int, session_id: int) -> GetProcessStdio:
         """
         Returns the stdin, stdout and stderr files used to spawn a process object, as
         passed to :func:`spawn_process`, and the resulting error code.
@@ -1576,7 +1577,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, stdin_file_id, stdout_file_id, stderr_file_id = unpack_payload(payload, "B H H H")
         return GetProcessStdio(ErrorCode(error_code), stdin_file_id, stdout_file_id, stderr_file_id)
 
-    async def get_process_state(self, process_id: int) -> GetProcessState:
+    async def get_process_state(self, *, process_id: int) -> GetProcessState:
         """
         Returns the current state, timestamp and exit code of a process object, and
         the resulting error code.
@@ -1621,7 +1622,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, state, timestamp, exit_code = unpack_payload(payload, "B B Q B")
         return GetProcessState(ErrorCode(error_code), ProcessState(state), timestamp, exit_code)
 
-    async def get_programs(self, session_id: int) -> GetPrograms:
+    async def get_programs(self, *, session_id: int) -> GetPrograms:
         """
         Get Programs.
         """
@@ -1669,7 +1670,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_program_identifier(self, program_id: int, session_id: int) -> GetProgramIdentifier:
+    async def get_program_identifier(self, *, program_id: int, session_id: int) -> GetProgramIdentifier:
         """
         Get Program Identifier.
         """
@@ -1686,7 +1687,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, identifier_string_id = unpack_payload(payload, "B H")
         return GetProgramIdentifier(ErrorCode(error_code), identifier_string_id)
 
-    async def get_program_root_directory(self, program_id: int, session_id: int) -> GetProgramRootDirectory:
+    async def get_program_root_directory(self, *, program_id: int, session_id: int) -> GetProgramRootDirectory:
         """
         FIXME: root directory is absolute: <home>/programs/<identifier>
         """
@@ -1705,6 +1706,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
 
     async def set_program_command(
         self,
+        *,
         program_id: int,
         executable_string_id: int,
         arguments_list_id: int,
@@ -1735,7 +1737,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_program_command(self, program_id: int, session_id: int) -> GetProgramCommand:
+    async def get_program_command(self, *, program_id: int, session_id: int) -> GetProgramCommand:
         """
         FIXME: working directory is relative to <home>/programs/<identifier>/bin
         """
@@ -1760,8 +1762,9 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
             working_directory_string_id,
         )
 
-    async def set_program_stdio_redirection(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_program_stdio_redirection(  # pylint: disable=too-many-arguments
         self,
+        *,
         program_id: int,
         stdin_redirection: ProgramStdioRedirection | int,
         stdin_file_name_string_id: int,
@@ -1800,7 +1803,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_program_stdio_redirection(self, program_id: int, session_id: int) -> GetProgramStdioRedirection:
+    async def get_program_stdio_redirection(self, *, program_id: int, session_id: int) -> GetProgramStdioRedirection:
         """
         FIXME: stdio file names are relative to <home>/programs/<identifier>/bin
         """
@@ -1835,6 +1838,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
 
     async def set_program_schedule(
         self,
+        *,
         program_id: int,
         start_mode: ProgramStartMode | int,
         continue_after_error: bool,
@@ -1867,7 +1871,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_program_schedule(self, program_id: int, session_id: int) -> GetProgramSchedule:
+    async def get_program_schedule(self, *, program_id: int, session_id: int) -> GetProgramSchedule:
         """
         Get Program Schedule.
         """
@@ -1892,7 +1896,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
             start_fields_string_id,
         )
 
-    async def get_program_scheduler_state(self, program_id: int, session_id: int) -> GetProgramSchedulerState:
+    async def get_program_scheduler_state(self, *, program_id: int, session_id: int) -> GetProgramSchedulerState:
         """
         FIXME: message is currently valid in error-occurred state only
         """
@@ -1939,7 +1943,9 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         )
         return ErrorCode(unpack_payload(payload, "B"))
 
-    async def get_last_spawned_program_process(self, program_id: int, session_id: int) -> GetLastSpawnedProgramProcess:
+    async def get_last_spawned_program_process(
+        self, *, program_id: int, session_id: int
+    ) -> GetLastSpawnedProgramProcess:
         """
         Get Last Spawned Program Process.
         """
@@ -1956,7 +1962,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         error_code, process_id, timestamp = unpack_payload(payload, "B H Q")
         return GetLastSpawnedProgramProcess(ErrorCode(error_code), process_id, timestamp)
 
-    async def get_custom_program_option_names(self, program_id: int, session_id: int) -> GetCustomProgramOptionNames:
+    async def get_custom_program_option_names(self, *, program_id: int, session_id: int) -> GetCustomProgramOptionNames:
         """
         Get Custom Program Option Names.
         """
@@ -1974,7 +1980,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         return GetCustomProgramOptionNames(ErrorCode(error_code), names_list_id)
 
     async def set_custom_program_option_value(
-        self, program_id: int, name_string_id: int, value_string_id: int
+        self, *, program_id: int, name_string_id: int, value_string_id: int
     ) -> ErrorCode:
         """
         Set Custom Program Option Value.
@@ -1994,7 +2000,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         return ErrorCode(unpack_payload(payload, "B"))
 
     async def get_custom_program_option_value(
-        self, program_id: int, name_string_id: int, session_id: int
+        self, *, program_id: int, name_string_id: int, session_id: int
     ) -> GetCustomProgramOptionValue:
         """
         Get Custom Program Option Value.

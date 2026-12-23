@@ -22,13 +22,20 @@ CALLS = [
     Call(
         "set_ethernet_configuration",
         FunctionID.SET_ETHERNET_CONFIGURATION,
-        (EthernetConnection.DHCP,),
+        {"connection": EthernetConnection.DHCP},
         sent=("B 4B 4B 4B H", (0, NULL, NULL, NULL, 4223)),
     ),
     Call(
         "set_ethernet_configuration",
         FunctionID.SET_ETHERNET_CONFIGURATION,
-        (1, IP, list(MASK), GATEWAY, 65535, False),
+        {
+            "connection": 1,
+            "ip_address": IP,
+            "subnet_mask": list(MASK),
+            "gateway": GATEWAY,
+            "port": 65535,
+            "response_expected": False,
+        },
         sent=("B 4B 4B 4B H", (1, IP, MASK, GATEWAY, 65535)),
         response_expected=False,
     ),
@@ -46,23 +53,30 @@ CALLS = [
     ),
     # The hostname is converted to lower case
     Call(
-        "set_ethernet_hostname", FunctionID.SET_ETHERNET_HOSTNAME, ("Master-Brick",), sent=("32s", (b"master-brick",))
+        "set_ethernet_hostname",
+        FunctionID.SET_ETHERNET_HOSTNAME,
+        {"hostname": "Master-Brick"},
+        sent=("32s", (b"master-brick",)),
     ),
-    Call("set_ethernet_hostname", FunctionID.SET_ETHERNET_HOSTNAME, (b"a" * 32,), sent=("32s", (b"a" * 32,))),
+    Call(
+        "set_ethernet_hostname", FunctionID.SET_ETHERNET_HOSTNAME, {"hostname": b"a" * 32}, sent=("32s", (b"a" * 32,))
+    ),
     # An empty hostname selects the default
-    Call("set_ethernet_hostname", FunctionID.SET_ETHERNET_HOSTNAME, ("",), sent=("32s", (b"",))),
-    Call("set_ethernet_mac_address", FunctionID.SET_ETHERNET_MAC_ADDRESS, (MAC,), sent=("6B", (MAC,))),
-    Call("set_ethernet_mac_address", FunctionID.SET_ETHERNET_MAC_ADDRESS, (list(MAC),), sent=("6B", (MAC,))),
+    Call("set_ethernet_hostname", FunctionID.SET_ETHERNET_HOSTNAME, {"hostname": ""}, sent=("32s", (b"",))),
+    Call("set_ethernet_mac_address", FunctionID.SET_ETHERNET_MAC_ADDRESS, {"mac_address": MAC}, sent=("6B", (MAC,))),
+    Call(
+        "set_ethernet_mac_address", FunctionID.SET_ETHERNET_MAC_ADDRESS, {"mac_address": list(MAC)}, sent=("6B", (MAC,))
+    ),
     Call(
         "set_ethernet_websocket_configuration",
         FunctionID.SET_ETHERNET_WEBSOCKET_CONFIGURATION,
-        (0, 1),
+        {"sockets": 0, "port": 1},
         sent=("B H", (0, 1)),
     ),
     Call(
         "set_ethernet_websocket_configuration",
         FunctionID.SET_ETHERNET_WEBSOCKET_CONFIGURATION,
-        (7, 65535),
+        {"sockets": 7, "port": 65535},
         sent=("B H", (7, 65535)),
     ),
     Call(
@@ -74,20 +88,20 @@ CALLS = [
     Call(
         "set_ethernet_authentication_secret",
         FunctionID.SET_ETHERNET_AUTHENTICATION_SECRET,
-        ("secret",),
+        {"secret": "secret"},
         sent=("64s", (b"secret",)),
     ),
     Call(
         "set_ethernet_authentication_secret",
         FunctionID.SET_ETHERNET_AUTHENTICATION_SECRET,
-        (b"x" * 64,),
+        {"secret": b"x" * 64},
         sent=("64s", (b"x" * 64,)),
     ),
     # An empty secret disables the authentication
     Call(
         "set_ethernet_authentication_secret",
         FunctionID.SET_ETHERNET_AUTHENTICATION_SECRET,
-        ("",),
+        {"secret": ""},
         sent=("64s", (b"",)),
     ),
     Call(
@@ -99,27 +113,33 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_ethernet_configuration", (2,)),
-    ("set_ethernet_configuration", (0, (1, 2, 3))),
-    ("set_ethernet_configuration", (0, "1.2.3.4")),
-    ("set_ethernet_configuration", (0, IP, (1, 2, 3))),
-    ("set_ethernet_configuration", (0, IP, "255.255.255.0")),
-    ("set_ethernet_configuration", (0, IP, MASK, (1, 2, 3))),
-    ("set_ethernet_configuration", (0, IP, MASK, "1.2.3.4")),
-    ("set_ethernet_configuration", (0, IP, MASK, GATEWAY, 0)),
-    ("set_ethernet_configuration", (0, IP, MASK, GATEWAY, 65536)),
-    ("set_ethernet_hostname", ("a",)),  # Too short
-    ("set_ethernet_hostname", ("a" * 33,)),  # Too long
-    ("set_ethernet_hostname", ("-master",)),
-    ("set_ethernet_hostname", ("master-",)),
-    ("set_ethernet_hostname", ("master_brick",)),
-    ("set_ethernet_mac_address", (MAC[:5],)),
-    ("set_ethernet_mac_address", ("40:d8:55:02:a0:00",)),
-    ("set_ethernet_websocket_configuration", (-1, 4280)),
-    ("set_ethernet_websocket_configuration", (8, 4280)),
-    ("set_ethernet_websocket_configuration", (1, 0)),
-    ("set_ethernet_websocket_configuration", (1, 65536)),
-    ("set_ethernet_authentication_secret", ("x" * 65,)),
+    ("set_ethernet_configuration", {"connection": 2}),
+    ("set_ethernet_configuration", {"connection": 0, "ip_address": (1, 2, 3)}),
+    ("set_ethernet_configuration", {"connection": 0, "ip_address": "1.2.3.4"}),
+    ("set_ethernet_configuration", {"connection": 0, "ip_address": IP, "subnet_mask": (1, 2, 3)}),
+    ("set_ethernet_configuration", {"connection": 0, "ip_address": IP, "subnet_mask": "255.255.255.0"}),
+    ("set_ethernet_configuration", {"connection": 0, "ip_address": IP, "subnet_mask": MASK, "gateway": (1, 2, 3)}),
+    ("set_ethernet_configuration", {"connection": 0, "ip_address": IP, "subnet_mask": MASK, "gateway": "1.2.3.4"}),
+    (
+        "set_ethernet_configuration",
+        {"connection": 0, "ip_address": IP, "subnet_mask": MASK, "gateway": GATEWAY, "port": 0},
+    ),
+    (
+        "set_ethernet_configuration",
+        {"connection": 0, "ip_address": IP, "subnet_mask": MASK, "gateway": GATEWAY, "port": 65536},
+    ),
+    ("set_ethernet_hostname", {"hostname": "a"}),  # Too short
+    ("set_ethernet_hostname", {"hostname": "a" * 33}),  # Too long
+    ("set_ethernet_hostname", {"hostname": "-master"}),
+    ("set_ethernet_hostname", {"hostname": "master-"}),
+    ("set_ethernet_hostname", {"hostname": "master_brick"}),
+    ("set_ethernet_mac_address", {"mac_address": MAC[:5]}),
+    ("set_ethernet_mac_address", {"mac_address": "40:d8:55:02:a0:00"}),
+    ("set_ethernet_websocket_configuration", {"sockets": -1, "port": 4280}),
+    ("set_ethernet_websocket_configuration", {"sockets": 8, "port": 4280}),
+    ("set_ethernet_websocket_configuration", {"sockets": 1, "port": 0}),
+    ("set_ethernet_websocket_configuration", {"sockets": 1, "port": 65536}),
+    ("set_ethernet_authentication_secret", {"secret": "x" * 65}),
 ]
 
 

@@ -72,7 +72,7 @@ def test_imu_brick() -> None:
 def test_stepper_brick_motor_current() -> None:
     """The motor current is set in mA and passed in A."""
     connection = FakeConnection()
-    run(BrickStepper(UID, connection.ipcon).set_motor_current(Decimal("1.5")))
+    run(BrickStepper(UID, connection.ipcon).set_motor_current(current=Decimal("1.5")))
     assert connection.requests[0].data == struct.pack("<H", 1500)
 
 
@@ -101,7 +101,7 @@ def test_thermocouple_returns_the_input_voltage_for_the_types_g8_and_g32(sensor_
     connection.reply(FunctionID.GET_TEMPERATURE, "i", round(gain * 0.01))
     assert run(bricklet.get_temperature()) == pytest.approx(Decimal("0.01"), abs=Decimal(1) / Decimal(gain))
     # The thresholds are passed in V
-    run(bricklet.set_temperature_callback_threshold("o", Decimal("0.01"), Decimal("0.02")))
+    run(bricklet.set_temperature_callback_threshold(option="o", minimum=Decimal("0.01"), maximum=Decimal("0.02")))
     assert connection.requests[-1].data == struct.pack("<cii", b"o", round(gain * 0.01), round(gain * 0.02))
     # And so are the callbacks
     connection.callback(CallbackID.TEMPERATURE, "i", round(gain * 0.02))

@@ -14,11 +14,17 @@ FunctionID = BrickMaster.FunctionID
 
 CALLS = [
     Call("is_chibi_present", FunctionID.IS_CHIBI_PRESENT, reply=("!", (True,)), result=True),
-    Call("set_chibi_address", FunctionID.SET_CHIBI_ADDRESS, (1,), sent=("B", (1,))),
-    Call("set_chibi_address", FunctionID.SET_CHIBI_ADDRESS, (255, False), sent=("B", (255,)), response_expected=False),
+    Call("set_chibi_address", FunctionID.SET_CHIBI_ADDRESS, {"address": 1}, sent=("B", (1,))),
+    Call(
+        "set_chibi_address",
+        FunctionID.SET_CHIBI_ADDRESS,
+        {"address": 255, "response_expected": False},
+        sent=("B", (255,)),
+        response_expected=False,
+    ),
     Call("get_chibi_address", FunctionID.GET_CHIBI_ADDRESS, reply=("B", (17,)), result=17),
-    Call("set_chibi_master_address", FunctionID.SET_CHIBI_MASTER_ADDRESS, (1,), sent=("B", (1,))),
-    Call("set_chibi_master_address", FunctionID.SET_CHIBI_MASTER_ADDRESS, (255,), sent=("B", (255,))),
+    Call("set_chibi_master_address", FunctionID.SET_CHIBI_MASTER_ADDRESS, {"address": 1}, sent=("B", (1,))),
+    Call("set_chibi_master_address", FunctionID.SET_CHIBI_MASTER_ADDRESS, {"address": 255}, sent=("B", (255,))),
     Call("get_chibi_master_address", FunctionID.GET_CHIBI_MASTER_ADDRESS, reply=("B", (17,)), result=17),
     Call("get_chibi_signal_strength", FunctionID.GET_CHIBI_SIGNAL_STRENGTH, reply=("B", (42,)), result=42),
     Call(
@@ -30,23 +36,26 @@ CALLS = [
     Call(
         "set_chibi_frequency",
         FunctionID.SET_CHIBI_FREQUENCY,
-        (ChibiFrequency.BPSK40_915_MHZ,),
+        {"frequency": ChibiFrequency.BPSK40_915_MHZ},
         sent=("B", (3,)),
     ),
-    Call("set_chibi_frequency", FunctionID.SET_CHIBI_FREQUENCY, (0,), sent=("B", (0,))),
+    Call("set_chibi_frequency", FunctionID.SET_CHIBI_FREQUENCY, {"frequency": 0}, sent=("B", (0,))),
     Call("get_chibi_frequency", FunctionID.GET_CHIBI_FREQUENCY, reply=("B", (1,)), result=ChibiFrequency.OQPSK_915_MHZ),
-    Call("set_chibi_channel", FunctionID.SET_CHIBI_CHANNEL, (3,), sent=("B", (3,))),
+    Call("set_chibi_channel", FunctionID.SET_CHIBI_CHANNEL, {"channel": 3}, sent=("B", (3,))),
     Call("get_chibi_channel", FunctionID.GET_CHIBI_CHANNEL, reply=("B", (3,)), result=3),
 ]
 
 REJECTED = [
-    ("set_chibi_address", (0,)),
-    ("set_chibi_address", (256,)),
-    ("set_chibi_master_address", (0,)),
-    ("set_chibi_master_address", (256,)),
-    ("set_chibi_slave_addresses", ({17, 23},)),  # Not ordered
-    ("set_chibi_slave_addresses", ([1] * 255,)),  # Too long, there is room for 254 addresses and the terminator
-    ("set_chibi_frequency", (4,)),
+    ("set_chibi_address", {"address": 0}),
+    ("set_chibi_address", {"address": 256}),
+    ("set_chibi_master_address", {"address": 0}),
+    ("set_chibi_master_address", {"address": 256}),
+    ("set_chibi_slave_addresses", {"addresses": {17, 23}}),  # Not ordered
+    (
+        "set_chibi_slave_addresses",
+        {"addresses": [1] * 255},
+    ),  # Too long, there is room for 254 addresses and the terminator
+    ("set_chibi_frequency", {"frequency": 4}),
 ]
 
 
@@ -67,7 +76,7 @@ def test_set_chibi_slave_addresses(
     brick: BrickMaster, connection: FakeConnection, addresses: tuple[int, ...] | list[int], sent: tuple[int, ...]
 ) -> None:
     """The addresses are sent one by one with their index."""
-    run(brick.set_chibi_slave_addresses(addresses))
+    run(brick.set_chibi_slave_addresses(addresses=addresses))
     assert connection.requests == [
         request(FunctionID.SET_CHIBI_SLAVE_ADDRESS, "B B", index, address) for index, address in enumerate(sent)
     ]
@@ -76,9 +85,9 @@ def test_set_chibi_slave_addresses(
 def test_set_chibi_slave_addresses_rejects_invalid_addresses(brick: BrickMaster) -> None:
     """An address is a byte."""
     with pytest.raises(ValueError):
-        run(brick.set_chibi_slave_addresses((17, 256), response_expected=False))
+        run(brick.set_chibi_slave_addresses(addresses=(17, 256), response_expected=False))
     with pytest.raises(ValueError):
-        run(brick.set_chibi_slave_addresses((-1,)))
+        run(brick.set_chibi_slave_addresses(addresses=(-1,)))
 
 
 @pytest.mark.parametrize("addresses", [(), (17,), (17, 23, 42)])

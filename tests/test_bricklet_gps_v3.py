@@ -18,7 +18,7 @@ from tinkerforge_async.bricklet_gps_v3 import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletGPSV3
 FunctionID = BrickletGPSV3.FunctionID
@@ -93,7 +93,7 @@ CALLS: list[Call] = [
     Call(
         "get_satellite_system_status_low_level",
         FunctionID.GET_SATELLITE_SYSTEM_STATUS_LOW_LEVEL,
-        (DEVICE.SatelliteSystem.GALILEO,),
+        {"satellite_system": DEVICE.SatelliteSystem.GALILEO},
         sent=("B", (2,)),
         reply=("B 12B B H H H", (3, [i % 256 for i in range(12)], 3, 6, 7, 8)),
         result=GetSatelliteSystemStatus(
@@ -108,16 +108,18 @@ CALLS: list[Call] = [
     Call(
         "get_satellite_status",
         FunctionID.GET_SATELLITE_STATUS,
-        (DEVICE.SatelliteSystem.GALILEO, 3),
+        {"satellite_system": DEVICE.SatelliteSystem.GALILEO, "satellite_number": 3},
         sent=("B B", (2, 3)),
         reply=("h h h", (3, 4, 5)),
         result=GetSatelliteStatus(Decimal("3"), Decimal("4"), Decimal("5")),
     ),
-    Call("set_fix_led_config", FunctionID.SET_FIX_LED_CONFIG, (DEVICE.FixLEDConfig.SHOW_PPS,), sent=("B", (4,))),
+    Call(
+        "set_fix_led_config", FunctionID.SET_FIX_LED_CONFIG, {"config": DEVICE.FixLEDConfig.SHOW_PPS}, sent=("B", (4,))
+    ),
     Call(
         "set_fix_led_config",
         FunctionID.SET_FIX_LED_CONFIG,
-        (DEVICE.FixLEDConfig.SHOW_PPS, False),
+        {"config": DEVICE.FixLEDConfig.SHOW_PPS, "response_expected": False},
         sent=("B", (4,)),
         response_expected=False,
     ),
@@ -127,13 +129,13 @@ CALLS: list[Call] = [
     Call(
         "set_coordinates_callback_period",
         FunctionID.SET_COORDINATES_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_coordinates_callback_period",
         FunctionID.SET_COORDINATES_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -144,11 +146,16 @@ CALLS: list[Call] = [
         reply=("I", (3,)),
         result=Decimal("0.003"),
     ),
-    Call("set_status_callback_period", FunctionID.SET_STATUS_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
     Call(
         "set_status_callback_period",
         FunctionID.SET_STATUS_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_status_callback_period",
+        FunctionID.SET_STATUS_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -160,12 +167,15 @@ CALLS: list[Call] = [
         result=Decimal("0.003"),
     ),
     Call(
-        "set_altitude_callback_period", FunctionID.SET_ALTITUDE_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_altitude_callback_period",
+        FunctionID.SET_ALTITUDE_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_altitude_callback_period",
         FunctionID.SET_ALTITUDE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -176,11 +186,16 @@ CALLS: list[Call] = [
         reply=("I", (3,)),
         result=Decimal("0.003"),
     ),
-    Call("set_motion_callback_period", FunctionID.SET_MOTION_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
     Call(
         "set_motion_callback_period",
         FunctionID.SET_MOTION_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
+    ),
+    Call(
+        "set_motion_callback_period",
+        FunctionID.SET_MOTION_CALLBACK_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -192,12 +207,15 @@ CALLS: list[Call] = [
         result=Decimal("0.003"),
     ),
     Call(
-        "set_date_time_callback_period", FunctionID.SET_DATE_TIME_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_date_time_callback_period",
+        FunctionID.SET_DATE_TIME_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_date_time_callback_period",
         FunctionID.SET_DATE_TIME_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -208,29 +226,29 @@ CALLS: list[Call] = [
         reply=("I", (3,)),
         result=Decimal("0.003"),
     ),
-    Call("set_sbas_config", FunctionID.SET_SBAS_CONFIG, (DEVICE.SBAS.DISABLED,), sent=("B", (1,))),
+    Call("set_sbas_config", FunctionID.SET_SBAS_CONFIG, {"sbas_config": DEVICE.SBAS.DISABLED}, sent=("B", (1,))),
     Call(
         "set_sbas_config",
         FunctionID.SET_SBAS_CONFIG,
-        (DEVICE.SBAS.DISABLED, False),
+        {"sbas_config": DEVICE.SBAS.DISABLED, "response_expected": False},
         sent=("B", (1,)),
         response_expected=False,
     ),
     Call("get_sbas_config", FunctionID.GET_SBAS_CONFIG, (), reply=("B", (1,)), result=DEVICE.SBAS.DISABLED),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("restart", (12345,)),
-    ("get_satellite_system_status_low_level", (12345,)),
-    ("get_satellite_status", (12345, 3)),
-    ("get_satellite_status", (DEVICE.SatelliteSystem.GALILEO, 33)),
-    ("set_fix_led_config", (12345,)),
-    ("set_coordinates_callback_period", (Decimal("4294967.296"),)),
-    ("set_status_callback_period", (Decimal("4294967.296"),)),
-    ("set_altitude_callback_period", (Decimal("4294967.296"),)),
-    ("set_motion_callback_period", (Decimal("4294967.296"),)),
-    ("set_date_time_callback_period", (Decimal("4294967.296"),)),
-    ("set_sbas_config", (12345,)),
+    ("get_satellite_system_status_low_level", {"satellite_system": 12345}),
+    ("get_satellite_status", {"satellite_system": 12345, "satellite_number": 3}),
+    ("get_satellite_status", {"satellite_system": DEVICE.SatelliteSystem.GALILEO, "satellite_number": 33}),
+    ("set_fix_led_config", {"config": 12345}),
+    ("set_coordinates_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_status_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_altitude_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_motion_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_date_time_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_sbas_config", {"sbas_config": 12345}),
 ]
 
 
@@ -263,7 +281,7 @@ def test_get_satellite_system_status_transfers_the_stream(device: BrickletGPSV3,
             "B 12B B H H H",
             *(3, chunk(data, offset, 12, 0), 3, 6, 7, 8),
         )
-    result = run(device.get_satellite_system_status(*(DEVICE.SatelliteSystem.GALILEO,)))
+    result = run(device.get_satellite_system_status(satellite_system=DEVICE.SatelliteSystem.GALILEO))
     assert connection.requests == [request(FunctionID.GET_SATELLITE_SYSTEM_STATUS_LOW_LEVEL, "B", *(2,))] * 1
     assert result.satellite_numbers == bytes([i % 256 for i in range(3)])
 

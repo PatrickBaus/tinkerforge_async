@@ -129,15 +129,16 @@ class BrickletLoadCellV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -151,15 +152,21 @@ class BrickletLoadCellV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_weight(self) -> Decimal:
         """
@@ -172,8 +179,9 @@ class BrickletLoadCellV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         )
         return GRAM.to_si(unpack_payload(payload, "i"))
 
-    async def set_weight_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_weight_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -241,7 +249,7 @@ class BrickletLoadCellV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
             ms_to_seconds(period), value_has_to_change, Threshold(option), GRAM.to_si(minimum), GRAM.to_si(maximum)
         )
 
-    async def set_moving_average(self, average: int = 4, response_expected: bool = True) -> None:
+    async def set_moving_average(self, *, average: int = 4, response_expected: bool = True) -> None:
         """
         Sets the length of a `moving averaging <https://en.wikipedia.org/wiki/Moving_average>`__
         for the weight value.
@@ -268,7 +276,7 @@ class BrickletLoadCellV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         return cast(int, unpack_payload(payload, "H"))
 
     async def set_info_led_config(
-        self, config: InfoLEDConfig | int = InfoLEDConfig.OFF, response_expected: bool = True
+        self, *, config: InfoLEDConfig | int = InfoLEDConfig.OFF, response_expected: bool = True
     ) -> None:
         """
         Configures the info LED to be either turned off, turned on, or blink in
@@ -321,7 +329,7 @@ class BrickletLoadCellV2(BrickletWithMCU):  # pylint: disable=too-many-public-me
         await self.ipcon.send_request(device=self, function_id=FunctionID.TARE, response_expected=response_expected)
 
     async def set_configuration(
-        self, rate: Rate | int = Rate.RATE_10HZ, gain: Gain | int = Gain.GAIN_128X, response_expected: bool = True
+        self, *, rate: Rate | int = Rate.RATE_10HZ, gain: Gain | int = Gain.GAIN_128X, response_expected: bool = True
     ) -> None:
         """
         The measurement rate and gain are configurable.

@@ -23,33 +23,41 @@ async def run_example(bricklet: BrickletIO16) -> None:  # pylint: disable=too-ma
     try:
         print("Identity:", await bricklet.get_identity())
 
-        port_a = await bricklet.get_port(bricklet.Port.A)  # or 'a' or 'A'
-        port_b = await bricklet.get_port("b")
+        port_a = await bricklet.get_port(port=bricklet.Port.A)  # or 'a' or 'A'
+        port_b = await bricklet.get_port(port="b")
         print(f"Port A: {port_a:08b}")
         print(f"Port B: {port_b:08b}")
-        await asyncio.gather(bricklet.set_port("A", port_a), bricklet.set_port("B", port_b))
+        await asyncio.gather(
+            bricklet.set_port(port="A", value_mask=port_a), bricklet.set_port(port="B", value_mask=port_b)
+        )
 
-        print("Port A configuration:", await bricklet.get_port_configuration("A"))
-        print("Port B configuration:", await bricklet.get_port_configuration("B"))
+        print("Port A configuration:", await bricklet.get_port_configuration(port="A"))
+        print("Port B configuration:", await bricklet.get_port_configuration(port="B"))
         await bricklet.set_port_configuration(
-            "A", 0b11111111, bricklet.Direction.IN, bricklet.InputConfiguration.PULL_UP
+            port="A",
+            selection_mask=0b11111111,
+            direction=bricklet.Direction.IN,
+            value=bricklet.InputConfiguration.PULL_UP,
         )  # Set all pins to "input with pull-up"
         await bricklet.set_port_configuration(
-            "B", 0b11111111, bricklet.Direction.OUT, bricklet.OutputConfiguration.LOW
+            port="B",
+            selection_mask=0b11111111,
+            direction=bricklet.Direction.OUT,
+            value=bricklet.OutputConfiguration.LOW,
         )  # Set all pins to output LOW
 
         print("Set bricklet debounce period to", 0.01, "s")
-        await bricklet.set_debounce_period(0.01)
+        await bricklet.set_debounce_period(debounce_period=0.01)
         print("Get bricklet debounce period:", await bricklet.get_debounce_period())
 
-        port_a = await bricklet.get_port_interrupt("A")
-        port_b = await bricklet.get_port_interrupt("B")
+        port_a = await bricklet.get_port_interrupt(port="A")
+        port_b = await bricklet.get_port_interrupt(port="B")
         print(f"Port A interrupts: {port_a:08b}")
         print(f"Port B interrupts: {port_b:08b}")
 
         print("Enable interrupts on port A")
-        await bricklet.set_port_interrupt("A", 0b11111111)
-        print(f"Port interrupts: {await bricklet.get_port_interrupt('A'):08b}")
+        await bricklet.set_port_interrupt(port="A", interrupt_mask=0b11111111)
+        print(f"Port interrupts: {await bricklet.get_port_interrupt(port='A'):08b}")
         print("Wait for interrupts. Connect a few outputs from port B to port A.")
         await asyncio.sleep(5)
 
@@ -57,33 +65,37 @@ async def run_example(bricklet: BrickletIO16) -> None:  # pylint: disable=too-ma
             "Enabling monoflop on B0 and B3. A0 will be high and B3 low until the time runs out, then B0 will go low"
             " and B3 high. Like a dead man's switch."
         )
-        await bricklet.set_port_monoflop("B", 0b00001001, 0b00000001, 3)
+        await bricklet.set_port_monoflop(port="B", selection_mask=0b00001001, value_mask=0b00000001, time=3)
         print("Monoflop state:")
         for i in range(3):
-            print(f"B0: {await bricklet.get_port_monoflop('B', 0)}, B3: {bricklet.get_port_monoflop('B', 3)}")
+            state_b0 = await bricklet.get_port_monoflop(port="B", pin=0)
+            state_b3 = await bricklet.get_port_monoflop(port="B", pin=3)
+            print(f"B0: {state_b0}, B3: {state_b3}")
             await asyncio.sleep(1)
 
         print("Setting B3 low.")
-        await bricklet.set_selected_values("B", 0b00001000, 0b00000000)
+        await bricklet.set_selected_values(port="B", selection_mask=0b00001000, value_mask=0b00000000)
         await asyncio.sleep(0.1)
 
         print("Enabling edge counting on A0. Connect pin B7 to A0.")
         await bricklet.set_selected_values(
-            "B", 0b10000000, 0b10000000
+            port="B", selection_mask=0b10000000, value_mask=0b10000000
         )  # Set B7 to high, because toggling starts by going low.
-        await bricklet.set_edge_count_config(0, bricklet.EdgeType.BOTH, debounce=0.005)
-        print("Edge count config A0:", await bricklet.get_edge_count_config(0))
-        print("Edge count config A1:", await bricklet.get_edge_count_config(1))
+        await bricklet.set_edge_count_config(pin=0, edge_type=bricklet.EdgeType.BOTH, debounce=0.005)
+        print("Edge count config A0:", await bricklet.get_edge_count_config(pin=0))
+        print("Edge count config A1:", await bricklet.get_edge_count_config(pin=1))
 
         print("Toggling pin B7.")
         for i in range(10):
             print("Setting pin", "HIGH." if (i % 2) else "LOW.")
-            await bricklet.set_selected_values("B", 0b10000000, 0b10000000 & ((i % 2) << 7))
-            print("Edge count of A0:", await bricklet.get_edge_count(0))
+            await bricklet.set_selected_values(
+                port="B", selection_mask=0b10000000, value_mask=0b10000000 & ((i % 2) << 7)
+            )
+            print("Edge count of A0:", await bricklet.get_edge_count(pin=0))
             await asyncio.sleep(0.01)
 
         print("Disabling interrupts.")
-        await bricklet.set_port_interrupt("A", 0b00000000)
+        await bricklet.set_port_interrupt(port="A", interrupt_mask=0b00000000)
     finally:
         callback_task.cancel()
 

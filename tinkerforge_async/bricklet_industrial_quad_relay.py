@@ -89,7 +89,7 @@ class BrickletIndustrialQuadRelay(Device):  # pylint: disable=too-many-public-me
 
         self.api_version = (2, 0, 0)
 
-    async def set_value(self, value_mask: int, response_expected: bool = True) -> None:
+    async def set_value(self, *, value_mask: int, response_expected: bool = True) -> None:
         """
         Sets the output value with a bitmask (16bit). A 1 in the bitmask means relay
         closed and a 0 means relay open.
@@ -125,7 +125,7 @@ class BrickletIndustrialQuadRelay(Device):  # pylint: disable=too-many-public-me
         return cast(int, unpack_payload(payload, "H"))
 
     async def set_monoflop(
-        self, selection_mask: int, value_mask: int, time: Duration, response_expected: bool = True
+        self, *, selection_mask: int, value_mask: int, time: Duration, response_expected: bool = True
     ) -> None:
         """
         Configures a monoflop of the pins specified by the first parameter
@@ -162,7 +162,7 @@ class BrickletIndustrialQuadRelay(Device):  # pylint: disable=too-many-public-me
             response_expected=response_expected,
         )
 
-    async def get_monoflop(self, pin: int) -> GetMonoflop:
+    async def get_monoflop(self, *, pin: int) -> GetMonoflop:
         """
         Returns (for the given pin) the current value and the time as set by
         :func:`set_monoflop` as well as the remaining time until the value flips.
@@ -180,7 +180,7 @@ class BrickletIndustrialQuadRelay(Device):  # pylint: disable=too-many-public-me
         value, time, time_remaining = unpack_payload(payload, "H I I")
         return GetMonoflop(value, ms_to_seconds(time), ms_to_seconds(time_remaining))
 
-    async def set_group(self, group: str | Sequence[str], response_expected: bool = True) -> None:
+    async def set_group(self, *, group: str | Sequence[str], response_expected: bool = True) -> None:
         """
         Sets a group of Quad Relay Bricklets that should work together. You can
         find Bricklets that can be grouped together with :func:`get_available_for_group`.
@@ -226,7 +226,9 @@ class BrickletIndustrialQuadRelay(Device):  # pylint: disable=too-many-public-me
         )
         return cast(int, unpack_payload(payload, "B"))
 
-    async def set_selected_values(self, selection_mask: int, value_mask: int, response_expected: bool = True) -> None:
+    async def set_selected_values(
+        self, *, selection_mask: int, value_mask: int, response_expected: bool = True
+    ) -> None:
         """
         Sets the output value with a bitmask, according to the selection mask.
         The bitmask is 16 bit long, *true* refers to a closed relay and

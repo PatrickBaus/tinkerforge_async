@@ -10,7 +10,7 @@ from tinkerforge_async.devices import GetSPITFPBaudrateConfig, GetSPITFPErrorCou
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickDC
 FunctionID = BrickDC.FunctionID
@@ -60,11 +60,16 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {
 }
 
 CALLS: list[Call] = [
-    Call("set_velocity", FunctionID.SET_VELOCITY, (Decimal("0.009155552842799157689138462477"),), sent=("h", (3,))),
     Call(
         "set_velocity",
         FunctionID.SET_VELOCITY,
-        (Decimal("0.009155552842799157689138462477"), False),
+        {"velocity": Decimal("0.009155552842799157689138462477")},
+        sent=("h", (3,)),
+    ),
+    Call(
+        "set_velocity",
+        FunctionID.SET_VELOCITY,
+        {"velocity": Decimal("0.009155552842799157689138462477"), "response_expected": False},
         sent=("h", (3,)),
         response_expected=False,
     ),
@@ -85,13 +90,13 @@ CALLS: list[Call] = [
     Call(
         "set_acceleration",
         FunctionID.SET_ACCELERATION,
-        (Decimal("0.009155552842799157689138462477"),),
+        {"acceleration": Decimal("0.009155552842799157689138462477")},
         sent=("H", (3,)),
     ),
     Call(
         "set_acceleration",
         FunctionID.SET_ACCELERATION,
-        (Decimal("0.009155552842799157689138462477"), False),
+        {"acceleration": Decimal("0.009155552842799157689138462477"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -102,11 +107,11 @@ CALLS: list[Call] = [
         reply=("H", (3,)),
         result=Decimal("0.009155552842799157689138462477"),
     ),
-    Call("set_pwm_frequency", FunctionID.SET_PWM_FREQUENCY, (Decimal("3"),), sent=("H", (3,))),
+    Call("set_pwm_frequency", FunctionID.SET_PWM_FREQUENCY, {"frequency": Decimal("3")}, sent=("H", (3,))),
     Call(
         "set_pwm_frequency",
         FunctionID.SET_PWM_FREQUENCY,
-        (Decimal("3"), False),
+        {"frequency": Decimal("3"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -127,29 +132,34 @@ CALLS: list[Call] = [
     Call("disable", FunctionID.DISABLE, ()),
     Call("disable", FunctionID.DISABLE, (False,), response_expected=False),
     Call("is_enabled", FunctionID.IS_ENABLED, (), reply=("!", (True,)), result=True),
-    Call("set_minimum_voltage", FunctionID.SET_MINIMUM_VOLTAGE, (Decimal("0.003"),), sent=("H", (3,))),
+    Call("set_minimum_voltage", FunctionID.SET_MINIMUM_VOLTAGE, {"voltage": Decimal("0.003")}, sent=("H", (3,))),
     Call(
         "set_minimum_voltage",
         FunctionID.SET_MINIMUM_VOLTAGE,
-        (Decimal("0.003"), False),
+        {"voltage": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
     Call("get_minimum_voltage", FunctionID.GET_MINIMUM_VOLTAGE, (), reply=("H", (3,)), result=Decimal("0.003")),
-    Call("set_drive_mode", FunctionID.SET_DRIVE_MODE, (DEVICE.DriveMode.DRIVE_COAST,), sent=("B", (1,))),
+    Call("set_drive_mode", FunctionID.SET_DRIVE_MODE, {"mode": DEVICE.DriveMode.DRIVE_COAST}, sent=("B", (1,))),
     Call(
         "set_drive_mode",
         FunctionID.SET_DRIVE_MODE,
-        (DEVICE.DriveMode.DRIVE_COAST, False),
+        {"mode": DEVICE.DriveMode.DRIVE_COAST, "response_expected": False},
         sent=("B", (1,)),
         response_expected=False,
     ),
     Call("get_drive_mode", FunctionID.GET_DRIVE_MODE, (), reply=("B", (1,)), result=DEVICE.DriveMode.DRIVE_COAST),
-    Call("set_current_velocity_period", FunctionID.SET_CURRENT_VELOCITY_PERIOD, (Decimal("0.003"),), sent=("H", (3,))),
     Call(
         "set_current_velocity_period",
         FunctionID.SET_CURRENT_VELOCITY_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003")},
+        sent=("H", (3,)),
+    ),
+    Call(
+        "set_current_velocity_period",
+        FunctionID.SET_CURRENT_VELOCITY_PERIOD,
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -163,13 +173,13 @@ CALLS: list[Call] = [
     Call(
         "set_spitfp_baudrate_config",
         FunctionID.SET_SPITFP_BAUDRATE_CONFIG,
-        (True, 400000),
+        {"enable_dynamic_baudrate": True, "minimum_dynamic_baudrate": 400000},
         sent=("! I", (True, 400000)),
     ),
     Call(
         "set_spitfp_baudrate_config",
         FunctionID.SET_SPITFP_BAUDRATE_CONFIG,
-        (True, 400000, False),
+        {"enable_dynamic_baudrate": True, "minimum_dynamic_baudrate": 400000, "response_expected": False},
         sent=("! I", (True, 400000)),
         response_expected=False,
     ),
@@ -183,26 +193,36 @@ CALLS: list[Call] = [
     Call(
         "get_send_timeout_count",
         FunctionID.GET_SEND_TIMEOUT_COUNT,
-        (DEVICE.CommunicationMethod.WIFI_V2,),
+        {"communication_method": DEVICE.CommunicationMethod.WIFI_V2},
         sent=("B", (7,)),
         reply=("I", (3,)),
         result=3,
     ),
-    Call("set_spitfp_baudrate", FunctionID.SET_SPITFP_BAUDRATE, ("b", 400000), sent=("c I", ("b", 400000))),
     Call(
         "set_spitfp_baudrate",
         FunctionID.SET_SPITFP_BAUDRATE,
-        ("b", 400000, False),
+        {"bricklet_port": "b", "baudrate": 400000},
+        sent=("c I", ("b", 400000)),
+    ),
+    Call(
+        "set_spitfp_baudrate",
+        FunctionID.SET_SPITFP_BAUDRATE,
+        {"bricklet_port": "b", "baudrate": 400000, "response_expected": False},
         sent=("c I", ("b", 400000)),
         response_expected=False,
     ),
     Call(
-        "get_spitfp_baudrate", FunctionID.GET_SPITFP_BAUDRATE, ("b",), sent=("c", ("b",)), reply=("I", (3,)), result=3
+        "get_spitfp_baudrate",
+        FunctionID.GET_SPITFP_BAUDRATE,
+        {"bricklet_port": "b"},
+        sent=("c", ("b",)),
+        reply=("I", (3,)),
+        result=3,
     ),
     Call(
         "get_spitfp_error_count",
         FunctionID.GET_SPITFP_ERROR_COUNT,
-        ("b",),
+        {"bricklet_port": "b"},
         sent=("c", ("b",)),
         reply=("I I I I", (3, 4, 5, 6)),
         result=GetSPITFPErrorCount(3, 4, 5, 6),
@@ -215,7 +235,7 @@ CALLS: list[Call] = [
     Call(
         "get_protocol1_bricklet_name",
         FunctionID.GET_PROTOCOL1_BRICKLET_NAME,
-        ("b",),
+        {"port": "b"},
         sent=("c", ("b",)),
         reply=("B 3B 40s", (3, [i % 256 for i in range(3)], b"abc")),
         result=GetProtocol1BrickletName(3, tuple(i % 256 for i in range(3)), "abc"),
@@ -245,26 +265,26 @@ CALLS: list[Call] = [
     Call(
         "get_value",
         FunctionID.GET_CURRENT_VELOCITY,
-        (3,),
+        {"sid": 3},
         reply=("h", (3,)),
         result=Decimal("0.009155552842799157689138462477"),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_velocity", (Decimal("100.0030518509475997192297128"),)),
-    ("set_acceleration", (Decimal("200.0061037018951994384594256"),)),
-    ("set_pwm_frequency", (Decimal("20001"),)),
-    ("set_minimum_voltage", (Decimal("65.536"),)),
-    ("set_drive_mode", (12345,)),
-    ("set_current_velocity_period", (Decimal("65.536"),)),
-    ("set_spitfp_baudrate_config", (True, 2000001)),
-    ("get_send_timeout_count", (12345,)),
-    ("set_spitfp_baudrate", ("b", 2000001)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_velocity", {"velocity": Decimal("100.0030518509475997192297128")}),
+    ("set_acceleration", {"acceleration": Decimal("200.0061037018951994384594256")}),
+    ("set_pwm_frequency", {"frequency": Decimal("20001")}),
+    ("set_minimum_voltage", {"voltage": Decimal("65.536")}),
+    ("set_drive_mode", {"mode": 12345}),
+    ("set_current_velocity_period", {"period": Decimal("65.536")}),
+    ("set_spitfp_baudrate_config", {"enable_dynamic_baudrate": True, "minimum_dynamic_baudrate": 2000001}),
+    ("get_send_timeout_count", {"communication_method": 12345}),
+    ("set_spitfp_baudrate", {"bricklet_port": "b", "baudrate": 2000001}),
     ("write_bricklet_plugin", ("b", 256, [i % 256 for i in range(32)])),
     ("write_bricklet_plugin", ("b", 3, ([i % 256 for i in range(32)])[:-1])),
     ("read_bricklet_plugin", ("b", 256)),
-    ("get_value", (4,)),
+    ("get_value", {"sid": 4}),
 ]
 
 

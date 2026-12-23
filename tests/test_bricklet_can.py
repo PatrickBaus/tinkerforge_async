@@ -16,7 +16,7 @@ from tinkerforge_async.bricklet_can import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletCAN
 FunctionID = BrickletCAN.FunctionID
@@ -69,13 +69,22 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.BaudRate.BAUD_RATE_1000KBPS, DEVICE.TransceiverMode.READ_ONLY, 3),
+        {
+            "baud_rate": DEVICE.BaudRate.BAUD_RATE_1000KBPS,
+            "transceiver_mode": DEVICE.TransceiverMode.READ_ONLY,
+            "write_timeout": 3,
+        },
         sent=("B B i", (7, 2, 3)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.BaudRate.BAUD_RATE_1000KBPS, DEVICE.TransceiverMode.READ_ONLY, 3, False),
+        {
+            "baud_rate": DEVICE.BaudRate.BAUD_RATE_1000KBPS,
+            "transceiver_mode": DEVICE.TransceiverMode.READ_ONLY,
+            "write_timeout": 3,
+            "response_expected": False,
+        },
         sent=("B B i", (7, 2, 3)),
         response_expected=False,
     ),
@@ -89,13 +98,13 @@ CALLS: list[Call] = [
     Call(
         "set_read_filter",
         FunctionID.SET_READ_FILTER,
-        (DEVICE.FilterMode.MATCH_EXTENDED, 3, 3, 3),
+        {"mode": DEVICE.FilterMode.MATCH_EXTENDED, "mask": 3, "filter1": 3, "filter2": 3},
         sent=("B I I I", (4, 3, 3, 3)),
     ),
     Call(
         "set_read_filter",
         FunctionID.SET_READ_FILTER,
-        (DEVICE.FilterMode.MATCH_EXTENDED, 3, 3, 3, False),
+        {"mode": DEVICE.FilterMode.MATCH_EXTENDED, "mask": 3, "filter1": 3, "filter2": 3, "response_expected": False},
         sent=("B I I I", (4, 3, 3, 3)),
         response_expected=False,
     ),
@@ -116,13 +125,13 @@ CALLS: list[Call] = [
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enabled": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -135,18 +144,31 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write_frame", (12345, 3, [i % 256 for i in range(8)], 3)),
     ("write_frame", (DEVICE.FrameType.EXTENDED_REMOTE, 1073741824, [i % 256 for i in range(8)], 3)),
     ("write_frame", (DEVICE.FrameType.EXTENDED_REMOTE, 3, ([i % 256 for i in range(8)])[:-1], 3)),
     ("write_frame", (DEVICE.FrameType.EXTENDED_REMOTE, 3, [i % 256 for i in range(8)], 16)),
-    ("set_configuration", (12345, DEVICE.TransceiverMode.READ_ONLY, 3)),
-    ("set_configuration", (DEVICE.BaudRate.BAUD_RATE_1000KBPS, 12345, 3)),
-    ("set_configuration", (DEVICE.BaudRate.BAUD_RATE_1000KBPS, DEVICE.TransceiverMode.READ_ONLY, 2147483648)),
-    ("set_read_filter", (12345, 3, 3, 3)),
-    ("set_read_filter", (DEVICE.FilterMode.MATCH_EXTENDED, 1073741824, 3, 3)),
-    ("set_read_filter", (DEVICE.FilterMode.MATCH_EXTENDED, 3, 1073741824, 3)),
-    ("set_read_filter", (DEVICE.FilterMode.MATCH_EXTENDED, 3, 3, 1073741824)),
+    (
+        "set_configuration",
+        {"baud_rate": 12345, "transceiver_mode": DEVICE.TransceiverMode.READ_ONLY, "write_timeout": 3},
+    ),
+    (
+        "set_configuration",
+        {"baud_rate": DEVICE.BaudRate.BAUD_RATE_1000KBPS, "transceiver_mode": 12345, "write_timeout": 3},
+    ),
+    (
+        "set_configuration",
+        {
+            "baud_rate": DEVICE.BaudRate.BAUD_RATE_1000KBPS,
+            "transceiver_mode": DEVICE.TransceiverMode.READ_ONLY,
+            "write_timeout": 2147483648,
+        },
+    ),
+    ("set_read_filter", {"mode": 12345, "mask": 3, "filter1": 3, "filter2": 3}),
+    ("set_read_filter", {"mode": DEVICE.FilterMode.MATCH_EXTENDED, "mask": 1073741824, "filter1": 3, "filter2": 3}),
+    ("set_read_filter", {"mode": DEVICE.FilterMode.MATCH_EXTENDED, "mask": 3, "filter1": 1073741824, "filter2": 3}),
+    ("set_read_filter", {"mode": DEVICE.FilterMode.MATCH_EXTENDED, "mask": 3, "filter1": 3, "filter2": 1073741824}),
 ]
 
 

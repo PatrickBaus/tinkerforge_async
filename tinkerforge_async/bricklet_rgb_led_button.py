@@ -101,7 +101,7 @@ class BrickletRGBLEDButton(BrickletWithMCU):  # pylint: disable=too-many-public-
 
         self.api_version = (2, 0, 0)
 
-    async def set_color(self, red: int = 0, green: int = 0, blue: int = 0, response_expected: bool = True) -> None:
+    async def set_color(self, *, red: int = 0, green: int = 0, blue: int = 0, response_expected: bool = True) -> None:
         """
         Sets the color of the LED.
         """
@@ -139,6 +139,7 @@ class BrickletRGBLEDButton(BrickletWithMCU):  # pylint: disable=too-many-public-
 
     async def set_color_calibration(
         self,
+        *,
         red: float | Decimal = 100,
         green: float | Decimal = 100,
         blue: float | Decimal = 55,

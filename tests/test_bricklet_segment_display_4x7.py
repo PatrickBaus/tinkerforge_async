@@ -18,7 +18,7 @@ CALLS = [
     Call(
         "set_segments",
         FunctionID.SET_SEGMENTS,
-        ((1, 2, 3, 127), 0, True, False),
+        {"segments": (1, 2, 3, 127), "brightness": 0, "colon": True, "response_expected": False},
         sent=("4B B !", ((1, 2, 3, 127), 0, True)),
         response_expected=False,
     ),
@@ -39,10 +39,10 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_segments", ((0, 0, 0, 128),)),
-    ("set_segments", ((-1, 0, 0, 0),)),
-    ("set_segments", ((0, 0, 0, 0), 8)),
-    ("set_segments", ((0, 0, 0, 0), -1)),
+    ("set_segments", {"segments": (0, 0, 0, 128)}),
+    ("set_segments", {"segments": (-1, 0, 0, 0)}),
+    ("set_segments", {"segments": (0, 0, 0, 0), "brightness": 8}),
+    ("set_segments", {"segments": (0, 0, 0, 0), "brightness": -1}),
     ("start_counter", (-1000, 0)),
     ("start_counter", (10000, 0)),
     ("start_counter", (0, -1000)),

@@ -115,7 +115,7 @@ class BrickletIndustrialDigitalOut4V2(
 
         self.api_version = (2, 0, 0)
 
-    async def set_value(self, value: Sequence[bool], response_expected: bool = True) -> None:
+    async def set_value(self, *, value: Sequence[bool], response_expected: bool = True) -> None:
         """
         Sets the output value of all four channels. A value of *true* or *false* outputs
         logic 1 or logic 0 respectively on the corresponding channel.
@@ -144,7 +144,7 @@ class BrickletIndustrialDigitalOut4V2(
         )
         return tuple(unpack_payload(payload, "4!"))
 
-    async def set_selected_value(self, channel: int, value: bool, response_expected: bool = True) -> None:
+    async def set_selected_value(self, *, channel: int, value: bool, response_expected: bool = True) -> None:
         """
         Sets the output value of a specific channel without affecting the other channels.
 
@@ -160,7 +160,7 @@ class BrickletIndustrialDigitalOut4V2(
             response_expected=response_expected,
         )
 
-    async def set_monoflop(self, channel: int, value: bool, time: Duration, response_expected: bool = True) -> None:
+    async def set_monoflop(self, *, channel: int, value: bool, time: Duration, response_expected: bool = True) -> None:
         """
         The first parameter is the desired state of the channel (*true* means output *high*
         and *false* means output *low*). The second parameter indicates the time that
@@ -190,7 +190,7 @@ class BrickletIndustrialDigitalOut4V2(
             response_expected=response_expected,
         )
 
-    async def get_monoflop(self, channel: int) -> GetMonoflop:
+    async def get_monoflop(self, *, channel: int) -> GetMonoflop:
         """
         Returns (for the given channel) the current value and the time as set by
         :func:`set_monoflop` as well as the remaining time until the value flips.
@@ -210,6 +210,7 @@ class BrickletIndustrialDigitalOut4V2(
 
     async def set_channel_led_config(
         self,
+        *,
         channel: int,
         config: ChannelLEDConfig | int = ChannelLEDConfig.SHOW_CHANNEL_STATUS,
         response_expected: bool = True,
@@ -230,7 +231,7 @@ class BrickletIndustrialDigitalOut4V2(
             response_expected=response_expected,
         )
 
-    async def get_channel_led_config(self, channel: int) -> ChannelLEDConfig:
+    async def get_channel_led_config(self, *, channel: int) -> ChannelLEDConfig:
         """
         Returns the channel LED configuration as set by :func:`set_channel_led_config`
         """
@@ -246,6 +247,7 @@ class BrickletIndustrialDigitalOut4V2(
 
     async def set_pwm_configuration(
         self,
+        *,
         channel: int,
         frequency: float | Decimal = 0,
         duty_cycle: float | Decimal = 0,
@@ -279,7 +281,7 @@ class BrickletIndustrialDigitalOut4V2(
             response_expected=response_expected,
         )
 
-    async def get_pwm_configuration(self, channel: int) -> GetPWMConfiguration:
+    async def get_pwm_configuration(self, *, channel: int) -> GetPWMConfiguration:
         """
         Returns the PWM configuration as set by :func:`set_pwm_configuration`.
 

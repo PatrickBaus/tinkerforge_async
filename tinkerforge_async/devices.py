@@ -2,6 +2,8 @@
 This file contains all base classes used by Bricks and bricklets
 """
 
+# pylint: disable=too-many-lines
+
 from __future__ import annotations
 
 import asyncio
@@ -321,8 +323,10 @@ class Channel:
     configuration: ChannelConfiguration, optional
         How the callbacks are configured. `None` if the callbacks cannot be configured.
     index: int, optional
-        If set, it is passed as the first argument to the methods, that read and configure the channel. These are the
-        devices that have several identical channels, which are selected by an argument.
+        If set, it is passed to the methods, that read and configure the channel. These are the devices that have
+        several identical channels, which are selected by an argument.
+    index_name: str
+        The name of the argument, that selects the channel.
     """
 
     sid: int
@@ -330,6 +334,14 @@ class Channel:
     callbacks: tuple[Any, ...] = ()
     configuration: ChannelConfiguration | None = None
     index: int | None = None
+    index_name: str = "channel"
+
+    @property
+    def arguments(self) -> dict[str, int]:
+        """
+        The keyword arguments, that select the channel, when calling the methods that read and configure it.
+        """
+        return {} if self.index is None else {self.index_name: self.index}
 
 
 class Device:
@@ -437,17 +449,17 @@ class Device:
         self._validate_sid(sid, (channel.sid for channel in channels))
         return next(channel for channel in channels if channel.sid == sid)
 
-    async def _get_value(self, sid: int) -> Any:
+    async def _get_value(self, *, sid: int) -> Any:
         """
         Get the current value of a channel. See `Channel`.
         """
         channel = self._get_channel(sid)
-        arguments = () if channel.index is None else (channel.index,)
         # _get_channel() only returns channels with a getter
-        return await getattr(self, cast(str, channel.getter))(*arguments)
+        return await getattr(self, cast(str, channel.getter))(**channel.arguments)
 
-    async def _set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def _set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: float | Decimal = 0,
         value_has_to_change: bool = False,
@@ -462,11 +474,13 @@ class Device:
         channel = self._get_channel(sid, configurable=True)
         # _get_channel() only returns channels with a configuration
         configuration = cast(ChannelConfiguration, channel.configuration)
-        arguments = () if channel.index is None else (channel.index,)
 
         if not configuration.thresholds:
             await getattr(self, f"set_{configuration.name}_callback_configuration")(
-                *arguments, period, value_has_to_change, response_expected
+                **channel.arguments,
+                period=period,
+                value_has_to_change=value_has_to_change,
+                response_expected=response_expected,
             )
             return
 
@@ -474,39 +488,51 @@ class Device:
         maximum = configuration.default if maximum is None else maximum
         if configuration.split:
             await asyncio.gather(
-                getattr(self, f"set_{configuration.name}_callback_period")(*arguments, period, response_expected),
+                getattr(self, f"set_{configuration.name}_callback_period")(
+                    **channel.arguments, period=period, response_expected=response_expected
+                ),
                 getattr(self, f"set_{configuration.name}_callback_threshold")(
-                    *arguments, option, minimum, maximum, response_expected
+                    **channel.arguments,
+                    option=option,
+                    minimum=minimum,
+                    maximum=maximum,
+                    response_expected=response_expected,
                 ),
             )
         else:
             await getattr(self, f"set_{configuration.name}_callback_configuration")(
-                *arguments, period, value_has_to_change, option, minimum, maximum, response_expected
+                **channel.arguments,
+                period=period,
+                value_has_to_change=value_has_to_change,
+                option=option,
+                minimum=minimum,
+                maximum=maximum,
+                response_expected=response_expected,
             )
 
-    async def _get_callback_configuration(self, sid: int) -> Any:
+    async def _get_callback_configuration(self, *, sid: int) -> Any:
         """
         Get the configuration of the callbacks of a channel. See `Channel`.
         """
         channel = self._get_channel(sid, configurable=True)
         # _get_channel() only returns channels with a configuration
         configuration = cast(ChannelConfiguration, channel.configuration)
-        arguments = () if channel.index is None else (channel.index,)
 
         if configuration.split:
             period, config = await asyncio.gather(
-                getattr(self, f"get_{configuration.name}_callback_period")(*arguments),
-                getattr(self, f"get_{configuration.name}_callback_threshold")(*arguments),
+                getattr(self, f"get_{configuration.name}_callback_period")(**channel.arguments),
+                getattr(self, f"get_{configuration.name}_callback_threshold")(**channel.arguments),
             )
             return AdvancedCallbackConfiguration(period, True, *config)
 
-        result = await getattr(self, f"get_{configuration.name}_callback_configuration")(*arguments)
+        result = await getattr(self, f"get_{configuration.name}_callback_configuration")(**channel.arguments)
         if configuration.wrap_advanced:
             return AdvancedCallbackConfiguration(result.period, result.value_has_to_change, None, None, None)
         return result
 
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -526,10 +552,18 @@ class Device:
             If the device has no channel with this sid or the channel has no callback configuration.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration | SimpleCallbackConfiguration:
+    async def get_callback_configuration(
+        self, *, sid: int
+    ) -> AdvancedCallbackConfiguration | SimpleCallbackConfiguration:
         """
         Get the configuration of the callbacks of the channel with the secondary id `sid`. See `CHANNELS` for the
         channels of a device. The period is returned in s.
@@ -540,7 +574,7 @@ class Device:
             If the device has no channel with this sid or the channel has no callback configuration.
         """
         return cast(
-            AdvancedCallbackConfiguration | SimpleCallbackConfiguration, await self._get_callback_configuration(sid)
+            AdvancedCallbackConfiguration | SimpleCallbackConfiguration, await self._get_callback_configuration(sid=sid)
         )
 
     def get_api_version(self) -> tuple[int, int, int]:
@@ -807,7 +841,7 @@ class BrickletWithMCU(DeviceWithMCU):
     LedConfig: TypeAlias = LedConfig
     BootloaderMode: TypeAlias = BootloaderMode
 
-    async def set_bootloader_mode(self, mode: BootloaderMode) -> BootloaderStatus:
+    async def set_bootloader_mode(self, *, mode: BootloaderMode) -> BootloaderStatus:
         """
         Sets the bootloader mode and returns the status after the requested
         mode change was instigated.
@@ -838,7 +872,7 @@ class BrickletWithMCU(DeviceWithMCU):
         )
         return BootloaderMode(unpack_payload(payload, "B"))
 
-    async def set_write_firmware_pointer(self, pointer: int, response_expected: bool = False) -> None:
+    async def set_write_firmware_pointer(self, *, pointer: int, response_expected: bool = False) -> None:
         """
         Sets the firmware pointer for :func:`Write Firmware`. The pointer has
         to be increased by chunks of size 64. The data is written to flash
@@ -877,7 +911,7 @@ class BrickletWithMCU(DeviceWithMCU):
         return cast(int, unpack_payload(payload, "B"))
 
     async def set_status_led_config(
-        self, config: LedConfig | int = LedConfig.SHOW_STATUS, response_expected: bool = False
+        self, *, config: LedConfig | int = LedConfig.SHOW_STATUS, response_expected: bool = False
     ) -> None:
         """
         Sets the status LED configuration. By default, the LED shows communication traffic between Brick and Bricklet,

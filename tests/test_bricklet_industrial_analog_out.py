@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_industrial_analog_out import BrickletIndustrialA
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, chunk, read_events, request, run, summary
 
 DEVICE = BrickletIndustrialAnalogOut
 FunctionID = BrickletIndustrialAnalogOut.FunctionID
@@ -35,24 +35,41 @@ CALLS: list[Call] = [
     Call("disable", FunctionID.DISABLE, ()),
     Call("disable", FunctionID.DISABLE, (False,), response_expected=False),
     Call("is_enabled", FunctionID.IS_ENABLED, (), reply=("!", (True,)), result=True),
-    Call("set_voltage", FunctionID.SET_VOLTAGE, (Decimal("0.003"),), sent=("H", (3,))),
-    Call("set_voltage", FunctionID.SET_VOLTAGE, (Decimal("0.003"), False), sent=("H", (3,)), response_expected=False),
-    Call("get_voltage", FunctionID.GET_VOLTAGE, (), reply=("H", (3,)), result=Decimal("0.003")),
-    Call("set_current", FunctionID.SET_CURRENT, (Decimal("0.000003"),), sent=("H", (3,))),
+    Call("set_voltage", FunctionID.SET_VOLTAGE, {"voltage": Decimal("0.003")}, sent=("H", (3,))),
     Call(
-        "set_current", FunctionID.SET_CURRENT, (Decimal("0.000003"), False), sent=("H", (3,)), response_expected=False
+        "set_voltage",
+        FunctionID.SET_VOLTAGE,
+        {"voltage": Decimal("0.003"), "response_expected": False},
+        sent=("H", (3,)),
+        response_expected=False,
+    ),
+    Call("get_voltage", FunctionID.GET_VOLTAGE, (), reply=("H", (3,)), result=Decimal("0.003")),
+    Call("set_current", FunctionID.SET_CURRENT, {"current": Decimal("0.000003")}, sent=("H", (3,))),
+    Call(
+        "set_current",
+        FunctionID.SET_CURRENT,
+        {"current": Decimal("0.000003"), "response_expected": False},
+        sent=("H", (3,)),
+        response_expected=False,
     ),
     Call("get_current", FunctionID.GET_CURRENT, (), reply=("H", (3,)), result=Decimal("0.000003")),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.VoltageRange.VOLTAGE_RANGE_0_TO_10V, DEVICE.CurrentRange.CURRENT_RANGE_0_TO_24MA),
+        {
+            "voltage_range": DEVICE.VoltageRange.VOLTAGE_RANGE_0_TO_10V,
+            "current_range": DEVICE.CurrentRange.CURRENT_RANGE_0_TO_24MA,
+        },
         sent=("B B", (1, 2)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.VoltageRange.VOLTAGE_RANGE_0_TO_10V, DEVICE.CurrentRange.CURRENT_RANGE_0_TO_24MA, False),
+        {
+            "voltage_range": DEVICE.VoltageRange.VOLTAGE_RANGE_0_TO_10V,
+            "current_range": DEVICE.CurrentRange.CURRENT_RANGE_0_TO_24MA,
+            "response_expected": False,
+        },
         sent=("B B", (1, 2)),
         response_expected=False,
     ),
@@ -67,11 +84,11 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_voltage", (Decimal("10.001"),)),
-    ("set_current", (Decimal("0.024001"),)),
-    ("set_configuration", (12345, DEVICE.CurrentRange.CURRENT_RANGE_0_TO_24MA)),
-    ("set_configuration", (DEVICE.VoltageRange.VOLTAGE_RANGE_0_TO_10V, 12345)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_voltage", {"voltage": Decimal("10.001")}),
+    ("set_current", {"current": Decimal("0.024001")}),
+    ("set_configuration", {"voltage_range": 12345, "current_range": DEVICE.CurrentRange.CURRENT_RANGE_0_TO_24MA}),
+    ("set_configuration", {"voltage_range": DEVICE.VoltageRange.VOLTAGE_RANGE_0_TO_10V, "current_range": 12345}),
 ]
 
 

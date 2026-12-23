@@ -189,11 +189,11 @@ class BrickletEPaper296x128(BrickletWithMCU):  # pylint: disable=too-many-public
         # Only one transfer of a stream at a time. The chunks of concurrent transfers would mix.
         self._stream_lock = asyncio.Lock()
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     async def draw(self, response_expected: bool = True) -> None:
         """
@@ -633,7 +633,7 @@ class BrickletEPaper296x128(BrickletWithMCU):  # pylint: disable=too-many-public
         )
 
     async def set_update_mode(
-        self, update_mode: UpdateMode | int = UpdateMode.DEFAULT, response_expected: bool = True
+        self, *, update_mode: UpdateMode | int = UpdateMode.DEFAULT, response_expected: bool = True
     ) -> None:
         """
         .. note::
@@ -687,7 +687,7 @@ class BrickletEPaper296x128(BrickletWithMCU):  # pylint: disable=too-many-public
         )
         return UpdateMode(unpack_payload(payload, "B"))
 
-    async def set_display_type(self, display_type: DisplayType | int, response_expected: bool = True) -> None:
+    async def set_display_type(self, *, display_type: DisplayType | int, response_expected: bool = True) -> None:
         """
         Sets the type of the display. The e-paper display is available
         in black/white/red and black/white/gray. This will be factory set
@@ -711,7 +711,7 @@ class BrickletEPaper296x128(BrickletWithMCU):  # pylint: disable=too-many-public
         )
         return DisplayType(unpack_payload(payload, "B"))
 
-    async def set_display_driver(self, display_driver: DisplayDriver | int, response_expected: bool = True) -> None:
+    async def set_display_driver(self, *, display_driver: DisplayDriver | int, response_expected: bool = True) -> None:
         """
         Sets the type of display driver. The Bricklet can currently support
         SSD1675A and SSD1680. This will be factory set

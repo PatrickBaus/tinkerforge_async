@@ -542,8 +542,9 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_rs485_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_rs485_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         baudrate: int = 115200,
         parity: Parity | int = Parity.NONE,
         stopbits: Stopbits | int = Stopbits.STOPBITS_1,
@@ -585,7 +586,7 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         )
 
     async def set_modbus_configuration(
-        self, slave_address: int = 1, master_request_timeout: Duration = 1, response_expected: bool = True
+        self, *, slave_address: int = 1, master_request_timeout: Duration = 1, response_expected: bool = True
     ) -> None:
         """
         Sets the configuration for the RS485 Modbus communication. Available options:
@@ -620,7 +621,7 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         slave_address, master_request_timeout = unpack_payload(payload, "B I")
         return GetModbusConfiguration(slave_address, ms_to_seconds(master_request_timeout))
 
-    async def set_mode(self, mode: Mode | int = Mode.RS485, response_expected: bool = True) -> None:
+    async def set_mode(self, *, mode: Mode | int = Mode.RS485, response_expected: bool = True) -> None:
         """
         Sets the mode of the Bricklet in which it operates. Available options are
 
@@ -644,6 +645,7 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
 
     async def set_communication_led_config(
         self,
+        *,
         config: CommunicationLEDConfig | int = CommunicationLEDConfig.SHOW_COMMUNICATION,
         response_expected: bool = True,
     ) -> None:
@@ -672,7 +674,7 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return CommunicationLEDConfig(unpack_payload(payload, "B"))
 
     async def set_error_led_config(
-        self, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_ERROR, response_expected: bool = True
+        self, *, config: ErrorLEDConfig | int = ErrorLEDConfig.SHOW_ERROR, response_expected: bool = True
     ) -> None:
         """
         Sets the error LED configuration.
@@ -702,7 +704,7 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return ErrorLEDConfig(unpack_payload(payload, "B"))
 
     async def set_buffer_config(
-        self, send_buffer_size: int = 5120, receive_buffer_size: int = 5120, response_expected: bool = True
+        self, *, send_buffer_size: int = 5120, receive_buffer_size: int = 5120, response_expected: bool = True
     ) -> None:
         """
         Sets the send and receive buffer size in byte. In sum there is
@@ -1604,7 +1606,7 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         return cast(int, unpack_payload(payload, "B"))
 
     async def set_frame_readable_callback_configuration(
-        self, frame_size: int = 0, response_expected: bool = True
+        self, *, frame_size: int = 0, response_expected: bool = True
     ) -> None:
         """
         Configures the :attr:`CallbackID.FRAME_READABLE` callback. The frame size is the number of bytes, that have to

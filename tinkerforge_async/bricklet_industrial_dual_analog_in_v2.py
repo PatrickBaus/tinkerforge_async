@@ -158,12 +158,13 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Decimal | tuple[Decimal, Decimal]:
-        return cast(Decimal | tuple[Decimal, Decimal], await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> Decimal | tuple[Decimal, Decimal]:
+        return cast(Decimal | tuple[Decimal, Decimal], await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -173,14 +174,20 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
         response_expected: bool = True,
     ) -> None:
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
-    async def get_voltage(self, channel: int) -> Decimal:
+    async def get_voltage(self, *, channel: int) -> Decimal:
         """
         Returns the voltage for the given channel.
 
@@ -199,8 +206,9 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
         )
         return VOLTAGE.to_si(unpack_payload(payload, "i"))
 
-    async def set_voltage_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_voltage_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         channel: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -259,7 +267,7 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
             response_expected=response_expected,
         )
 
-    async def get_voltage_callback_configuration(self, channel: int) -> AdvancedCallbackConfiguration:
+    async def get_voltage_callback_configuration(self, *, channel: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration as set by :func:`Set Voltage Callback Configuration`.
         """
@@ -291,7 +299,7 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
         return VOLTAGE.to_si(value1), VOLTAGE.to_si(value2)
 
     async def set_all_voltages_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :cb:`All Voltages` callback is triggered periodically. A value of 0
@@ -333,7 +341,7 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
         period, value_has_to_change = unpack_payload(payload, "I !")
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
-    async def set_sample_rate(self, rate: SamplingRate | int, response_expected: bool = True) -> None:
+    async def set_sample_rate(self, *, rate: SamplingRate | int, response_expected: bool = True) -> None:
         """
         Sets the sample rate. The sample rate can be between 1 sample per second and 976 samples per second. Decreasing
         the sample rate will also decrease the noise on the data.
@@ -358,7 +366,7 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
         return SamplingRate(unpack_payload(payload, "B"))
 
     async def set_calibration(
-        self, offset: tuple[int, int] | list[int], gain: tuple[int, int] | list[int], response_expected: bool = True
+        self, *, offset: tuple[int, int] | list[int], gain: tuple[int, int] | list[int], response_expected: bool = True
     ) -> None:
         """
         Sets offset and gain of MCP3911 internal calibration registers.
@@ -394,7 +402,7 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
 
         return cast(tuple[int, int], unpack_payload(payload, "2i"))
 
-    async def set_channel_led_config(self, channel: int, config: LedConfig, response_expected: bool = True) -> None:
+    async def set_channel_led_config(self, *, channel: int, config: LedConfig, response_expected: bool = True) -> None:
         """
         Each channel has a corresponding LED. You can turn the LED off, on or show a heartbeat. You can also set the LED
         to "Channel Status". In this mode the LED can either be turned on with a pre-defined threshold or the intensity
@@ -421,7 +429,7 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
             response_expected=response_expected,
         )
 
-    async def get_channel_led_config(self, channel: int) -> LedConfig:
+    async def get_channel_led_config(self, *, channel: int) -> LedConfig:
         """
         Returns the ADC values as given by the MCP3911 IC. This function is needed for proper calibration, see
         :func:`Set Calibration`.
@@ -438,8 +446,9 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
 
         return LedConfig(unpack_payload(payload, "B"))
 
-    async def set_channel_led_status_config(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_channel_led_status_config(  # pylint: disable=too-many-arguments
         self,
+        *,
         channel: int,
         minimum: float | Decimal,
         maximum: float | Decimal,
@@ -483,7 +492,7 @@ class BrickletIndustrialDualAnalogInV2(BrickletWithMCU):
             response_expected=response_expected,
         )
 
-    async def get_channel_led_status_config(self, channel: int) -> GetChannelLEDStatusConfig:
+    async def get_channel_led_status_config(self, *, channel: int) -> GetChannelLEDStatusConfig:
         """
         Returns the channel LED status configuration as set by :func:`Set Channel LED Status Config`.
         """

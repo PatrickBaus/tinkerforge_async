@@ -90,7 +90,7 @@ class BrickletDualRelay(Device):  # pylint: disable=too-many-public-methods,too-
 
         self.api_version = (2, 0, 0)
 
-    async def set_state(self, relay1: bool = False, relay2: bool = False, response_expected: bool = True) -> None:
+    async def set_state(self, *, relay1: bool = False, relay2: bool = False, response_expected: bool = True) -> None:
         """
         Sets the state of the relays, *true* means on and *false* means off.
         For example: (true, false) turns relay 1 on and relay 2 off.
@@ -118,7 +118,7 @@ class BrickletDualRelay(Device):  # pylint: disable=too-many-public-methods,too-
         relay1, relay2 = unpack_payload(payload, "! !")
         return GetState(relay1, relay2)
 
-    async def set_monoflop(self, relay: int, state: bool, time: Duration, response_expected: bool = True) -> None:
+    async def set_monoflop(self, *, relay: int, state: bool, time: Duration, response_expected: bool = True) -> None:
         """
         The first parameter can be 1 or 2 (relay 1 or relay 2). The second parameter
         is the desired state of the relay (*true* means on and *false* means off).
@@ -149,7 +149,7 @@ class BrickletDualRelay(Device):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_monoflop(self, relay: int) -> GetMonoflop:
+    async def get_monoflop(self, *, relay: int) -> GetMonoflop:
         """
         Returns (for the given relay) the current state and the time as set by
         :func:`set_monoflop` as well as the remaining time until the state flips.
@@ -169,7 +169,7 @@ class BrickletDualRelay(Device):  # pylint: disable=too-many-public-methods,too-
         state, time, time_remaining = unpack_payload(payload, "! I I")
         return GetMonoflop(state, ms_to_seconds(time), ms_to_seconds(time_remaining))
 
-    async def set_selected_state(self, relay: int, state: bool, response_expected: bool = True) -> None:
+    async def set_selected_state(self, *, relay: int, state: bool, response_expected: bool = True) -> None:
         """
         Sets the state of the selected relay (1 or 2), *true* means on and *false* means off.
 

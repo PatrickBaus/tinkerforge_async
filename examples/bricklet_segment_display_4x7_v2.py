@@ -47,14 +47,14 @@ async def run_example_generic(bricklet: BrickletWithMCU) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -89,22 +89,22 @@ async def run_example(bricklet: BrickletSegmentDisplay4x7V2) -> None:
         # await asyncio.sleep(3)
 
         print("Flashing the display")
-        await bricklet.set_brightness(0)
+        await bricklet.set_brightness(brightness=0)
         print("Display brightness:", await bricklet.get_brightness())
         await asyncio.sleep(0.5)
-        await bricklet.set_brightness(7)
+        await bricklet.set_brightness(brightness=7)
         print("Display brightness:", await bricklet.get_brightness())
 
         print('Setting segments to "- 42"')
-        await asyncio.gather(bricklet.set_segments(), bricklet.set_numeric_value((-2, -1, 4, 2)))
+        await asyncio.gather(bricklet.set_segments(), bricklet.set_numeric_value(value=(-2, -1, 4, 2)))
         # await asyncio.sleep(3)
 
         print("Toggle the tick")
-        is_set = await bricklet.get_selected_segment(34)
+        is_set = await bricklet.get_selected_segment(segment=34)
         for _ in range(5):
-            await bricklet.set_selected_segment(34, not is_set)
+            await bricklet.set_selected_segment(segment=34, value=not is_set)
             await asyncio.sleep(0.5)
-            await bricklet.set_selected_segment(34, is_set)
+            await bricklet.set_selected_segment(segment=34, value=is_set)
             await asyncio.sleep(0.5)
 
         print("Counting from 0 to 5 and back again")

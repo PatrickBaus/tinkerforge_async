@@ -17,20 +17,26 @@ FunctionID = BrickMaster.FunctionID
 CALLS = [
     Call("is_rs485_present", FunctionID.IS_RS485_PRESENT, reply=("!", (True,)), result=True),
     # The address 0 is the master
-    Call("set_rs485_address", FunctionID.SET_RS485_ADDRESS, (0,), sent=("B", (0,))),
-    Call("set_rs485_address", FunctionID.SET_RS485_ADDRESS, (255, False), sent=("B", (255,)), response_expected=False),
+    Call("set_rs485_address", FunctionID.SET_RS485_ADDRESS, {"address": 0}, sent=("B", (0,))),
+    Call(
+        "set_rs485_address",
+        FunctionID.SET_RS485_ADDRESS,
+        {"address": 255, "response_expected": False},
+        sent=("B", (255,)),
+        response_expected=False,
+    ),
     Call("get_rs485_address", FunctionID.GET_RS485_ADDRESS, reply=("B", (17,)), result=17),
     Call("get_rs485_error_log", FunctionID.GET_RS485_ERROR_LOG, reply=("H", (3,)), result=3),
     Call(
         "set_rs485_configuration",
         FunctionID.SET_RS485_CONFIGURATION,
-        (2000000, Rs485Parity.EVEN, 1),
+        {"speed": 2000000, "parity": Rs485Parity.EVEN, "stopbits": 1},
         sent=("I c B", (2000000, b"e", 1)),
     ),
     Call(
         "set_rs485_configuration",
         FunctionID.SET_RS485_CONFIGURATION,
-        (9600, "n", 2),
+        {"speed": 9600, "parity": "n", "stopbits": 2},
         sent=("I c B", (9600, b"n", 2)),
     ),
     Call(
@@ -42,13 +48,13 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_rs485_address", (-1,)),
-    ("set_rs485_address", (256,)),
-    ("set_rs485_slave_addresses", ({17, 23},)),  # Not ordered
-    ("set_rs485_slave_addresses", ([1] * 254,)),  # Too long
-    ("set_rs485_configuration", (9600, "n", 0)),
-    ("set_rs485_configuration", (9600, "n", 3)),
-    ("set_rs485_configuration", (9600, "x", 1)),
+    ("set_rs485_address", {"address": -1}),
+    ("set_rs485_address", {"address": 256}),
+    ("set_rs485_slave_addresses", {"addresses": {17, 23}}),  # Not ordered
+    ("set_rs485_slave_addresses", {"addresses": [1] * 254}),  # Too long
+    ("set_rs485_configuration", {"speed": 9600, "parity": "n", "stopbits": 0}),
+    ("set_rs485_configuration", {"speed": 9600, "parity": "n", "stopbits": 3}),
+    ("set_rs485_configuration", {"speed": 9600, "parity": "x", "stopbits": 1}),
 ]
 
 
@@ -69,7 +75,7 @@ def test_set_rs485_slave_addresses(
     brick: BrickMaster, connection: FakeConnection, addresses: Sequence[int], sent: tuple[int, ...]
 ) -> None:
     """The addresses are sent one by one with their index."""
-    run(brick.set_rs485_slave_addresses(addresses))
+    run(brick.set_rs485_slave_addresses(addresses=addresses))
     assert connection.requests == [
         request(FunctionID.SET_RS485_SLAVE_ADDRESS, "B B", index, address) for index, address in enumerate(sent)
     ]
@@ -78,9 +84,9 @@ def test_set_rs485_slave_addresses(
 def test_set_rs485_slave_addresses_rejects_invalid_addresses(brick: BrickMaster) -> None:
     """An address is a byte."""
     with pytest.raises(ValueError):
-        run(brick.set_rs485_slave_addresses((17, 256), response_expected=False))
+        run(brick.set_rs485_slave_addresses(addresses=(17, 256), response_expected=False))
     with pytest.raises(ValueError):
-        run(brick.set_rs485_slave_addresses((-1,)))
+        run(brick.set_rs485_slave_addresses(addresses=(-1,)))
 
 
 @pytest.mark.parametrize("addresses", [(), (17,), (17, 23, 42)])

@@ -86,7 +86,7 @@ class BrickletAnalogOut(Device):  # pylint: disable=too-many-public-methods,too-
 
         self.api_version = (2, 0, 0)
 
-    async def set_voltage(self, voltage: float | Decimal = 0, response_expected: bool = True) -> None:
+    async def set_voltage(self, *, voltage: float | Decimal = 0, response_expected: bool = True) -> None:
         """
         Sets the voltage. Calling this function will set
         the mode to 0 (see :func:`set_mode`).
@@ -113,7 +113,7 @@ class BrickletAnalogOut(Device):  # pylint: disable=too-many-public-methods,too-
         )
         return MILLI_VOLT.to_si(unpack_payload(payload, "H"))
 
-    async def set_mode(self, mode: Mode | int = Mode.MODE_1K_TO_GROUND, response_expected: bool = True) -> None:
+    async def set_mode(self, *, mode: Mode | int = Mode.MODE_1K_TO_GROUND, response_expected: bool = True) -> None:
         """
         Sets the mode of the analog value. Possible modes:
 

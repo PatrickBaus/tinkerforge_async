@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletAnalogInV3
 FunctionID = BrickletAnalogInV3.FunctionID
@@ -33,13 +33,26 @@ CALLS: list[Call] = [
     Call(
         "set_voltage_callback_configuration",
         FunctionID.SET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("0.003")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_voltage_callback_configuration",
         FunctionID.SET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("0.003"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+            "response_expected": False,
+        },
         sent=("I ! c H H", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -52,11 +65,16 @@ CALLS: list[Call] = [
             Decimal("0.003"), True, Threshold.OUTSIDE, Decimal("0.006"), Decimal("0.007")
         ),
     ),
-    Call("set_oversampling", FunctionID.SET_OVERSAMPLING, (DEVICE.Oversampling.OVERSAMPLING_16384,), sent=("B", (9,))),
     Call(
         "set_oversampling",
         FunctionID.SET_OVERSAMPLING,
-        (DEVICE.Oversampling.OVERSAMPLING_16384, False),
+        {"oversampling": DEVICE.Oversampling.OVERSAMPLING_16384},
+        sent=("B", (9,)),
+    ),
+    Call(
+        "set_oversampling",
+        FunctionID.SET_OVERSAMPLING,
+        {"oversampling": DEVICE.Oversampling.OVERSAMPLING_16384, "response_expected": False},
         sent=("B", (9,)),
         response_expected=False,
     ),
@@ -67,11 +85,16 @@ CALLS: list[Call] = [
         reply=("B", (9,)),
         result=DEVICE.Oversampling.OVERSAMPLING_16384,
     ),
-    Call("set_calibration", FunctionID.SET_CALIBRATION, (Decimal("0.003"), 3, 3), sent=("h H H", (3, 3, 3))),
     Call(
         "set_calibration",
         FunctionID.SET_CALIBRATION,
-        (Decimal("0.003"), 3, 3, False),
+        {"offset": Decimal("0.003"), "multiplier": 3, "divisor": 3},
+        sent=("h H H", (3, 3, 3)),
+    ),
+    Call(
+        "set_calibration",
+        FunctionID.SET_CALIBRATION,
+        {"offset": Decimal("0.003"), "multiplier": 3, "divisor": 3, "response_expected": False},
         sent=("h H H", (3, 3, 3)),
         response_expected=False,
     ),
@@ -82,34 +105,77 @@ CALLS: list[Call] = [
         reply=("h H H", (3, 4, 5)),
         result=GetCalibration(Decimal("0.003"), 4, 5),
     ),
-    Call("get_value", FunctionID.GET_VOLTAGE, (0,), reply=("H", (3,)), result=Decimal("0.003")),
+    Call("get_value", FunctionID.GET_VOLTAGE, {"sid": 0}, reply=("H", (3,)), result=Decimal("0.003")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.004"),
+        },
         sent=("I ! c H H", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_VOLTAGE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c H H", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("0.003"), Decimal("0.004")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_voltage_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("0.003"), Decimal("0.003"))),
-    ("set_voltage_callback_configuration", (Decimal("0.003"), True, "?", Decimal("0.003"), Decimal("0.003"))),
-    ("set_voltage_callback_configuration", (Decimal("0.003"), True, "o", Decimal("65.536"), Decimal("0.003"))),
-    ("set_voltage_callback_configuration", (Decimal("0.003"), True, "o", Decimal("0.003"), Decimal("65.536"))),
-    ("set_oversampling", (12345,)),
-    ("set_calibration", (Decimal("32.768"), 3, 3)),
-    ("set_calibration", (Decimal("0.003"), 65536, 3)),
-    ("set_calibration", (Decimal("0.003"), 3, 65536)),
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_voltage_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_voltage_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_voltage_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("65.536"),
+            "maximum": Decimal("0.003"),
+        },
+    ),
+    (
+        "set_voltage_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("0.003"),
+            "maximum": Decimal("65.536"),
+        },
+    ),
+    ("set_oversampling", {"oversampling": 12345}),
+    ("set_calibration", {"offset": Decimal("32.768"), "multiplier": 3, "divisor": 3}),
+    ("set_calibration", {"offset": Decimal("0.003"), "multiplier": 65536, "divisor": 3}),
+    ("set_calibration", {"offset": Decimal("0.003"), "multiplier": 3, "divisor": 65536}),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

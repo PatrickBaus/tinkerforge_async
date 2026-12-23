@@ -98,15 +98,16 @@ class BrickletLine(Device):  # pylint: disable=too-many-public-methods,too-few-p
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -120,15 +121,21 @@ class BrickletLine(Device):  # pylint: disable=too-many-public-methods,too-few-p
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_reflectivity(self) -> int:
         """
@@ -147,7 +154,7 @@ class BrickletLine(Device):  # pylint: disable=too-many-public-methods,too-few-p
         )
         return cast(int, unpack_payload(payload, "H"))
 
-    async def set_reflectivity_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_reflectivity_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.REFLECTIVITY` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -175,6 +182,7 @@ class BrickletLine(Device):  # pylint: disable=too-many-public-methods,too-few-p
 
     async def set_reflectivity_callback_threshold(
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         minimum: int = 0,
         maximum: int = 0,
@@ -216,7 +224,7 @@ class BrickletLine(Device):  # pylint: disable=too-many-public-methods,too-few-p
         option, minimum, maximum = unpack_payload(payload, "c H H")
         return BasicCallbackConfiguration(Threshold(option), Decimal(minimum), Decimal(maximum))
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(self, *, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
         """
         Sets the period with which the threshold callback
 

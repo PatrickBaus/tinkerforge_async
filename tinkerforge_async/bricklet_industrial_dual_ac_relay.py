@@ -103,7 +103,9 @@ class BrickletIndustrialDualACRelay(BrickletWithMCU):  # pylint: disable=too-man
 
         self.api_version = (2, 0, 0)
 
-    async def set_value(self, channel0: bool = False, channel1: bool = False, response_expected: bool = True) -> None:
+    async def set_value(
+        self, *, channel0: bool = False, channel1: bool = False, response_expected: bool = True
+    ) -> None:
         """
         Sets the state of the relays, *true* means on and *false* means off.
         For example: (true, false) turns relay 0 on and relay 1 off.
@@ -133,6 +135,7 @@ class BrickletIndustrialDualACRelay(BrickletWithMCU):  # pylint: disable=too-man
 
     async def set_channel_led_config(
         self,
+        *,
         channel: int,
         config: ChannelLEDConfig | int = ChannelLEDConfig.SHOW_CHANNEL_STATUS,
         response_expected: bool = True,
@@ -151,7 +154,7 @@ class BrickletIndustrialDualACRelay(BrickletWithMCU):  # pylint: disable=too-man
             response_expected=response_expected,
         )
 
-    async def get_channel_led_config(self, channel: int) -> ChannelLEDConfig:
+    async def get_channel_led_config(self, *, channel: int) -> ChannelLEDConfig:
         """
         Returns the channel LED configuration as set by :func:`set_channel_led_config`
         """
@@ -165,7 +168,7 @@ class BrickletIndustrialDualACRelay(BrickletWithMCU):  # pylint: disable=too-man
         )
         return ChannelLEDConfig(unpack_payload(payload, "B"))
 
-    async def set_monoflop(self, channel: int, value: bool, time: Duration, response_expected: bool = True) -> None:
+    async def set_monoflop(self, *, channel: int, value: bool, time: Duration, response_expected: bool = True) -> None:
         """
         The first parameter can be 0 or 1 (relay 0 or relay 1). The second parameter
         is the desired state of the relay (*true* means on and *false* means off).
@@ -194,7 +197,7 @@ class BrickletIndustrialDualACRelay(BrickletWithMCU):  # pylint: disable=too-man
             response_expected=response_expected,
         )
 
-    async def get_monoflop(self, channel: int) -> GetMonoflop:
+    async def get_monoflop(self, *, channel: int) -> GetMonoflop:
         """
         Returns (for the given relay) the current state and the time as set by
         :func:`set_monoflop` as well as the remaining time until the state flips.
@@ -212,7 +215,7 @@ class BrickletIndustrialDualACRelay(BrickletWithMCU):  # pylint: disable=too-man
         value, time, time_remaining = unpack_payload(payload, "! I I")
         return GetMonoflop(value, ms_to_seconds(time), ms_to_seconds(time_remaining))
 
-    async def set_selected_value(self, channel: int, value: bool, response_expected: bool = True) -> None:
+    async def set_selected_value(self, *, channel: int, value: bool, response_expected: bool = True) -> None:
         """
         Sets the state of the selected relay, *true* means on and *false*
         means off.

@@ -127,6 +127,7 @@ class BrickletDualButtonV2(BrickletWithMCU):  # pylint: disable=too-many-public-
 
     async def set_led_state(
         self,
+        *,
         led_l: LEDState | int = LEDState.AUTO_TOGGLE_OFF,
         led_r: LEDState | int = LEDState.AUTO_TOGGLE_OFF,
         response_expected: bool = True,
@@ -176,7 +177,7 @@ class BrickletDualButtonV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         return GetButtonState(ButtonState(button_l), ButtonState(button_r))
 
     async def set_selected_led_state(
-        self, led: LED | int, state: LEDState | int, response_expected: bool = True
+        self, *, led: LED | int, state: LEDState | int, response_expected: bool = True
     ) -> None:
         """
         Sets the state of the selected LED.
@@ -191,7 +192,7 @@ class BrickletDualButtonV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         )
 
     async def set_state_changed_callback_configuration(
-        self, enabled: bool = False, response_expected: bool = True
+        self, *, enabled: bool = False, response_expected: bool = True
     ) -> None:
         """
         If you enable this callback, the :attr:`CallbackID.STATE_CHANGED` callback is triggered

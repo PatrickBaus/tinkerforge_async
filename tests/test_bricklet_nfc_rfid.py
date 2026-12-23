@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_nfc_rfid import BrickletNFCRFID, GetState, GetTa
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletNFCRFID
 FunctionID = BrickletNFCRFID.FunctionID
@@ -87,7 +87,7 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("request_tag_id", (12345,)),
     ("authenticate_mifare_classic_page", (65536, DEVICE.Key.B, [i % 256 for i in range(6)])),
     ("authenticate_mifare_classic_page", (3, 12345, [i % 256 for i in range(6)])),

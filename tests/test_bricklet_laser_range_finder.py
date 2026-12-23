@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallba
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletLaserRangeFinder
 FunctionID = BrickletLaserRangeFinder.FunctionID
@@ -47,12 +47,15 @@ CALLS: list[Call] = [
     Call("get_distance", FunctionID.GET_DISTANCE, (), reply=("H", (3,)), result=Decimal("0.03")),
     Call("get_velocity", FunctionID.GET_VELOCITY, (), reply=("h", (3,)), result=Decimal("0.03")),
     Call(
-        "set_distance_callback_period", FunctionID.SET_DISTANCE_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_distance_callback_period",
+        FunctionID.SET_DISTANCE_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_distance_callback_period",
         FunctionID.SET_DISTANCE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -64,12 +67,15 @@ CALLS: list[Call] = [
         result=Decimal("0.003"),
     ),
     Call(
-        "set_velocity_callback_period", FunctionID.SET_VELOCITY_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_velocity_callback_period",
+        FunctionID.SET_VELOCITY_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_velocity_callback_period",
         FunctionID.SET_VELOCITY_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -83,13 +89,13 @@ CALLS: list[Call] = [
     Call(
         "set_distance_callback_threshold",
         FunctionID.SET_DISTANCE_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.03"), Decimal("0.03")),
+        {"option": "o", "minimum": Decimal("0.03"), "maximum": Decimal("0.03")},
         sent=("c H H", ("o", 3, 3)),
     ),
     Call(
         "set_distance_callback_threshold",
         FunctionID.SET_DISTANCE_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.03"), Decimal("0.03"), False),
+        {"option": "o", "minimum": Decimal("0.03"), "maximum": Decimal("0.03"), "response_expected": False},
         sent=("c H H", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -103,13 +109,13 @@ CALLS: list[Call] = [
     Call(
         "set_velocity_callback_threshold",
         FunctionID.SET_VELOCITY_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.03"), Decimal("0.03")),
+        {"option": "o", "minimum": Decimal("0.03"), "maximum": Decimal("0.03")},
         sent=("c h h", ("o", 3, 3)),
     ),
     Call(
         "set_velocity_callback_threshold",
         FunctionID.SET_VELOCITY_CALLBACK_THRESHOLD,
-        ("o", Decimal("0.03"), Decimal("0.03"), False),
+        {"option": "o", "minimum": Decimal("0.03"), "maximum": Decimal("0.03"), "response_expected": False},
         sent=("c h h", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -120,29 +126,34 @@ CALLS: list[Call] = [
         reply=("c h h", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("0.04"), Decimal("0.05")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("set_moving_average", FunctionID.SET_MOVING_AVERAGE, (3, 3), sent=("B B", (3, 3))),
     Call(
         "set_moving_average",
         FunctionID.SET_MOVING_AVERAGE,
-        (3, 3, False),
+        {"distance_average_length": 3, "velocity_average_length": 3},
+        sent=("B B", (3, 3)),
+    ),
+    Call(
+        "set_moving_average",
+        FunctionID.SET_MOVING_AVERAGE,
+        {"distance_average_length": 3, "velocity_average_length": 3, "response_expected": False},
         sent=("B B", (3, 3)),
         response_expected=False,
     ),
     Call("get_moving_average", FunctionID.GET_MOVING_AVERAGE, (), reply=("B B", (3, 4)), result=GetMovingAverage(3, 4)),
-    Call("set_mode", FunctionID.SET_MODE, (DEVICE.Mode.VELOCITY_MAX_127MS,), sent=("B", (4,))),
+    Call("set_mode", FunctionID.SET_MODE, {"mode": DEVICE.Mode.VELOCITY_MAX_127MS}, sent=("B", (4,))),
     Call(
         "set_mode",
         FunctionID.SET_MODE,
-        (DEVICE.Mode.VELOCITY_MAX_127MS, False),
+        {"mode": DEVICE.Mode.VELOCITY_MAX_127MS, "response_expected": False},
         sent=("B", (4,)),
         response_expected=False,
     ),
@@ -160,12 +171,26 @@ CALLS: list[Call] = [
         result=DEVICE.Version.VERSION_3,
     ),
     Call(
-        "set_configuration", FunctionID.SET_CONFIGURATION, (3, True, 3, Decimal("0")), sent=("B ! B H", (3, True, 3, 0))
+        "set_configuration",
+        FunctionID.SET_CONFIGURATION,
+        {
+            "acquisition_count": 3,
+            "enable_quick_termination": True,
+            "threshold_value": 3,
+            "measurement_frequency": Decimal("0"),
+        },
+        sent=("B ! B H", (3, True, 3, 0)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (3, True, 3, Decimal("0"), False),
+        {
+            "acquisition_count": 3,
+            "enable_quick_termination": True,
+            "threshold_value": 3,
+            "measurement_frequency": Decimal("0"),
+            "response_expected": False,
+        },
         sent=("B ! B H", (3, True, 3, 0)),
         response_expected=False,
     ),
@@ -176,29 +201,53 @@ CALLS: list[Call] = [
         reply=("B ! B H", (3, True, 5, 0)),
         result=GetConfiguration(3, True, 5, Decimal("0")),
     ),
-    Call("get_value", FunctionID.GET_DISTANCE, (0,), reply=("H", (3,)), result=Decimal("0.03")),
-    Call("get_value", FunctionID.GET_VELOCITY, (1,), reply=("h", (3,)), result=Decimal("0.03")),
+    Call("get_value", FunctionID.GET_DISTANCE, {"sid": 0}, reply=("H", (3,)), result=Decimal("0.03")),
+    Call("get_value", FunctionID.GET_VELOCITY, {"sid": 1}, reply=("h", (3,)), result=Decimal("0.03")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_distance_callback_period", (Decimal("4294967.296"),)),
-    ("set_velocity_callback_period", (Decimal("4294967.296"),)),
-    ("set_distance_callback_threshold", ("?", Decimal("0.03"), Decimal("0.03"))),
-    ("set_distance_callback_threshold", ("o", Decimal("655.36"), Decimal("0.03"))),
-    ("set_distance_callback_threshold", ("o", Decimal("0.03"), Decimal("655.36"))),
-    ("set_velocity_callback_threshold", ("?", Decimal("0.03"), Decimal("0.03"))),
-    ("set_velocity_callback_threshold", ("o", Decimal("327.68"), Decimal("0.03"))),
-    ("set_velocity_callback_threshold", ("o", Decimal("0.03"), Decimal("327.68"))),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_moving_average", (31, 3)),
-    ("set_moving_average", (3, 31)),
-    ("set_mode", (12345,)),
-    ("set_configuration", (256, True, 3, Decimal("0"))),
-    ("set_configuration", (3, True, 256, Decimal("0"))),
-    ("set_configuration", (3, True, 3, Decimal("65536"))),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_distance_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_velocity_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_distance_callback_threshold", {"option": "?", "minimum": Decimal("0.03"), "maximum": Decimal("0.03")}),
+    ("set_distance_callback_threshold", {"option": "o", "minimum": Decimal("655.36"), "maximum": Decimal("0.03")}),
+    ("set_distance_callback_threshold", {"option": "o", "minimum": Decimal("0.03"), "maximum": Decimal("655.36")}),
+    ("set_velocity_callback_threshold", {"option": "?", "minimum": Decimal("0.03"), "maximum": Decimal("0.03")}),
+    ("set_velocity_callback_threshold", {"option": "o", "minimum": Decimal("327.68"), "maximum": Decimal("0.03")}),
+    ("set_velocity_callback_threshold", {"option": "o", "minimum": Decimal("0.03"), "maximum": Decimal("327.68")}),
+    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_moving_average", {"distance_average_length": 31, "velocity_average_length": 3}),
+    ("set_moving_average", {"distance_average_length": 3, "velocity_average_length": 31}),
+    ("set_mode", {"mode": 12345}),
+    (
+        "set_configuration",
+        {
+            "acquisition_count": 256,
+            "enable_quick_termination": True,
+            "threshold_value": 3,
+            "measurement_frequency": Decimal("0"),
+        },
+    ),
+    (
+        "set_configuration",
+        {
+            "acquisition_count": 3,
+            "enable_quick_termination": True,
+            "threshold_value": 256,
+            "measurement_frequency": Decimal("0"),
+        },
+    ),
+    (
+        "set_configuration",
+        {
+            "acquisition_count": 3,
+            "enable_quick_termination": True,
+            "threshold_value": 3,
+            "measurement_frequency": Decimal("65536"),
+        },
+    ),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 
@@ -224,7 +273,16 @@ class TestRequests(DeviceTests):
 
 def test_callback_configuration_of_sid_0(device: BrickletLaserRangeFinder, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(0, 1, True, Threshold.OUTSIDE, Decimal("0.03"), Decimal("0.04")))
+    run(
+        device.set_callback_configuration(
+            sid=0,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("0.03"),
+            maximum=Decimal("0.04"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_DISTANCE_CALLBACK_PERIOD, "I", *(1000,)),
@@ -235,14 +293,23 @@ def test_callback_configuration_of_sid_0(device: BrickletLaserRangeFinder, conne
     connection.requests.clear()
     connection.reply(FunctionID.GET_DISTANCE_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_DISTANCE_CALLBACK_THRESHOLD, "c H H", "o", 3, 4)
-    assert run(device.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("0.03"), Decimal("0.04")
     )
 
 
 def test_callback_configuration_of_sid_1(device: BrickletLaserRangeFinder, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(1, 1, True, Threshold.OUTSIDE, Decimal("0.03"), Decimal("0.04")))
+    run(
+        device.set_callback_configuration(
+            sid=1,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("0.03"),
+            maximum=Decimal("0.04"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_VELOCITY_CALLBACK_PERIOD, "I", *(1000,)),
@@ -253,7 +320,7 @@ def test_callback_configuration_of_sid_1(device: BrickletLaserRangeFinder, conne
     connection.requests.clear()
     connection.reply(FunctionID.GET_VELOCITY_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_VELOCITY_CALLBACK_THRESHOLD, "c h h", "o", 3, 4)
-    assert run(device.get_callback_configuration(1)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=1)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("0.03"), Decimal("0.04")
     )
 

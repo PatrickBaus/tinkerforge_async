@@ -14,7 +14,7 @@ from tinkerforge_async.bricklet_accelerometer import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletAccelerometer
 FunctionID = BrickletAccelerometer.FunctionID
@@ -49,13 +49,13 @@ CALLS: list[Call] = [
     Call(
         "set_acceleration_callback_period",
         FunctionID.SET_ACCELERATION_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_acceleration_callback_period",
         FunctionID.SET_ACCELERATION_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -69,30 +69,30 @@ CALLS: list[Call] = [
     Call(
         "set_acceleration_callback_threshold",
         FunctionID.SET_ACCELERATION_CALLBACK_THRESHOLD,
-        (
-            "o",
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-        ),
+        {
+            "option": "o",
+            "min_x": Decimal("0.02941995"),
+            "max_x": Decimal("0.02941995"),
+            "min_y": Decimal("0.02941995"),
+            "max_y": Decimal("0.02941995"),
+            "min_z": Decimal("0.02941995"),
+            "max_z": Decimal("0.02941995"),
+        },
         sent=("c h h h h h h", ("o", 3, 3, 3, 3, 3, 3)),
     ),
     Call(
         "set_acceleration_callback_threshold",
         FunctionID.SET_ACCELERATION_CALLBACK_THRESHOLD,
-        (
-            "o",
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            False,
-        ),
+        {
+            "option": "o",
+            "min_x": Decimal("0.02941995"),
+            "max_x": Decimal("0.02941995"),
+            "min_y": Decimal("0.02941995"),
+            "max_y": Decimal("0.02941995"),
+            "min_z": Decimal("0.02941995"),
+            "max_z": Decimal("0.02941995"),
+            "response_expected": False,
+        },
         sent=("c h h h h h h", ("o", 3, 3, 3, 3, 3, 3)),
         response_expected=False,
     ),
@@ -111,11 +111,11 @@ CALLS: list[Call] = [
             Decimal("0.08825985"),
         ),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -124,22 +124,22 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (
-            DEVICE.DataRate.DATA_RATE_1600HZ,
-            DEVICE.FullScale.FULL_SCALE_16G,
-            DEVICE.FilterBandwidth.FILTER_BANDWIDTH_50HZ,
-        ),
+        {
+            "data_rate": DEVICE.DataRate.DATA_RATE_1600HZ,
+            "full_scale": DEVICE.FullScale.FULL_SCALE_16G,
+            "filter_bandwidth": DEVICE.FilterBandwidth.FILTER_BANDWIDTH_50HZ,
+        },
         sent=("B B B", (9, 4, 3)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (
-            DEVICE.DataRate.DATA_RATE_1600HZ,
-            DEVICE.FullScale.FULL_SCALE_16G,
-            DEVICE.FilterBandwidth.FILTER_BANDWIDTH_50HZ,
-            False,
-        ),
+        {
+            "data_rate": DEVICE.DataRate.DATA_RATE_1600HZ,
+            "full_scale": DEVICE.FullScale.FULL_SCALE_16G,
+            "filter_bandwidth": DEVICE.FilterBandwidth.FILTER_BANDWIDTH_50HZ,
+            "response_expected": False,
+        },
         sent=("B B B", (9, 4, 3)),
         response_expected=False,
     ),
@@ -161,96 +161,117 @@ CALLS: list[Call] = [
     Call("is_led_on", FunctionID.IS_LED_ON, (), reply=("!", (True,)), result=True),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_acceleration_callback_period", (Decimal("4294967.296"),)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_acceleration_callback_period", {"period": Decimal("4294967.296")}),
     (
         "set_acceleration_callback_threshold",
-        (
-            "?",
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-        ),
+        {
+            "option": "?",
+            "min_x": Decimal("0.02941995"),
+            "max_x": Decimal("0.02941995"),
+            "min_y": Decimal("0.02941995"),
+            "max_y": Decimal("0.02941995"),
+            "min_z": Decimal("0.02941995"),
+            "max_z": Decimal("0.02941995"),
+        },
     ),
     (
         "set_acceleration_callback_threshold",
-        (
-            "o",
-            Decimal("321.3443072"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-        ),
+        {
+            "option": "o",
+            "min_x": Decimal("321.3443072"),
+            "max_x": Decimal("0.02941995"),
+            "min_y": Decimal("0.02941995"),
+            "max_y": Decimal("0.02941995"),
+            "min_z": Decimal("0.02941995"),
+            "max_z": Decimal("0.02941995"),
+        },
     ),
     (
         "set_acceleration_callback_threshold",
-        (
-            "o",
-            Decimal("0.02941995"),
-            Decimal("321.3443072"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-        ),
+        {
+            "option": "o",
+            "min_x": Decimal("0.02941995"),
+            "max_x": Decimal("321.3443072"),
+            "min_y": Decimal("0.02941995"),
+            "max_y": Decimal("0.02941995"),
+            "min_z": Decimal("0.02941995"),
+            "max_z": Decimal("0.02941995"),
+        },
     ),
     (
         "set_acceleration_callback_threshold",
-        (
-            "o",
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("321.3443072"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-        ),
+        {
+            "option": "o",
+            "min_x": Decimal("0.02941995"),
+            "max_x": Decimal("0.02941995"),
+            "min_y": Decimal("321.3443072"),
+            "max_y": Decimal("0.02941995"),
+            "min_z": Decimal("0.02941995"),
+            "max_z": Decimal("0.02941995"),
+        },
     ),
     (
         "set_acceleration_callback_threshold",
-        (
-            "o",
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("321.3443072"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-        ),
+        {
+            "option": "o",
+            "min_x": Decimal("0.02941995"),
+            "max_x": Decimal("0.02941995"),
+            "min_y": Decimal("0.02941995"),
+            "max_y": Decimal("321.3443072"),
+            "min_z": Decimal("0.02941995"),
+            "max_z": Decimal("0.02941995"),
+        },
     ),
     (
         "set_acceleration_callback_threshold",
-        (
-            "o",
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("321.3443072"),
-            Decimal("0.02941995"),
-        ),
+        {
+            "option": "o",
+            "min_x": Decimal("0.02941995"),
+            "max_x": Decimal("0.02941995"),
+            "min_y": Decimal("0.02941995"),
+            "max_y": Decimal("0.02941995"),
+            "min_z": Decimal("321.3443072"),
+            "max_z": Decimal("0.02941995"),
+        },
     ),
     (
         "set_acceleration_callback_threshold",
-        (
-            "o",
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("0.02941995"),
-            Decimal("321.3443072"),
-        ),
+        {
+            "option": "o",
+            "min_x": Decimal("0.02941995"),
+            "max_x": Decimal("0.02941995"),
+            "min_y": Decimal("0.02941995"),
+            "max_y": Decimal("0.02941995"),
+            "min_z": Decimal("0.02941995"),
+            "max_z": Decimal("321.3443072"),
+        },
     ),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_configuration", (12345, DEVICE.FullScale.FULL_SCALE_16G, DEVICE.FilterBandwidth.FILTER_BANDWIDTH_50HZ)),
-    ("set_configuration", (DEVICE.DataRate.DATA_RATE_1600HZ, 12345, DEVICE.FilterBandwidth.FILTER_BANDWIDTH_50HZ)),
-    ("set_configuration", (DEVICE.DataRate.DATA_RATE_1600HZ, DEVICE.FullScale.FULL_SCALE_16G, 12345)),
+    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    (
+        "set_configuration",
+        {
+            "data_rate": 12345,
+            "full_scale": DEVICE.FullScale.FULL_SCALE_16G,
+            "filter_bandwidth": DEVICE.FilterBandwidth.FILTER_BANDWIDTH_50HZ,
+        },
+    ),
+    (
+        "set_configuration",
+        {
+            "data_rate": DEVICE.DataRate.DATA_RATE_1600HZ,
+            "full_scale": 12345,
+            "filter_bandwidth": DEVICE.FilterBandwidth.FILTER_BANDWIDTH_50HZ,
+        },
+    ),
+    (
+        "set_configuration",
+        {
+            "data_rate": DEVICE.DataRate.DATA_RATE_1600HZ,
+            "full_scale": DEVICE.FullScale.FULL_SCALE_16G,
+            "filter_bandwidth": 12345,
+        },
+    ),
 ]
 
 

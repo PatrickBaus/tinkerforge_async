@@ -28,14 +28,14 @@ async def run_example_generic(bricklet: BrickletWithMCU) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -50,7 +50,9 @@ async def run_example(bricklet: BrickletAmbientLightV3) -> None:
     try:
         print("Identity:", await bricklet.get_identity())
 
-        await bricklet.set_configuration(bricklet.IlluminanceRange.LUX64000, bricklet.IntegrationTime.T150MS)
+        await bricklet.set_configuration(
+            illuminance_range=bricklet.IlluminanceRange.LUX64000, integration_time=bricklet.IntegrationTime.T150MS
+        )
         print("Bricklet configuration:", await bricklet.get_configuration())
 
         # Query the value

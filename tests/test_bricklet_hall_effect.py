@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_hall_effect import BrickletHallEffect, EdgeCount
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletHallEffect
 FunctionID = BrickletHallEffect.FunctionID
@@ -31,17 +31,24 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {"EDGE_COUNT": 10}
 
 CALLS: list[Call] = [
     Call("get_value", FunctionID.GET_VALUE, (), reply=("!", (True,)), result=True),
-    Call("get_edge_count", FunctionID.GET_EDGE_COUNT, (True,), sent=("!", (True,)), reply=("I", (3,)), result=3),
+    Call(
+        "get_edge_count",
+        FunctionID.GET_EDGE_COUNT,
+        {"reset_counter": True},
+        sent=("!", (True,)),
+        reply=("I", (3,)),
+        result=3,
+    ),
     Call(
         "set_edge_count_config",
         FunctionID.SET_EDGE_COUNT_CONFIG,
-        (DEVICE.EdgeType.BOTH, Decimal("0.003")),
+        {"edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003")},
         sent=("B B", (2, 3)),
     ),
     Call(
         "set_edge_count_config",
         FunctionID.SET_EDGE_COUNT_CONFIG,
-        (DEVICE.EdgeType.BOTH, Decimal("0.003"), False),
+        {"edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003"), "response_expected": False},
         sent=("B B", (2, 3)),
         response_expected=False,
     ),
@@ -52,19 +59,25 @@ CALLS: list[Call] = [
         reply=("B B", (2, 4)),
         result=GetEdgeCountConfig(DEVICE.EdgeType.BOTH, Decimal("0.004")),
     ),
-    Call("set_edge_interrupt", FunctionID.SET_EDGE_INTERRUPT, (3,), sent=("I", (3,))),
-    Call("set_edge_interrupt", FunctionID.SET_EDGE_INTERRUPT, (3, False), sent=("I", (3,)), response_expected=False),
+    Call("set_edge_interrupt", FunctionID.SET_EDGE_INTERRUPT, {"edges": 3}, sent=("I", (3,))),
+    Call(
+        "set_edge_interrupt",
+        FunctionID.SET_EDGE_INTERRUPT,
+        {"edges": 3, "response_expected": False},
+        sent=("I", (3,)),
+        response_expected=False,
+    ),
     Call("get_edge_interrupt", FunctionID.GET_EDGE_INTERRUPT, (), reply=("I", (3,)), result=3),
     Call(
         "set_edge_count_callback_period",
         FunctionID.SET_EDGE_COUNT_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_edge_count_callback_period",
         FunctionID.SET_EDGE_COUNT_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -78,11 +91,11 @@ CALLS: list[Call] = [
     Call("edge_interrupt", FunctionID.EDGE_INTERRUPT, (), reply=("I !", (3, True)), result=EdgeInterrupt(3, True)),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_edge_count_config", (12345, Decimal("0.003"))),
-    ("set_edge_count_config", (DEVICE.EdgeType.BOTH, Decimal("0.256"))),
-    ("set_edge_interrupt", (4294967296,)),
-    ("set_edge_count_callback_period", (Decimal("4294967.296"),)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_edge_count_config", {"edge_type": 12345, "debounce": Decimal("0.003")}),
+    ("set_edge_count_config", {"edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.256")}),
+    ("set_edge_interrupt", {"edges": 4294967296}),
+    ("set_edge_count_callback_period", {"period": Decimal("4294967.296")}),
 ]
 
 

@@ -15,7 +15,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletIndustrialDigitalIn4V2
 FunctionID = BrickletIndustrialDigitalIn4V2.FunctionID
@@ -47,20 +47,25 @@ CALLS: list[Call] = [
     Call(
         "set_value_callback_configuration",
         FunctionID.SET_VALUE_CALLBACK_CONFIGURATION,
-        (DEVICE.Channel.CHANNEL_3, Decimal("0.003"), True),
+        {"channel": DEVICE.Channel.CHANNEL_3, "period": Decimal("0.003"), "value_has_to_change": True},
         sent=("B I !", (3, 3, True)),
     ),
     Call(
         "set_value_callback_configuration",
         FunctionID.SET_VALUE_CALLBACK_CONFIGURATION,
-        (DEVICE.Channel.CHANNEL_3, Decimal("0.003"), True, False),
+        {
+            "channel": DEVICE.Channel.CHANNEL_3,
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "response_expected": False,
+        },
         sent=("B I !", (3, 3, True)),
         response_expected=False,
     ),
     Call(
         "get_value_callback_configuration",
         FunctionID.GET_VALUE_CALLBACK_CONFIGURATION,
-        (DEVICE.Channel.CHANNEL_3,),
+        {"channel": DEVICE.Channel.CHANNEL_3},
         sent=("B", (3,)),
         reply=("I !", (3, True)),
         result=SimpleCallbackConfiguration(Decimal("0.003"), True),
@@ -68,13 +73,13 @@ CALLS: list[Call] = [
     Call(
         "set_all_value_callback_configuration",
         FunctionID.SET_ALL_VALUE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_all_value_callback_configuration",
         FunctionID.SET_ALL_VALUE_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -88,7 +93,7 @@ CALLS: list[Call] = [
     Call(
         "get_edge_count",
         FunctionID.GET_EDGE_COUNT,
-        (DEVICE.Channel.CHANNEL_3, True),
+        {"channel": DEVICE.Channel.CHANNEL_3, "reset_counter": True},
         sent=("B !", (3, True)),
         reply=("I", (3,)),
         result=3,
@@ -96,20 +101,25 @@ CALLS: list[Call] = [
     Call(
         "set_edge_count_configuration",
         FunctionID.SET_EDGE_COUNT_CONFIGURATION,
-        (DEVICE.Channel.CHANNEL_3, DEVICE.EdgeType.BOTH, Decimal("0.003")),
+        {"channel": DEVICE.Channel.CHANNEL_3, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003")},
         sent=("B B B", (3, 2, 3)),
     ),
     Call(
         "set_edge_count_configuration",
         FunctionID.SET_EDGE_COUNT_CONFIGURATION,
-        (DEVICE.Channel.CHANNEL_3, DEVICE.EdgeType.BOTH, Decimal("0.003"), False),
+        {
+            "channel": DEVICE.Channel.CHANNEL_3,
+            "edge_type": DEVICE.EdgeType.BOTH,
+            "debounce": Decimal("0.003"),
+            "response_expected": False,
+        },
         sent=("B B B", (3, 2, 3)),
         response_expected=False,
     ),
     Call(
         "get_edge_count_configuration",
         FunctionID.GET_EDGE_COUNT_CONFIGURATION,
-        (DEVICE.Channel.CHANNEL_3,),
+        {"channel": DEVICE.Channel.CHANNEL_3},
         sent=("B", (3,)),
         reply=("B B", (2, 4)),
         result=GetEdgeCountConfiguration(DEVICE.EdgeType.BOTH, Decimal("0.004")),
@@ -117,20 +127,24 @@ CALLS: list[Call] = [
     Call(
         "set_channel_led_config",
         FunctionID.SET_CHANNEL_LED_CONFIG,
-        (DEVICE.Channel.CHANNEL_3, DEVICE.ChannelLEDConfig.SHOW_CHANNEL_STATUS),
+        {"channel": DEVICE.Channel.CHANNEL_3, "config": DEVICE.ChannelLEDConfig.SHOW_CHANNEL_STATUS},
         sent=("B B", (3, 3)),
     ),
     Call(
         "set_channel_led_config",
         FunctionID.SET_CHANNEL_LED_CONFIG,
-        (DEVICE.Channel.CHANNEL_3, DEVICE.ChannelLEDConfig.SHOW_CHANNEL_STATUS, False),
+        {
+            "channel": DEVICE.Channel.CHANNEL_3,
+            "config": DEVICE.ChannelLEDConfig.SHOW_CHANNEL_STATUS,
+            "response_expected": False,
+        },
         sent=("B B", (3, 3)),
         response_expected=False,
     ),
     Call(
         "get_channel_led_config",
         FunctionID.GET_CHANNEL_LED_CONFIG,
-        (DEVICE.Channel.CHANNEL_3,),
+        {"channel": DEVICE.Channel.CHANNEL_3},
         sent=("B", (3,)),
         reply=("B", (3,)),
         result=DEVICE.ChannelLEDConfig.SHOW_CHANNEL_STATUS,
@@ -138,33 +152,45 @@ CALLS: list[Call] = [
     Call(
         "set_callback_configuration",
         FunctionID.SET_ALL_VALUE_CALLBACK_CONFIGURATION,
-        (1, 1, True),
+        {"sid": 1, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_ALL_VALUE_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_value_callback_configuration", (12345, Decimal("0.003"), True)),
-    ("set_value_callback_configuration", (DEVICE.Channel.CHANNEL_3, Decimal("4294967.296"), True)),
-    ("get_value_callback_configuration", (12345,)),
-    ("set_all_value_callback_configuration", (Decimal("4294967.296"), True)),
-    ("get_edge_count", (12345, True)),
-    ("set_edge_count_configuration", (12345, DEVICE.EdgeType.BOTH, Decimal("0.003"))),
-    ("set_edge_count_configuration", (DEVICE.Channel.CHANNEL_3, 12345, Decimal("0.003"))),
-    ("set_edge_count_configuration", (DEVICE.Channel.CHANNEL_3, DEVICE.EdgeType.BOTH, Decimal("0.256"))),
-    ("get_edge_count_configuration", (12345,)),
-    ("set_channel_led_config", (12345, DEVICE.ChannelLEDConfig.SHOW_CHANNEL_STATUS)),
-    ("set_channel_led_config", (DEVICE.Channel.CHANNEL_3, 12345)),
-    ("get_channel_led_config", (12345,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_value_callback_configuration", {"channel": 12345, "period": Decimal("0.003"), "value_has_to_change": True}),
+    (
+        "set_value_callback_configuration",
+        {"channel": DEVICE.Channel.CHANNEL_3, "period": Decimal("4294967.296"), "value_has_to_change": True},
+    ),
+    ("get_value_callback_configuration", {"channel": 12345}),
+    ("set_all_value_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("get_edge_count", {"channel": 12345, "reset_counter": True}),
+    (
+        "set_edge_count_configuration",
+        {"channel": 12345, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003")},
+    ),
+    (
+        "set_edge_count_configuration",
+        {"channel": DEVICE.Channel.CHANNEL_3, "edge_type": 12345, "debounce": Decimal("0.003")},
+    ),
+    (
+        "set_edge_count_configuration",
+        {"channel": DEVICE.Channel.CHANNEL_3, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.256")},
+    ),
+    ("get_edge_count_configuration", {"channel": 12345}),
+    ("set_channel_led_config", {"channel": 12345, "config": DEVICE.ChannelLEDConfig.SHOW_CHANNEL_STATUS}),
+    ("set_channel_led_config", {"channel": DEVICE.Channel.CHANNEL_3, "config": 12345}),
+    ("get_channel_led_config", {"channel": 12345}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 

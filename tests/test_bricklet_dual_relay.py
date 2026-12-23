@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_dual_relay import BrickletDualRelay, GetMonoflop
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletDualRelay
 FunctionID = BrickletDualRelay.FunctionID
@@ -26,40 +26,51 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"MONOFLOP_DONE": 5}
 
 CALLS: list[Call] = [
-    Call("set_state", FunctionID.SET_STATE, (True, True), sent=("! !", (True, True))),
-    Call("set_state", FunctionID.SET_STATE, (True, True, False), sent=("! !", (True, True)), response_expected=False),
+    Call("set_state", FunctionID.SET_STATE, {"relay1": True, "relay2": True}, sent=("! !", (True, True))),
+    Call(
+        "set_state",
+        FunctionID.SET_STATE,
+        {"relay1": True, "relay2": True, "response_expected": False},
+        sent=("! !", (True, True)),
+        response_expected=False,
+    ),
     Call("get_state", FunctionID.GET_STATE, (), reply=("! !", (True, True)), result=GetState(True, True)),
-    Call("set_monoflop", FunctionID.SET_MONOFLOP, (2, True, Decimal("0.003")), sent=("B ! I", (2, True, 3))),
     Call(
         "set_monoflop",
         FunctionID.SET_MONOFLOP,
-        (2, True, Decimal("0.003"), False),
+        {"relay": 2, "state": True, "time": Decimal("0.003")},
+        sent=("B ! I", (2, True, 3)),
+    ),
+    Call(
+        "set_monoflop",
+        FunctionID.SET_MONOFLOP,
+        {"relay": 2, "state": True, "time": Decimal("0.003"), "response_expected": False},
         sent=("B ! I", (2, True, 3)),
         response_expected=False,
     ),
     Call(
         "get_monoflop",
         FunctionID.GET_MONOFLOP,
-        (2,),
+        {"relay": 2},
         sent=("B", (2,)),
         reply=("! I I", (True, 4, 5)),
         result=GetMonoflop(True, Decimal("0.004"), Decimal("0.005")),
     ),
-    Call("set_selected_state", FunctionID.SET_SELECTED_STATE, (2, True), sent=("B !", (2, True))),
+    Call("set_selected_state", FunctionID.SET_SELECTED_STATE, {"relay": 2, "state": True}, sent=("B !", (2, True))),
     Call(
         "set_selected_state",
         FunctionID.SET_SELECTED_STATE,
-        (2, True, False),
+        {"relay": 2, "state": True, "response_expected": False},
         sent=("B !", (2, True)),
         response_expected=False,
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_monoflop", (3, True, Decimal("0.003"))),
-    ("set_monoflop", (2, True, Decimal("4294967.296"))),
-    ("get_monoflop", (3,)),
-    ("set_selected_state", (3, True)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_monoflop", {"relay": 3, "state": True, "time": Decimal("0.003")}),
+    ("set_monoflop", {"relay": 2, "state": True, "time": Decimal("4294967.296")}),
+    ("get_monoflop", {"relay": 3}),
+    ("set_selected_state", {"relay": 3, "state": True}),
 ]
 
 

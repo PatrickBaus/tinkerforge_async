@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_rgb_led_matrix import BrickletRGBLEDMatrix
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletRGBLEDMatrix
 FunctionID = BrickletRGBLEDMatrix.FunctionID
@@ -31,11 +31,16 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"FRAME_STARTED": 11}
 
 CALLS: list[Call] = [
-    Call("set_red", FunctionID.SET_RED, ([i % 256 for i in range(64)],), sent=("64B", ([i % 256 for i in range(64)],))),
     Call(
         "set_red",
         FunctionID.SET_RED,
-        ([i % 256 for i in range(64)], False),
+        {"red": [i % 256 for i in range(64)]},
+        sent=("64B", ([i % 256 for i in range(64)],)),
+    ),
+    Call(
+        "set_red",
+        FunctionID.SET_RED,
+        {"red": [i % 256 for i in range(64)], "response_expected": False},
         sent=("64B", ([i % 256 for i in range(64)],)),
         response_expected=False,
     ),
@@ -49,13 +54,13 @@ CALLS: list[Call] = [
     Call(
         "set_green",
         FunctionID.SET_GREEN,
-        ([i % 256 for i in range(64)],),
+        {"green": [i % 256 for i in range(64)]},
         sent=("64B", ([i % 256 for i in range(64)],)),
     ),
     Call(
         "set_green",
         FunctionID.SET_GREEN,
-        ([i % 256 for i in range(64)], False),
+        {"green": [i % 256 for i in range(64)], "response_expected": False},
         sent=("64B", ([i % 256 for i in range(64)],)),
         response_expected=False,
     ),
@@ -67,12 +72,15 @@ CALLS: list[Call] = [
         result=tuple(i % 256 for i in range(64)),
     ),
     Call(
-        "set_blue", FunctionID.SET_BLUE, ([i % 256 for i in range(64)],), sent=("64B", ([i % 256 for i in range(64)],))
+        "set_blue",
+        FunctionID.SET_BLUE,
+        {"blue": [i % 256 for i in range(64)]},
+        sent=("64B", ([i % 256 for i in range(64)],)),
     ),
     Call(
         "set_blue",
         FunctionID.SET_BLUE,
-        ([i % 256 for i in range(64)], False),
+        {"blue": [i % 256 for i in range(64)], "response_expected": False},
         sent=("64B", ([i % 256 for i in range(64)],)),
         response_expected=False,
     ),
@@ -83,11 +91,11 @@ CALLS: list[Call] = [
         reply=("64B", ([i % 256 for i in range(64)],)),
         result=tuple(i % 256 for i in range(64)),
     ),
-    Call("set_frame_duration", FunctionID.SET_FRAME_DURATION, (Decimal("0.003"),), sent=("H", (3,))),
+    Call("set_frame_duration", FunctionID.SET_FRAME_DURATION, {"frame_duration": Decimal("0.003")}, sent=("H", (3,))),
     Call(
         "set_frame_duration",
         FunctionID.SET_FRAME_DURATION,
-        (Decimal("0.003"), False),
+        {"frame_duration": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -97,11 +105,11 @@ CALLS: list[Call] = [
     Call("get_supply_voltage", FunctionID.GET_SUPPLY_VOLTAGE, (), reply=("H", (3,)), result=Decimal("0.003")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_red", (([i % 256 for i in range(64)])[:-1],)),
-    ("set_green", (([i % 256 for i in range(64)])[:-1],)),
-    ("set_blue", (([i % 256 for i in range(64)])[:-1],)),
-    ("set_frame_duration", (Decimal("65.536"),)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_red", {"red": ([i % 256 for i in range(64)])[:-1]}),
+    ("set_green", {"green": ([i % 256 for i in range(64)])[:-1]}),
+    ("set_blue", {"blue": ([i % 256 for i in range(64)])[:-1]}),
+    ("set_frame_duration", {"frame_duration": Decimal("65.536")}),
 ]
 
 

@@ -42,14 +42,14 @@ async def run_example_generic(bricklet: BrickletWithMCU) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -82,15 +82,15 @@ async def run_example(bricklet: BrickletRS232V2) -> None:
 
         frame_size = await bricklet.get_frame_readable_callback_configuration()
         print("Trigger callback if number of bytes available:", frame_size)
-        await bricklet.set_frame_readable_callback_configuration(frame_size)
+        await bricklet.set_frame_readable_callback_configuration(frame_size=frame_size)
 
         # Disable read callback to buffer a multi chunk message
-        await bricklet.set_read_callback(False)
-        await bricklet.set_frame_readable_callback_configuration(0)
+        await bricklet.set_read_callback(enable=False)
+        await bricklet.set_frame_readable_callback_configuration(frame_size=0)
         print("Sending message, then enable the read callback.")
         msg = b"foo" * 30
         await bricklet.write(msg)
-        await bricklet.set_read_callback(True)
+        await bricklet.set_read_callback(enable=True)
         print("Read callback enabled?", await bricklet.is_read_callback_enabled())
 
         await asyncio.sleep(0.1)

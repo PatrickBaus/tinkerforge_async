@@ -15,7 +15,7 @@ from tinkerforge_async.bricklet_joystick import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletJoystick
 FunctionID = BrickletJoystick.FunctionID
@@ -54,12 +54,15 @@ CALLS: list[Call] = [
     Call("calibrate", FunctionID.CALIBRATE, ()),
     Call("calibrate", FunctionID.CALIBRATE, (False,), response_expected=False),
     Call(
-        "set_position_callback_period", FunctionID.SET_POSITION_CALLBACK_PERIOD, (Decimal("0.003"),), sent=("I", (3,))
+        "set_position_callback_period",
+        FunctionID.SET_POSITION_CALLBACK_PERIOD,
+        {"period": Decimal("0.003")},
+        sent=("I", (3,)),
     ),
     Call(
         "set_position_callback_period",
         FunctionID.SET_POSITION_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -73,13 +76,13 @@ CALLS: list[Call] = [
     Call(
         "set_analog_value_callback_period",
         FunctionID.SET_ANALOG_VALUE_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_analog_value_callback_period",
         FunctionID.SET_ANALOG_VALUE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -93,13 +96,13 @@ CALLS: list[Call] = [
     Call(
         "set_position_callback_threshold",
         FunctionID.SET_POSITION_CALLBACK_THRESHOLD,
-        ("o", 3, 3, 3, 3),
+        {"option": "o", "min_x": 3, "max_x": 3, "min_y": 3, "max_y": 3},
         sent=("c h h h h", ("o", 3, 3, 3, 3)),
     ),
     Call(
         "set_position_callback_threshold",
         FunctionID.SET_POSITION_CALLBACK_THRESHOLD,
-        ("o", 3, 3, 3, 3, False),
+        {"option": "o", "min_x": 3, "max_x": 3, "min_y": 3, "max_y": 3, "response_expected": False},
         sent=("c h h h h", ("o", 3, 3, 3, 3)),
         response_expected=False,
     ),
@@ -113,13 +116,13 @@ CALLS: list[Call] = [
     Call(
         "set_analog_value_callback_threshold",
         FunctionID.SET_ANALOG_VALUE_CALLBACK_THRESHOLD,
-        ("o", 3, 3, 3, 3),
+        {"option": "o", "min_x": 3, "max_x": 3, "min_y": 3, "max_y": 3},
         sent=("c H H H H", ("o", 3, 3, 3, 3)),
     ),
     Call(
         "set_analog_value_callback_threshold",
         FunctionID.SET_ANALOG_VALUE_CALLBACK_THRESHOLD,
-        ("o", 3, 3, 3, 3, False),
+        {"option": "o", "min_x": 3, "max_x": 3, "min_y": 3, "max_y": 3, "response_expected": False},
         sent=("c H H H H", ("o", 3, 3, 3, 3)),
         response_expected=False,
     ),
@@ -130,31 +133,31 @@ CALLS: list[Call] = [
         reply=("c H H H H", ("o", 4, 5, 6, 7)),
         result=GetAnalogValueCallbackThreshold(Threshold.OUTSIDE, 4, 5, 6, 7),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_position_callback_period", (Decimal("4294967.296"),)),
-    ("set_analog_value_callback_period", (Decimal("4294967.296"),)),
-    ("set_position_callback_threshold", ("?", 3, 3, 3, 3)),
-    ("set_position_callback_threshold", ("o", 32768, 3, 3, 3)),
-    ("set_position_callback_threshold", ("o", 3, 32768, 3, 3)),
-    ("set_position_callback_threshold", ("o", 3, 3, 32768, 3)),
-    ("set_position_callback_threshold", ("o", 3, 3, 3, 32768)),
-    ("set_analog_value_callback_threshold", ("?", 3, 3, 3, 3)),
-    ("set_analog_value_callback_threshold", ("o", 65536, 3, 3, 3)),
-    ("set_analog_value_callback_threshold", ("o", 3, 65536, 3, 3)),
-    ("set_analog_value_callback_threshold", ("o", 3, 3, 65536, 3)),
-    ("set_analog_value_callback_threshold", ("o", 3, 3, 3, 65536)),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_position_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_analog_value_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_position_callback_threshold", {"option": "?", "min_x": 3, "max_x": 3, "min_y": 3, "max_y": 3}),
+    ("set_position_callback_threshold", {"option": "o", "min_x": 32768, "max_x": 3, "min_y": 3, "max_y": 3}),
+    ("set_position_callback_threshold", {"option": "o", "min_x": 3, "max_x": 32768, "min_y": 3, "max_y": 3}),
+    ("set_position_callback_threshold", {"option": "o", "min_x": 3, "max_x": 3, "min_y": 32768, "max_y": 3}),
+    ("set_position_callback_threshold", {"option": "o", "min_x": 3, "max_x": 3, "min_y": 3, "max_y": 32768}),
+    ("set_analog_value_callback_threshold", {"option": "?", "min_x": 3, "max_x": 3, "min_y": 3, "max_y": 3}),
+    ("set_analog_value_callback_threshold", {"option": "o", "min_x": 65536, "max_x": 3, "min_y": 3, "max_y": 3}),
+    ("set_analog_value_callback_threshold", {"option": "o", "min_x": 3, "max_x": 65536, "min_y": 3, "max_y": 3}),
+    ("set_analog_value_callback_threshold", {"option": "o", "min_x": 3, "max_x": 3, "min_y": 65536, "max_y": 3}),
+    ("set_analog_value_callback_threshold", {"option": "o", "min_x": 3, "max_x": 3, "min_y": 3, "max_y": 65536}),
+    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
 ]
 
 

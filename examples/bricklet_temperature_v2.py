@@ -28,14 +28,14 @@ async def run_example_generic(bricklet: BrickletWithMCU) -> None:
 
     print("Current bootloader mode:", await bricklet.get_bootloader_mode())
     bootloader_mode = bricklet.BootloaderMode.FIRMWARE
-    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(bootloader_mode))
+    print("Setting bootloader mode to", bootloader_mode, ":", await bricklet.set_bootloader_mode(mode=bootloader_mode))
 
     print("Disable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.OFF)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.OFF)
     print("Current status:", await bricklet.get_status_led_config())
     await asyncio.sleep(1)
     print("Enable status LED")
-    await bricklet.set_status_led_config(bricklet.LedConfig.SHOW_STATUS)
+    await bricklet.set_status_led_config(config=bricklet.LedConfig.SHOW_STATUS)
     print("Current status:", await bricklet.get_status_led_config())
 
     print("Get Chip temperature:", await bricklet.get_chip_temperature(), "K")
@@ -69,7 +69,7 @@ async def run_example(bricklet: BrickletTemperatureV2) -> None:
         print("Temperature callback configuration:", await bricklet.get_temperature_callback_configuration())
 
         print("Enabling heater")
-        await bricklet.set_heater_configuration(bricklet.HeaterConfig.ENABLED)
+        await bricklet.set_heater_configuration(heater_config=bricklet.HeaterConfig.ENABLED)
         print("Heater config:", await bricklet.get_heater_configuration())
         print("Disabling heater")
         await bricklet.set_heater_configuration()

@@ -125,7 +125,7 @@ class BrickletPiezoSpeakerV2(BrickletWithMCU):  # pylint: disable=too-many-publi
         self.api_version = (2, 0, 0)
 
     async def set_beep(
-        self, frequency: float | Decimal, volume: int, duration: BeepDuration | int, response_expected: bool = True
+        self, *, frequency: float | Decimal, volume: int, duration: BeepDuration | int, response_expected: bool = True
     ) -> None:
         """
         Beeps with the given frequency and volume for the duration.
@@ -160,8 +160,9 @@ class BrickletPiezoSpeakerV2(BrickletWithMCU):  # pylint: disable=too-many-publi
         frequency, volume, duration, duration_remaining = unpack_payload(payload, "H B I I")
         return GetBeep(HERTZ.to_si(frequency), volume, BeepDuration(duration), ms_to_seconds(duration_remaining))
 
-    async def set_alarm(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_alarm(  # pylint: disable=too-many-arguments
         self,
+        *,
         start_frequency: float | Decimal,
         end_frequency: float | Decimal,
         step_size: float | Decimal,

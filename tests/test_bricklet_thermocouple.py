@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallba
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletThermocouple
 FunctionID = BrickletThermocouple.FunctionID
@@ -36,13 +36,13 @@ CALLS: list[Call] = [
     Call(
         "set_temperature_callback_period",
         FunctionID.SET_TEMPERATURE_CALLBACK_PERIOD,
-        (Decimal("0.003"),),
+        {"period": Decimal("0.003")},
         sent=("I", (3,)),
     ),
     Call(
         "set_temperature_callback_period",
         FunctionID.SET_TEMPERATURE_CALLBACK_PERIOD,
-        (Decimal("0.003"), False),
+        {"period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -56,13 +56,13 @@ CALLS: list[Call] = [
     Call(
         "set_temperature_callback_threshold",
         FunctionID.SET_TEMPERATURE_CALLBACK_THRESHOLD,
-        ("o", Decimal("273.18"), Decimal("273.18")),
+        {"option": "o", "minimum": Decimal("273.18"), "maximum": Decimal("273.18")},
         sent=("c i i", ("o", 3, 3)),
     ),
     Call(
         "set_temperature_callback_threshold",
         FunctionID.SET_TEMPERATURE_CALLBACK_THRESHOLD,
-        ("o", Decimal("273.18"), Decimal("273.18"), False),
+        {"option": "o", "minimum": Decimal("273.18"), "maximum": Decimal("273.18"), "response_expected": False},
         sent=("c i i", ("o", 3, 3)),
         response_expected=False,
     ),
@@ -73,11 +73,11 @@ CALLS: list[Call] = [
         reply=("c i i", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("273.19"), Decimal("273.20")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -85,13 +85,22 @@ CALLS: list[Call] = [
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.Averaging.AVERAGING_16, DEVICE.SensorType.TYPE_G32, DEVICE.FilterOption.FILTER_OPTION_60HZ),
+        {
+            "averaging": DEVICE.Averaging.AVERAGING_16,
+            "thermocouple_type": DEVICE.SensorType.TYPE_G32,
+            "filter_": DEVICE.FilterOption.FILTER_OPTION_60HZ,
+        },
         sent=("B B B", (16, 9, 1)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (DEVICE.Averaging.AVERAGING_16, DEVICE.SensorType.TYPE_G32, DEVICE.FilterOption.FILTER_OPTION_60HZ, False),
+        {
+            "averaging": DEVICE.Averaging.AVERAGING_16,
+            "thermocouple_type": DEVICE.SensorType.TYPE_G32,
+            "filter_": DEVICE.FilterOption.FILTER_OPTION_60HZ,
+            "response_expected": False,
+        },
         sent=("B B B", (16, 9, 1)),
         response_expected=False,
     ),
@@ -107,21 +116,44 @@ CALLS: list[Call] = [
     Call(
         "get_error_state", FunctionID.GET_ERROR_STATE, (), reply=("! !", (True, True)), result=GetErrorState(True, True)
     ),
-    Call("get_value", FunctionID.GET_TEMPERATURE, (0,), reply=("i", (3,)), result=Decimal("273.18")),
+    Call("get_value", FunctionID.GET_TEMPERATURE, {"sid": 0}, reply=("i", (3,)), result=Decimal("273.18")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_temperature_callback_period", (Decimal("4294967.296"),)),
-    ("set_temperature_callback_threshold", ("?", Decimal("273.18"), Decimal("273.18"))),
-    ("set_temperature_callback_threshold", ("o", Decimal("21475109.63"), Decimal("273.18"))),
-    ("set_temperature_callback_threshold", ("o", Decimal("273.18"), Decimal("21475109.63"))),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_configuration", (12345, DEVICE.SensorType.TYPE_G32, DEVICE.FilterOption.FILTER_OPTION_60HZ)),
-    ("set_configuration", (DEVICE.Averaging.AVERAGING_16, 12345, DEVICE.FilterOption.FILTER_OPTION_60HZ)),
-    ("set_configuration", (DEVICE.Averaging.AVERAGING_16, DEVICE.SensorType.TYPE_G32, 12345)),
-    ("get_value", (2,)),
-    ("set_callback_configuration", (2,)),
-    ("get_callback_configuration", (2,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_temperature_callback_period", {"period": Decimal("4294967.296")}),
+    ("set_temperature_callback_threshold", {"option": "?", "minimum": Decimal("273.18"), "maximum": Decimal("273.18")}),
+    (
+        "set_temperature_callback_threshold",
+        {"option": "o", "minimum": Decimal("21475109.63"), "maximum": Decimal("273.18")},
+    ),
+    (
+        "set_temperature_callback_threshold",
+        {"option": "o", "minimum": Decimal("273.18"), "maximum": Decimal("21475109.63")},
+    ),
+    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    (
+        "set_configuration",
+        {
+            "averaging": 12345,
+            "thermocouple_type": DEVICE.SensorType.TYPE_G32,
+            "filter_": DEVICE.FilterOption.FILTER_OPTION_60HZ,
+        },
+    ),
+    (
+        "set_configuration",
+        {
+            "averaging": DEVICE.Averaging.AVERAGING_16,
+            "thermocouple_type": 12345,
+            "filter_": DEVICE.FilterOption.FILTER_OPTION_60HZ,
+        },
+    ),
+    (
+        "set_configuration",
+        {"averaging": DEVICE.Averaging.AVERAGING_16, "thermocouple_type": DEVICE.SensorType.TYPE_G32, "filter_": 12345},
+    ),
+    ("get_value", {"sid": 2}),
+    ("set_callback_configuration", {"sid": 2}),
+    ("get_callback_configuration", {"sid": 2}),
 ]
 
 
@@ -147,7 +179,16 @@ class TestRequests(DeviceTests):
 
 def test_callback_configuration_of_sid_0(device: BrickletThermocouple, connection: FakeConnection) -> None:
     """The period and the threshold are configured by separate functions."""
-    run(device.set_callback_configuration(0, 1, True, Threshold.OUTSIDE, Decimal("273.18"), Decimal("273.19")))
+    run(
+        device.set_callback_configuration(
+            sid=0,
+            period=1,
+            value_has_to_change=True,
+            option=Threshold.OUTSIDE,
+            minimum=Decimal("273.18"),
+            maximum=Decimal("273.19"),
+        )
+    )
     assert sorted(connection.requests, key=lambda request: request.function_id.value) == sorted(
         [
             request(FunctionID.SET_TEMPERATURE_CALLBACK_PERIOD, "I", *(1000,)),
@@ -158,7 +199,7 @@ def test_callback_configuration_of_sid_0(device: BrickletThermocouple, connectio
     connection.requests.clear()
     connection.reply(FunctionID.GET_TEMPERATURE_CALLBACK_PERIOD, "I", 1000)
     connection.reply(FunctionID.GET_TEMPERATURE_CALLBACK_THRESHOLD, "c i i", "o", 3, 4)
-    assert run(device.get_callback_configuration(0)) == AdvancedCallbackConfiguration(
+    assert run(device.get_callback_configuration(sid=0)) == AdvancedCallbackConfiguration(
         Decimal(1), True, Threshold.OUTSIDE, Decimal("273.18"), Decimal("273.19")
     )
 

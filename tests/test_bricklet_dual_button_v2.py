@@ -14,7 +14,7 @@ from tinkerforge_async.bricklet_dual_button_v2 import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletDualButtonV2
 FunctionID = BrickletDualButtonV2.FunctionID
@@ -32,11 +32,16 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"STATE_CHANGED": 4}
 
 CALLS: list[Call] = [
-    Call("set_led_state", FunctionID.SET_LED_STATE, (DEVICE.LEDState.OFF, DEVICE.LEDState.OFF), sent=("B B", (3, 3))),
     Call(
         "set_led_state",
         FunctionID.SET_LED_STATE,
-        (DEVICE.LEDState.OFF, DEVICE.LEDState.OFF, False),
+        {"led_l": DEVICE.LEDState.OFF, "led_r": DEVICE.LEDState.OFF},
+        sent=("B B", (3, 3)),
+    ),
+    Call(
+        "set_led_state",
+        FunctionID.SET_LED_STATE,
+        {"led_l": DEVICE.LEDState.OFF, "led_r": DEVICE.LEDState.OFF, "response_expected": False},
         sent=("B B", (3, 3)),
         response_expected=False,
     ),
@@ -57,26 +62,26 @@ CALLS: list[Call] = [
     Call(
         "set_selected_led_state",
         FunctionID.SET_SELECTED_LED_STATE,
-        (DEVICE.LED.RIGHT, DEVICE.LEDState.OFF),
+        {"led": DEVICE.LED.RIGHT, "state": DEVICE.LEDState.OFF},
         sent=("B B", (1, 3)),
     ),
     Call(
         "set_selected_led_state",
         FunctionID.SET_SELECTED_LED_STATE,
-        (DEVICE.LED.RIGHT, DEVICE.LEDState.OFF, False),
+        {"led": DEVICE.LED.RIGHT, "state": DEVICE.LEDState.OFF, "response_expected": False},
         sent=("B B", (1, 3)),
         response_expected=False,
     ),
     Call(
         "set_state_changed_callback_configuration",
         FunctionID.SET_STATE_CHANGED_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_state_changed_callback_configuration",
         FunctionID.SET_STATE_CHANGED_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enabled": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -89,11 +94,11 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_led_state", (12345, DEVICE.LEDState.OFF)),
-    ("set_led_state", (DEVICE.LEDState.OFF, 12345)),
-    ("set_selected_led_state", (12345, DEVICE.LEDState.OFF)),
-    ("set_selected_led_state", (DEVICE.LED.RIGHT, 12345)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_led_state", {"led_l": 12345, "led_r": DEVICE.LEDState.OFF}),
+    ("set_led_state", {"led_l": DEVICE.LEDState.OFF, "led_r": 12345}),
+    ("set_selected_led_state", {"led": 12345, "state": DEVICE.LEDState.OFF}),
+    ("set_selected_led_state", {"led": DEVICE.LED.RIGHT, "state": 12345}),
 ]
 
 

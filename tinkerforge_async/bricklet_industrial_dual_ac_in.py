@@ -129,8 +129,9 @@ class BrickletIndustrialDualACIn(BrickletWithMCU):  # pylint: disable=too-many-p
         self.api_version = (2, 0, 0)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -144,15 +145,21 @@ class BrickletIndustrialDualACIn(BrickletWithMCU):  # pylint: disable=too-many-p
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_value(self) -> tuple[bool, ...]:
         """
@@ -166,6 +173,7 @@ class BrickletIndustrialDualACIn(BrickletWithMCU):  # pylint: disable=too-many-p
 
     async def set_value_callback_configuration(
         self,
+        *,
         channel: Channel | int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -193,7 +201,7 @@ class BrickletIndustrialDualACIn(BrickletWithMCU):  # pylint: disable=too-many-p
             response_expected=response_expected,
         )
 
-    async def get_value_callback_configuration(self, channel: Channel | int) -> SimpleCallbackConfiguration:
+    async def get_value_callback_configuration(self, *, channel: Channel | int) -> SimpleCallbackConfiguration:
         """
         Returns the callback configuration for the given channel as set by
         :func:`set_value_callback_configuration`.
@@ -208,7 +216,7 @@ class BrickletIndustrialDualACIn(BrickletWithMCU):  # pylint: disable=too-many-p
         return SimpleCallbackConfiguration(ms_to_seconds(period), value_has_to_change)
 
     async def set_all_value_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.ALL_VALUE`
@@ -243,6 +251,7 @@ class BrickletIndustrialDualACIn(BrickletWithMCU):  # pylint: disable=too-many-p
 
     async def set_channel_led_config(
         self,
+        *,
         channel: Channel | int,
         config: ChannelLEDConfig | int = ChannelLEDConfig.SHOW_CHANNEL_STATUS,
         response_expected: bool = True,
@@ -261,7 +270,7 @@ class BrickletIndustrialDualACIn(BrickletWithMCU):  # pylint: disable=too-many-p
             response_expected=response_expected,
         )
 
-    async def get_channel_led_config(self, channel: Channel | int) -> ChannelLEDConfig:
+    async def get_channel_led_config(self, *, channel: Channel | int) -> ChannelLEDConfig:
         """
         Returns the channel LED configuration as set by :func:`set_channel_led_config`
         """

@@ -42,13 +42,21 @@ CALLS = [
     Call(
         "set_wifi_configuration",
         FunctionID.SET_WIFI_CONFIGURATION,
-        ("my network", WifiConnection.DHCP),
+        {"ssid": "my network", "connection": WifiConnection.DHCP},
         sent=("32s B 4B 4B 4B H", (b"my network", 0, NULL, NULL, NULL, 4223)),
     ),
     Call(
         "set_wifi_configuration",
         FunctionID.SET_WIFI_CONFIGURATION,
-        (b"x" * 32, 1, IP, list(MASK), GATEWAY, 65535, False),
+        {
+            "ssid": b"x" * 32,
+            "connection": 1,
+            "ip_address": IP,
+            "subnet_mask": list(MASK),
+            "gateway": GATEWAY,
+            "port": 65535,
+            "response_expected": False,
+        },
         sent=("32s B 4B 4B 4B H", (b"x" * 32, 1, IP_REVERSED, MASK_REVERSED, GATEWAY_REVERSED, 65535)),
         response_expected=False,
     ),
@@ -62,19 +70,26 @@ CALLS = [
     Call(
         "set_wifi_encryption",
         FunctionID.SET_WIFI_ENCRYPTION,
-        (WifiEncryptionMode.WPA_WPA2,),
+        {"encryption": WifiEncryptionMode.WPA_WPA2},
         sent=("B 50s B B H H H", (0, b"-", 1, 0, 0, 0, 0)),
     ),
     Call(
         "set_wifi_encryption",
         FunctionID.SET_WIFI_ENCRYPTION,
-        (1, 4, EapOptions(0b10111), 100, 200, 300),
+        {
+            "encryption": 1,
+            "key_index": 4,
+            "eap_options": EapOptions(0b10111),
+            "ca_certificate_length": 100,
+            "client_certificate_length": 200,
+            "private_key_length": 300,
+        },
         sent=("B 50s B B H H H", (1, b"-", 4, 0b10111, 100, 200, 300)),
     ),
     Call(
         "set_wifi_encryption",
         FunctionID.SET_WIFI_ENCRYPTION,
-        (WifiEncryptionMode.WPA_ENTERPRISE, 1, 0b01001),
+        {"encryption": WifiEncryptionMode.WPA_ENTERPRISE, "key_index": 1, "eap_options": 0b01001},
         sent=("B 50s B B H H H", (1, b"-", 1, 0b01001, 0, 0, 0)),
     ),
     Call(
@@ -91,13 +106,13 @@ CALLS = [
     Call(
         "set_wifi_certificate",
         FunctionID.SET_WIFI_CERTIFICATE,
-        (10000, range(32), 32),
+        {"index": 10000, "data": range(32), "data_length": 32},
         sent=("H 32B B", (10000, tuple(range(32)), 32)),
     ),
     Call(
         "get_wifi_certificate",
         FunctionID.GET_WIFI_CERTIFICATE,
-        (10000,),
+        {"index": 10000},
         sent=("H", (10000,)),
         reply=("32B B", (tuple(range(32)), 20)),
         result=GetWifiCertificate(tuple(range(32)), 20),
@@ -106,13 +121,13 @@ CALLS = [
     Call(
         "set_wpa_enterprise_username",
         FunctionID.SET_WIFI_CERTIFICATE,
-        ("user",),
+        {"username": "user"},
         sent=("H 32B B", (0xFFFF, padded(b"user"), 4)),
     ),
     Call(
         "set_wpa_enterprise_username",
         FunctionID.SET_WIFI_CERTIFICATE,
-        (b"u" * 32,),
+        {"username": b"u" * 32},
         sent=("H 32B B", (0xFFFF, padded(b"u" * 32), 32)),
     ),
     Call(
@@ -125,13 +140,13 @@ CALLS = [
     Call(
         "set_wpa_enterprise_password",
         FunctionID.SET_WIFI_CERTIFICATE,
-        ("Pässword",),
+        {"password": "Pässword"},
         sent=("H 32B B", (0xFFFE, padded("Pässword".encode()), 9)),
     ),
     Call(
         "set_wpa_enterprise_password",
         FunctionID.SET_WIFI_CERTIFICATE,
-        (b"p" * 32,),
+        {"password": b"p" * 32},
         sent=("H 32B B", (0xFFFE, padded(b"p" * 32), 32)),
     ),
     Call(
@@ -141,8 +156,8 @@ CALLS = [
         reply=("32B B", (padded(b"secret"), 6)),
         result=b"secret",
     ),
-    Call("set_wifi_power_mode", FunctionID.SET_WIFI_POWER_MODE, (WifiPowerMode.LOW,), sent=("B", (1,))),
-    Call("set_wifi_power_mode", FunctionID.SET_WIFI_POWER_MODE, (0,), sent=("B", (0,))),
+    Call("set_wifi_power_mode", FunctionID.SET_WIFI_POWER_MODE, {"mode": WifiPowerMode.LOW}, sent=("B", (1,))),
+    Call("set_wifi_power_mode", FunctionID.SET_WIFI_POWER_MODE, {"mode": 0}, sent=("B", (0,))),
     Call("get_wifi_power_mode", FunctionID.GET_WIFI_POWER_MODE, reply=("B", (1,)), result=WifiPowerMode.LOW),
     Call(
         "get_wifi_buffer_info",
@@ -150,28 +165,38 @@ CALLS = [
         reply=("I H H", (1, 200, 300)),
         result=GetWifiBufferInfo(1, 200, 300),
     ),
-    Call("set_wifi_regulatory_domain", FunctionID.SET_WIFI_REGULATORY_DOMAIN, (WifiDomain.ETSI,), sent=("B", (1,))),
-    Call("set_wifi_regulatory_domain", FunctionID.SET_WIFI_REGULATORY_DOMAIN, (2,), sent=("B", (2,))),
+    Call(
+        "set_wifi_regulatory_domain",
+        FunctionID.SET_WIFI_REGULATORY_DOMAIN,
+        {"domain": WifiDomain.ETSI},
+        sent=("B", (1,)),
+    ),
+    Call("set_wifi_regulatory_domain", FunctionID.SET_WIFI_REGULATORY_DOMAIN, {"domain": 2}, sent=("B", (2,))),
     Call("get_wifi_regulatory_domain", FunctionID.GET_WIFI_REGULATORY_DOMAIN, reply=("B", (0,)), result=WifiDomain.FCC),
-    Call("set_long_wifi_key", FunctionID.SET_LONG_WIFI_KEY, ("12345678",), sent=("64s", (b"12345678",))),
-    Call("set_long_wifi_key", FunctionID.SET_LONG_WIFI_KEY, (b"k" * 63,), sent=("64s", (b"k" * 63,))),
+    Call("set_long_wifi_key", FunctionID.SET_LONG_WIFI_KEY, {"key": "12345678"}, sent=("64s", (b"12345678",))),
+    Call("set_long_wifi_key", FunctionID.SET_LONG_WIFI_KEY, {"key": b"k" * 63}, sent=("64s", (b"k" * 63,))),
     Call("get_long_wifi_key", FunctionID.GET_LONG_WIFI_KEY, reply=("64s", (b"12345678",)), result="12345678"),
     # The hostname is converted to lower case
-    Call("set_wifi_hostname", FunctionID.SET_WIFI_HOSTNAME, ("Master-Brick",), sent=("16s", (b"master-brick",))),
-    Call("set_wifi_hostname", FunctionID.SET_WIFI_HOSTNAME, (b"a" * 16,), sent=("16s", (b"a" * 16,))),
+    Call(
+        "set_wifi_hostname",
+        FunctionID.SET_WIFI_HOSTNAME,
+        {"hostname": "Master-Brick"},
+        sent=("16s", (b"master-brick",)),
+    ),
+    Call("set_wifi_hostname", FunctionID.SET_WIFI_HOSTNAME, {"hostname": b"a" * 16}, sent=("16s", (b"a" * 16,))),
     # An empty hostname selects the default
-    Call("set_wifi_hostname", FunctionID.SET_WIFI_HOSTNAME, ("",), sent=("16s", (b"",))),
+    Call("set_wifi_hostname", FunctionID.SET_WIFI_HOSTNAME, {"hostname": ""}, sent=("16s", (b"",))),
     Call("get_wifi_hostname", FunctionID.GET_WIFI_HOSTNAME, reply=("16s", (b"master-brick",)), result="master-brick"),
     Call(
         "set_wifi_authentication_secret",
         FunctionID.SET_WIFI_AUTHENTICATION_SECRET,
-        ("secret",),
+        {"secret": "secret"},
         sent=("64s", (b"secret",)),
     ),
     Call(
         "set_wifi_authentication_secret",
         FunctionID.SET_WIFI_AUTHENTICATION_SECRET,
-        (b"x" * 64,),
+        {"secret": b"x" * 64},
         sent=("64s", (b"x" * 64,)),
     ),
     Call(
@@ -183,32 +208,47 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_wifi_configuration", ("ssid", 6)),
-    ("set_wifi_configuration", ("ssid", 0, (1, 2, 3))),
-    ("set_wifi_configuration", ("ssid", 0, "1.2.3.4")),
-    ("set_wifi_configuration", ("ssid", 0, IP, (1, 2, 3))),
-    ("set_wifi_configuration", ("ssid", 0, IP, "255.255.255.0")),
-    ("set_wifi_configuration", ("ssid", 0, IP, MASK, (1, 2, 3))),
-    ("set_wifi_configuration", ("ssid", 0, IP, MASK, "1.2.3.4")),
-    ("set_wifi_configuration", ("ssid", 0, IP, MASK, GATEWAY, 0)),
-    ("set_wifi_configuration", ("ssid", 0, IP, MASK, GATEWAY, 65536)),
-    ("set_wifi_configuration", ("x" * 33, 0)),
-    ("set_wifi_encryption", (4,)),
-    ("set_wifi_encryption", (0, 0)),
-    ("set_wifi_encryption", (0, 5)),
-    ("set_wifi_encryption", (0, 1, 0b11000)),  # There is no such type of certificate
-    ("set_wpa_enterprise_username", ("u" * 33,)),
-    ("set_wpa_enterprise_password", ("p" * 33,)),
-    ("set_wifi_power_mode", (2,)),
-    ("set_wifi_regulatory_domain", (3,)),
-    ("set_long_wifi_key", ("1234567",)),
-    ("set_long_wifi_key", ("k" * 64,)),
-    ("set_wifi_hostname", ("a",)),  # Too short
-    ("set_wifi_hostname", ("a" * 17,)),  # Too long
-    ("set_wifi_hostname", ("-master",)),
-    ("set_wifi_hostname", ("master-",)),
-    ("set_wifi_hostname", ("master_brick",)),
-    ("set_wifi_authentication_secret", ("x" * 65,)),
+    ("set_wifi_configuration", {"ssid": "ssid", "connection": 6}),
+    ("set_wifi_configuration", {"ssid": "ssid", "connection": 0, "ip_address": (1, 2, 3)}),
+    ("set_wifi_configuration", {"ssid": "ssid", "connection": 0, "ip_address": "1.2.3.4"}),
+    ("set_wifi_configuration", {"ssid": "ssid", "connection": 0, "ip_address": IP, "subnet_mask": (1, 2, 3)}),
+    ("set_wifi_configuration", {"ssid": "ssid", "connection": 0, "ip_address": IP, "subnet_mask": "255.255.255.0"}),
+    (
+        "set_wifi_configuration",
+        {"ssid": "ssid", "connection": 0, "ip_address": IP, "subnet_mask": MASK, "gateway": (1, 2, 3)},
+    ),
+    (
+        "set_wifi_configuration",
+        {"ssid": "ssid", "connection": 0, "ip_address": IP, "subnet_mask": MASK, "gateway": "1.2.3.4"},
+    ),
+    (
+        "set_wifi_configuration",
+        {"ssid": "ssid", "connection": 0, "ip_address": IP, "subnet_mask": MASK, "gateway": GATEWAY, "port": 0},
+    ),
+    (
+        "set_wifi_configuration",
+        {"ssid": "ssid", "connection": 0, "ip_address": IP, "subnet_mask": MASK, "gateway": GATEWAY, "port": 65536},
+    ),
+    ("set_wifi_configuration", {"ssid": "x" * 33, "connection": 0}),
+    ("set_wifi_encryption", {"encryption": 4}),
+    ("set_wifi_encryption", {"encryption": 0, "key_index": 0}),
+    ("set_wifi_encryption", {"encryption": 0, "key_index": 5}),
+    (
+        "set_wifi_encryption",
+        {"encryption": 0, "key_index": 1, "eap_options": 0b11000},
+    ),  # There is no such type of certificate
+    ("set_wpa_enterprise_username", {"username": "u" * 33}),
+    ("set_wpa_enterprise_password", {"password": "p" * 33}),
+    ("set_wifi_power_mode", {"mode": 2}),
+    ("set_wifi_regulatory_domain", {"domain": 3}),
+    ("set_long_wifi_key", {"key": "1234567"}),
+    ("set_long_wifi_key", {"key": "k" * 64}),
+    ("set_wifi_hostname", {"hostname": "a"}),  # Too short
+    ("set_wifi_hostname", {"hostname": "a" * 17}),  # Too long
+    ("set_wifi_hostname", {"hostname": "-master"}),
+    ("set_wifi_hostname", {"hostname": "master-"}),
+    ("set_wifi_hostname", {"hostname": "master_brick"}),
+    ("set_wifi_authentication_secret", {"secret": "x" * 65}),
 ]
 
 

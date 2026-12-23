@@ -10,7 +10,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletLinearPotiV2
 FunctionID = BrickletLinearPotiV2.FunctionID
@@ -29,13 +29,26 @@ CALLS: list[Call] = [
     Call(
         "set_position_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("3"), Decimal("3")),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("3"),
+        },
         sent=("I ! c B B", (3, True, "o", 3, 3)),
     ),
     Call(
         "set_position_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, "o", Decimal("3"), Decimal("3"), False),
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("3"),
+            "response_expected": False,
+        },
         sent=("I ! c B B", (3, True, "o", 3, 3)),
         response_expected=False,
     ),
@@ -46,30 +59,73 @@ CALLS: list[Call] = [
         reply=("I ! c B B", (3, True, "o", 6, 7)),
         result=AdvancedCallbackConfiguration(Decimal("0.003"), True, Threshold.OUTSIDE, Decimal("6"), Decimal("7")),
     ),
-    Call("get_value", FunctionID.GET_POSITION, (0,), reply=("B", (3,)), result=Decimal("3")),
+    Call("get_value", FunctionID.GET_POSITION, {"sid": 0}, reply=("B", (3,)), result=Decimal("3")),
     Call(
         "set_callback_configuration",
         FunctionID.SET_POSITION_CALLBACK_CONFIGURATION,
-        (0, 1, True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
+        {
+            "sid": 0,
+            "period": 1,
+            "value_has_to_change": True,
+            "option": Threshold.OUTSIDE,
+            "minimum": Decimal("3"),
+            "maximum": Decimal("4"),
+        },
         sent=("I ! c B B", (1000, True, "o", 3, 4)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_POSITION_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c B B", (1000, True, "o", 3, 4)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, Threshold.OUTSIDE, Decimal("3"), Decimal("4")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_position_callback_configuration", (Decimal("4294967.296"), True, "o", Decimal("3"), Decimal("3"))),
-    ("set_position_callback_configuration", (Decimal("0.003"), True, "?", Decimal("3"), Decimal("3"))),
-    ("set_position_callback_configuration", (Decimal("0.003"), True, "o", Decimal("256"), Decimal("3"))),
-    ("set_position_callback_configuration", (Decimal("0.003"), True, "o", Decimal("3"), Decimal("256"))),
-    ("get_value", (1,)),
-    ("set_callback_configuration", (1,)),
-    ("get_callback_configuration", (1,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    (
+        "set_position_callback_configuration",
+        {
+            "period": Decimal("4294967.296"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("3"),
+        },
+    ),
+    (
+        "set_position_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "?",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("3"),
+        },
+    ),
+    (
+        "set_position_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("256"),
+            "maximum": Decimal("3"),
+        },
+    ),
+    (
+        "set_position_callback_configuration",
+        {
+            "period": Decimal("0.003"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": Decimal("3"),
+            "maximum": Decimal("256"),
+        },
+    ),
+    ("get_value", {"sid": 1}),
+    ("set_callback_configuration", {"sid": 1}),
+    ("get_callback_configuration", {"sid": 1}),
 ]
 
 

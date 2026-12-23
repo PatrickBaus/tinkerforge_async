@@ -37,19 +37,25 @@ async def run_example(bricklet: BrickletBarometer) -> None:
         await bricklet.set_averaging(**averaging_config._asdict())
 
         print("Set callback period to", 1, "s")
-        await asyncio.gather(bricklet.set_air_pressure_callback_period(1), bricklet.set_altitude_callback_period(1))
+        await asyncio.gather(
+            bricklet.set_air_pressure_callback_period(period=1), bricklet.set_altitude_callback_period(period=1)
+        )
         print("Air pressure callback period:", await bricklet.get_air_pressure_callback_period())
         print("Altitude callback period:", await bricklet.get_altitude_callback_period())
         print("Set bricklet debounce period to", 1, "s")
-        await bricklet.set_debounce_period(1)
+        await bricklet.set_debounce_period(debounce_period=1)
         print("Get bricklet debounce period:", await bricklet.get_debounce_period())
 
         # Use an air pressure and altitude callback
         print("Set air pressure threshold to >10 Pa and altitude to > 1m and wait for callbacks")
         # We use a low humidity on purpose, so that the callback will be triggered
         await asyncio.gather(
-            bricklet.set_air_pressure_callback_threshold(bricklet.ThresholdOption.GREATER_THAN, 10, 0),
-            bricklet.set_altitude_callback_threshold(bricklet.ThresholdOption.GREATER_THAN, 1, 0),
+            bricklet.set_air_pressure_callback_threshold(
+                option=bricklet.ThresholdOption.GREATER_THAN, minimum=10, maximum=0
+            ),
+            bricklet.set_altitude_callback_threshold(
+                option=bricklet.ThresholdOption.GREATER_THAN, minimum=1, maximum=0
+            ),
         )
         print("Air pressure threshold:", await bricklet.get_air_pressure_callback_threshold())
         print("Altitude threshold:", await bricklet.get_altitude_callback_threshold())

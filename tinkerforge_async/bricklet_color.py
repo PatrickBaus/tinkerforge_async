@@ -167,11 +167,11 @@ class BrickletColor(Device):  # pylint: disable=too-many-public-methods,too-few-
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     async def get_color(self) -> GetColor:
         """
@@ -197,7 +197,7 @@ class BrickletColor(Device):  # pylint: disable=too-many-public-methods,too-few-
         r, g, b, c = unpack_payload(payload, "H H H H")
         return GetColor(r, g, b, c)
 
-    async def set_color_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_color_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.COLOR` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -223,8 +223,9 @@ class BrickletColor(Device):  # pylint: disable=too-many-public-methods,too-few-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_color_callback_threshold(  # pylint: disable=too-many-arguments,too-many-positional-arguments,too-many-locals
+    async def set_color_callback_threshold(  # pylint: disable=too-many-arguments,too-many-locals
         self,
+        *,
         option: Threshold | str = Threshold.OFF,
         min_r: int = 0,
         max_r: int = 0,
@@ -286,7 +287,7 @@ class BrickletColor(Device):  # pylint: disable=too-many-public-methods,too-few-
         option, min_r, max_r, min_g, max_g, min_b, max_b, min_c, max_c = unpack_payload(payload, "c H H H H H H H H")
         return GetColorCallbackThreshold(Threshold(option), min_r, max_r, min_g, max_g, min_b, max_b, min_c, max_c)
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(self, *, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
         """
         Sets the period with which the threshold callback
 
@@ -348,6 +349,7 @@ class BrickletColor(Device):  # pylint: disable=too-many-public-methods,too-few-
 
     async def set_config(
         self,
+        *,
         gain: Gain | int = Gain.GAIN_60X,
         integration_time: IntegrationTime | int = IntegrationTime.INTEGRATION_TIME_154MS,
         response_expected: bool = True,
@@ -429,7 +431,7 @@ class BrickletColor(Device):  # pylint: disable=too-many-public-methods,too-few-
         )
         return KELVIN.to_si(unpack_payload(payload, "H"))
 
-    async def set_illuminance_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_illuminance_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ILLUMINANCE` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -455,7 +457,9 @@ class BrickletColor(Device):  # pylint: disable=too-many-public-methods,too-few-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_color_temperature_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_color_temperature_callback_period(
+        self, *, period: Duration = 0, response_expected: bool = True
+    ) -> None:
         """
         Sets the period with which the :attr:`CallbackID.COLOR_TEMPERATURE` callback is
         triggered periodically. A value of 0 turns the callback off.

@@ -83,11 +83,11 @@ class BrickletTilt(Device):  # pylint: disable=too-many-public-methods,too-few-p
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     async def get_tilt_state(self) -> TiltState:
         """

@@ -333,11 +333,11 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
 
         self.api_version = (2, 0, 3)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     async def get_acceleration(self) -> GetAcceleration:
         """
@@ -607,7 +607,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def set_acceleration_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_acceleration_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ACCELERATION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -630,7 +630,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_magnetic_field_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_magnetic_field_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.MAGNETIC_FIELD` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -653,7 +653,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_angular_velocity_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_angular_velocity_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ANGULAR_VELOCITY` callback is
         triggered periodically. A value of 0 turns the callback off.
@@ -676,7 +676,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_temperature_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_temperature_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.TEMPERATURE` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -699,7 +699,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_orientation_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_orientation_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ORIENTATION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -722,7 +722,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_linear_acceleration_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_linear_acceleration_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.LINEAR_ACCELERATION` callback is
         triggered periodically. A value of 0 turns the callback off.
@@ -745,7 +745,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_gravity_vector_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_gravity_vector_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.GRAVITY_VECTOR` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -768,7 +768,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_quaternion_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_quaternion_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.QUATERNION` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -791,7 +791,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_all_data_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_all_data_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.ALL_DATA` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -814,8 +814,9 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_sensor_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_sensor_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         magnetometer_rate: MagnetometerRate | int = MagnetometerRate.MAGNETOMETER_RATE_20HZ,
         gyroscope_range: GyroscopeRange | int = GyroscopeRange.GYROSCOPE_RANGE_2000DPS,
         gyroscope_bandwidth: GyroscopeBandwidth | int = GyroscopeBandwidth.GYROSCOPE_BANDWIDTH_32HZ,
@@ -863,7 +864,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
 
     async def set_sensor_fusion_mode(
-        self, mode: SensorFusion | int = SensorFusion.ON, response_expected: bool = True
+        self, *, mode: SensorFusion | int = SensorFusion.ON, response_expected: bool = True
     ) -> None:
         """
         If the fusion mode is turned off, the functions :func:`get_acceleration`,
@@ -899,6 +900,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
 
     async def set_spitfp_baudrate_config(
         self,
+        *,
         enable_dynamic_baudrate: bool = True,
         minimum_dynamic_baudrate: int = 400000,
         response_expected: bool = True,
@@ -930,7 +932,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         enable_dynamic_baudrate, minimum_dynamic_baudrate = unpack_payload(payload, "! I")
         return GetSPITFPBaudrateConfig(enable_dynamic_baudrate, minimum_dynamic_baudrate)
 
-    async def get_send_timeout_count(self, communication_method: CommunicationMethod | int) -> int:
+    async def get_send_timeout_count(self, *, communication_method: CommunicationMethod | int) -> int:
         """
         Returns the timeout count for the different communication methods.
 
@@ -946,7 +948,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         return cast(int, unpack_payload(payload, "I"))
 
     async def set_spitfp_baudrate(
-        self, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
+        self, *, bricklet_port: Port | str, baudrate: int = 1400000, response_expected: bool = True
     ) -> None:
         """
         Sets the baudrate for a specific Bricklet port. If you want to increase the throughput of Bricklets you can
@@ -962,7 +964,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
             response_expected=response_expected,
         )
 
-    async def get_spitfp_baudrate(self, bricklet_port: Port | str) -> int:
+    async def get_spitfp_baudrate(self, *, bricklet_port: Port | str) -> int:
         """
         Returns the baudrate for a given Bricklet port, see :func:`set_spitfp_baudrate`.
         """
@@ -974,7 +976,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def get_spitfp_error_count(self, bricklet_port: Port | str) -> GetSPITFPErrorCount:
+    async def get_spitfp_error_count(self, *, bricklet_port: Port | str) -> GetSPITFPErrorCount:
         """
         Returns the error count for the communication between Brick and Bricklet. The errors counts are for errors that
         occur on the Brick side.
@@ -1017,7 +1019,7 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_protocol1_bricklet_name(self, port: Port | str) -> GetProtocol1BrickletName:
+    async def get_protocol1_bricklet_name(self, *, port: Port | str) -> GetProtocol1BrickletName:
         """
         Returns the firmware and protocol version and the name of the Bricklet for a given port.
         """

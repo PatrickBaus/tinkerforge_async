@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_analog_out_v3 import BrickletAnalogOutV3
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, chunk, read_events, request, run, summary
 
 DEVICE = BrickletAnalogOutV3
 FunctionID = BrickletAnalogOutV3.FunctionID
@@ -20,11 +20,11 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {"SET_OUTPUT_VOLTAGE": 1, "GET_OUTPUT_VO
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {}
 
 CALLS: list[Call] = [
-    Call("set_output_voltage", FunctionID.SET_OUTPUT_VOLTAGE, (Decimal("0.003"),), sent=("H", (3,))),
+    Call("set_output_voltage", FunctionID.SET_OUTPUT_VOLTAGE, {"voltage": Decimal("0.003")}, sent=("H", (3,))),
     Call(
         "set_output_voltage",
         FunctionID.SET_OUTPUT_VOLTAGE,
-        (Decimal("0.003"), False),
+        {"voltage": Decimal("0.003"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -32,8 +32,8 @@ CALLS: list[Call] = [
     Call("get_input_voltage", FunctionID.GET_INPUT_VOLTAGE, (), reply=("H", (3,)), result=Decimal("0.003")),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_output_voltage", (Decimal("12.001"),)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_output_voltage", {"voltage": Decimal("12.001")}),
 ]
 
 

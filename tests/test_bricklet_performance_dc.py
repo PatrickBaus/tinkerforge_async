@@ -15,7 +15,7 @@ from tinkerforge_async.devices import AdvancedCallbackConfiguration, SimpleCallb
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletPerformanceDC
 FunctionID = BrickletPerformanceDC.FunctionID
@@ -66,14 +66,25 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {
 }
 
 CALLS: list[Call] = [
-    Call("set_enabled", FunctionID.SET_ENABLED, (True,), sent=("!", (True,))),
-    Call("set_enabled", FunctionID.SET_ENABLED, (True, False), sent=("!", (True,)), response_expected=False),
+    Call("set_enabled", FunctionID.SET_ENABLED, {"enabled": True}, sent=("!", (True,))),
+    Call(
+        "set_enabled",
+        FunctionID.SET_ENABLED,
+        {"enabled": True, "response_expected": False},
+        sent=("!", (True,)),
+        response_expected=False,
+    ),
     Call("get_enabled", FunctionID.GET_ENABLED, (), reply=("!", (True,)), result=True),
-    Call("set_velocity", FunctionID.SET_VELOCITY, (Decimal("0.009155552842799157689138462477"),), sent=("h", (3,))),
     Call(
         "set_velocity",
         FunctionID.SET_VELOCITY,
-        (Decimal("0.009155552842799157689138462477"), False),
+        {"velocity": Decimal("0.009155552842799157689138462477")},
+        sent=("h", (3,)),
+    ),
+    Call(
+        "set_velocity",
+        FunctionID.SET_VELOCITY,
+        {"velocity": Decimal("0.009155552842799157689138462477"), "response_expected": False},
         sent=("h", (3,)),
         response_expected=False,
     ),
@@ -94,13 +105,20 @@ CALLS: list[Call] = [
     Call(
         "set_motion",
         FunctionID.SET_MOTION,
-        (Decimal("0.009155552842799157689138462477"), Decimal("0.009155552842799157689138462477")),
+        {
+            "acceleration": Decimal("0.009155552842799157689138462477"),
+            "deceleration": Decimal("0.009155552842799157689138462477"),
+        },
         sent=("H H", (3, 3)),
     ),
     Call(
         "set_motion",
         FunctionID.SET_MOTION,
-        (Decimal("0.009155552842799157689138462477"), Decimal("0.009155552842799157689138462477"), False),
+        {
+            "acceleration": Decimal("0.009155552842799157689138462477"),
+            "deceleration": Decimal("0.009155552842799157689138462477"),
+            "response_expected": False,
+        },
         sent=("H H", (3, 3)),
         response_expected=False,
     ),
@@ -113,20 +131,20 @@ CALLS: list[Call] = [
     ),
     Call("full_brake", FunctionID.FULL_BRAKE, ()),
     Call("full_brake", FunctionID.FULL_BRAKE, (False,), response_expected=False),
-    Call("set_drive_mode", FunctionID.SET_DRIVE_MODE, (DEVICE.DriveMode.DRIVE_COAST,), sent=("B", (1,))),
+    Call("set_drive_mode", FunctionID.SET_DRIVE_MODE, {"mode": DEVICE.DriveMode.DRIVE_COAST}, sent=("B", (1,))),
     Call(
         "set_drive_mode",
         FunctionID.SET_DRIVE_MODE,
-        (DEVICE.DriveMode.DRIVE_COAST, False),
+        {"mode": DEVICE.DriveMode.DRIVE_COAST, "response_expected": False},
         sent=("B", (1,)),
         response_expected=False,
     ),
     Call("get_drive_mode", FunctionID.GET_DRIVE_MODE, (), reply=("B", (1,)), result=DEVICE.DriveMode.DRIVE_COAST),
-    Call("set_pwm_frequency", FunctionID.SET_PWM_FREQUENCY, (Decimal("3"),), sent=("H", (3,))),
+    Call("set_pwm_frequency", FunctionID.SET_PWM_FREQUENCY, {"frequency": Decimal("3")}, sent=("H", (3,))),
     Call(
         "set_pwm_frequency",
         FunctionID.SET_PWM_FREQUENCY,
-        (Decimal("3"), False),
+        {"frequency": Decimal("3"), "response_expected": False},
         sent=("H", (3,)),
         response_expected=False,
     ),
@@ -138,11 +156,11 @@ CALLS: list[Call] = [
         reply=("H H h", (3, 4, 5)),
         result=GetPowerStatistics(Decimal("0.003"), Decimal("0.004"), Decimal("0.5")),
     ),
-    Call("set_thermal_shutdown", FunctionID.SET_THERMAL_SHUTDOWN, (Decimal("3"),), sent=("B", (3,))),
+    Call("set_thermal_shutdown", FunctionID.SET_THERMAL_SHUTDOWN, {"temperature": Decimal("3")}, sent=("B", (3,))),
     Call(
         "set_thermal_shutdown",
         FunctionID.SET_THERMAL_SHUTDOWN,
-        (Decimal("3"), False),
+        {"temperature": Decimal("3"), "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -150,20 +168,25 @@ CALLS: list[Call] = [
     Call(
         "set_gpio_configuration",
         FunctionID.SET_GPIO_CONFIGURATION,
-        (1, Decimal("0.003"), Decimal("0.009155552842799157689138462477")),
+        {"channel": 1, "debounce": Decimal("0.003"), "stop_deceleration": Decimal("0.009155552842799157689138462477")},
         sent=("B H H", (1, 3, 3)),
     ),
     Call(
         "set_gpio_configuration",
         FunctionID.SET_GPIO_CONFIGURATION,
-        (1, Decimal("0.003"), Decimal("0.009155552842799157689138462477"), False),
+        {
+            "channel": 1,
+            "debounce": Decimal("0.003"),
+            "stop_deceleration": Decimal("0.009155552842799157689138462477"),
+            "response_expected": False,
+        },
         sent=("B H H", (1, 3, 3)),
         response_expected=False,
     ),
     Call(
         "get_gpio_configuration",
         FunctionID.GET_GPIO_CONFIGURATION,
-        (1,),
+        {"channel": 1},
         sent=("B", (1,)),
         reply=("H H", (3, 4)),
         result=GetGPIOConfiguration(Decimal("0.003"), Decimal("0.01220740379039887691885128330")),
@@ -171,20 +194,20 @@ CALLS: list[Call] = [
     Call(
         "set_gpio_action",
         FunctionID.SET_GPIO_ACTION,
-        (1, DEVICE.GPIOAction.CALLBACK_FALLING_EDGE),
+        {"channel": 1, "action": DEVICE.GPIOAction.CALLBACK_FALLING_EDGE},
         sent=("B I", (1, 32)),
     ),
     Call(
         "set_gpio_action",
         FunctionID.SET_GPIO_ACTION,
-        (1, DEVICE.GPIOAction.CALLBACK_FALLING_EDGE, False),
+        {"channel": 1, "action": DEVICE.GPIOAction.CALLBACK_FALLING_EDGE, "response_expected": False},
         sent=("B I", (1, 32)),
         response_expected=False,
     ),
     Call(
         "get_gpio_action",
         FunctionID.GET_GPIO_ACTION,
-        (1,),
+        {"channel": 1},
         sent=("B", (1,)),
         reply=("I", (32,)),
         result=DEVICE.GPIOAction.CALLBACK_FALLING_EDGE,
@@ -197,12 +220,15 @@ CALLS: list[Call] = [
         result=tuple(i % 2 == 0 for i in range(2)),
     ),
     Call(
-        "set_error_led_config", FunctionID.SET_ERROR_LED_CONFIG, (DEVICE.ErrorLEDConfig.SHOW_ERROR,), sent=("B", (3,))
+        "set_error_led_config",
+        FunctionID.SET_ERROR_LED_CONFIG,
+        {"config": DEVICE.ErrorLEDConfig.SHOW_ERROR},
+        sent=("B", (3,)),
     ),
     Call(
         "set_error_led_config",
         FunctionID.SET_ERROR_LED_CONFIG,
-        (DEVICE.ErrorLEDConfig.SHOW_ERROR, False),
+        {"config": DEVICE.ErrorLEDConfig.SHOW_ERROR, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -214,12 +240,15 @@ CALLS: list[Call] = [
         result=DEVICE.ErrorLEDConfig.SHOW_ERROR,
     ),
     Call(
-        "set_cw_led_config", FunctionID.SET_CW_LED_CONFIG, (DEVICE.CWLEDConfig.SHOW_CW_AS_BACKWARD,), sent=("B", (4,))
+        "set_cw_led_config",
+        FunctionID.SET_CW_LED_CONFIG,
+        {"config": DEVICE.CWLEDConfig.SHOW_CW_AS_BACKWARD},
+        sent=("B", (4,)),
     ),
     Call(
         "set_cw_led_config",
         FunctionID.SET_CW_LED_CONFIG,
-        (DEVICE.CWLEDConfig.SHOW_CW_AS_BACKWARD, False),
+        {"config": DEVICE.CWLEDConfig.SHOW_CW_AS_BACKWARD, "response_expected": False},
         sent=("B", (4,)),
         response_expected=False,
     ),
@@ -233,13 +262,13 @@ CALLS: list[Call] = [
     Call(
         "set_ccw_led_config",
         FunctionID.SET_CCW_LED_CONFIG,
-        (DEVICE.CCWLEDConfig.SHOW_CCW_AS_BACKWARD,),
+        {"config": DEVICE.CCWLEDConfig.SHOW_CCW_AS_BACKWARD},
         sent=("B", (4,)),
     ),
     Call(
         "set_ccw_led_config",
         FunctionID.SET_CCW_LED_CONFIG,
-        (DEVICE.CCWLEDConfig.SHOW_CCW_AS_BACKWARD, False),
+        {"config": DEVICE.CCWLEDConfig.SHOW_CCW_AS_BACKWARD, "response_expected": False},
         sent=("B", (4,)),
         response_expected=False,
     ),
@@ -253,20 +282,20 @@ CALLS: list[Call] = [
     Call(
         "set_gpio_led_config",
         FunctionID.SET_GPIO_LED_CONFIG,
-        (1, DEVICE.GPIOLEDConfig.SHOW_GPIO_ACTIVE_LOW),
+        {"channel": 1, "config": DEVICE.GPIOLEDConfig.SHOW_GPIO_ACTIVE_LOW},
         sent=("B B", (1, 4)),
     ),
     Call(
         "set_gpio_led_config",
         FunctionID.SET_GPIO_LED_CONFIG,
-        (1, DEVICE.GPIOLEDConfig.SHOW_GPIO_ACTIVE_LOW, False),
+        {"channel": 1, "config": DEVICE.GPIOLEDConfig.SHOW_GPIO_ACTIVE_LOW, "response_expected": False},
         sent=("B B", (1, 4)),
         response_expected=False,
     ),
     Call(
         "get_gpio_led_config",
         FunctionID.GET_GPIO_LED_CONFIG,
-        (1,),
+        {"channel": 1},
         sent=("B", (1,)),
         reply=("B", (4,)),
         result=DEVICE.GPIOLEDConfig.SHOW_GPIO_ACTIVE_LOW,
@@ -274,13 +303,13 @@ CALLS: list[Call] = [
     Call(
         "set_emergency_shutdown_callback_configuration",
         FunctionID.SET_EMERGENCY_SHUTDOWN_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_emergency_shutdown_callback_configuration",
         FunctionID.SET_EMERGENCY_SHUTDOWN_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enabled": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -294,13 +323,13 @@ CALLS: list[Call] = [
     Call(
         "set_velocity_reached_callback_configuration",
         FunctionID.SET_VELOCITY_REACHED_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_velocity_reached_callback_configuration",
         FunctionID.SET_VELOCITY_REACHED_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enabled": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -314,13 +343,13 @@ CALLS: list[Call] = [
     Call(
         "set_current_velocity_callback_configuration",
         FunctionID.SET_CURRENT_VELOCITY_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True),
+        {"period": Decimal("0.003"), "value_has_to_change": True},
         sent=("I !", (3, True)),
     ),
     Call(
         "set_current_velocity_callback_configuration",
         FunctionID.SET_CURRENT_VELOCITY_CALLBACK_CONFIGURATION,
-        (Decimal("0.003"), True, False),
+        {"period": Decimal("0.003"), "value_has_to_change": True, "response_expected": False},
         sent=("I !", (3, True)),
         response_expected=False,
     ),
@@ -334,56 +363,77 @@ CALLS: list[Call] = [
     Call(
         "get_value",
         FunctionID.GET_CURRENT_VELOCITY,
-        (2,),
+        {"sid": 2},
         reply=("h", (3,)),
         result=Decimal("0.009155552842799157689138462477"),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_CURRENT_VELOCITY_CALLBACK_CONFIGURATION,
-        (2, 1, True),
+        {"sid": 2, "period": 1, "value_has_to_change": True},
         sent=("I !", (1000, True)),
     ),
     Call(
         "get_callback_configuration",
         FunctionID.GET_CURRENT_VELOCITY_CALLBACK_CONFIGURATION,
-        (2,),
+        {"sid": 2},
         reply=("I !", (1000, True)),
         result=AdvancedCallbackConfiguration(Decimal(1), True, None, None, None),
     ),
     Call(
         "get_value",
         FunctionID.GET_GPIO_STATE,
-        (3,),
+        {"sid": 3},
         reply=("2!", ([i % 2 == 0 for i in range(2)],)),
         result=tuple(i % 2 == 0 for i in range(2)),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_velocity", (Decimal("100.0030518509475997192297128"),)),
-    ("set_motion", (Decimal("200.0061037018951994384594256"), Decimal("0.009155552842799157689138462477"))),
-    ("set_motion", (Decimal("0.009155552842799157689138462477"), Decimal("200.0061037018951994384594256"))),
-    ("set_drive_mode", (12345,)),
-    ("set_pwm_frequency", (Decimal("20001"),)),
-    ("set_thermal_shutdown", (Decimal("256"),)),
-    ("set_gpio_configuration", (2, Decimal("0.003"), Decimal("0.009155552842799157689138462477"))),
-    ("set_gpio_configuration", (1, Decimal("65.536"), Decimal("0.009155552842799157689138462477"))),
-    ("set_gpio_configuration", (1, Decimal("0.003"), Decimal("200.0061037018951994384594256"))),
-    ("get_gpio_configuration", (2,)),
-    ("set_gpio_action", (2, DEVICE.GPIOAction.CALLBACK_FALLING_EDGE)),
-    ("set_gpio_action", (1, 12345)),
-    ("get_gpio_action", (2,)),
-    ("set_error_led_config", (12345,)),
-    ("set_cw_led_config", (12345,)),
-    ("set_ccw_led_config", (12345,)),
-    ("set_gpio_led_config", (2, DEVICE.GPIOLEDConfig.SHOW_GPIO_ACTIVE_LOW)),
-    ("set_gpio_led_config", (1, 12345)),
-    ("get_gpio_led_config", (2,)),
-    ("set_current_velocity_callback_configuration", (Decimal("4294967.296"), True)),
-    ("get_value", (4,)),
-    ("set_callback_configuration", (4,)),
-    ("get_callback_configuration", (4,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_velocity", {"velocity": Decimal("100.0030518509475997192297128")}),
+    (
+        "set_motion",
+        {
+            "acceleration": Decimal("200.0061037018951994384594256"),
+            "deceleration": Decimal("0.009155552842799157689138462477"),
+        },
+    ),
+    (
+        "set_motion",
+        {
+            "acceleration": Decimal("0.009155552842799157689138462477"),
+            "deceleration": Decimal("200.0061037018951994384594256"),
+        },
+    ),
+    ("set_drive_mode", {"mode": 12345}),
+    ("set_pwm_frequency", {"frequency": Decimal("20001")}),
+    ("set_thermal_shutdown", {"temperature": Decimal("256")}),
+    (
+        "set_gpio_configuration",
+        {"channel": 2, "debounce": Decimal("0.003"), "stop_deceleration": Decimal("0.009155552842799157689138462477")},
+    ),
+    (
+        "set_gpio_configuration",
+        {"channel": 1, "debounce": Decimal("65.536"), "stop_deceleration": Decimal("0.009155552842799157689138462477")},
+    ),
+    (
+        "set_gpio_configuration",
+        {"channel": 1, "debounce": Decimal("0.003"), "stop_deceleration": Decimal("200.0061037018951994384594256")},
+    ),
+    ("get_gpio_configuration", {"channel": 2}),
+    ("set_gpio_action", {"channel": 2, "action": DEVICE.GPIOAction.CALLBACK_FALLING_EDGE}),
+    ("set_gpio_action", {"channel": 1, "action": 12345}),
+    ("get_gpio_action", {"channel": 2}),
+    ("set_error_led_config", {"config": 12345}),
+    ("set_cw_led_config", {"config": 12345}),
+    ("set_ccw_led_config", {"config": 12345}),
+    ("set_gpio_led_config", {"channel": 2, "config": DEVICE.GPIOLEDConfig.SHOW_GPIO_ACTIVE_LOW}),
+    ("set_gpio_led_config", {"channel": 1, "config": 12345}),
+    ("get_gpio_led_config", {"channel": 2}),
+    ("set_current_velocity_callback_configuration", {"period": Decimal("4294967.296"), "value_has_to_change": True}),
+    ("get_value", {"sid": 4}),
+    ("set_callback_configuration", {"sid": 4}),
+    ("get_callback_configuration", {"sid": 4}),
 ]
 
 

@@ -95,12 +95,13 @@ class BrickletIsolator(BrickletWithMCU):
 
         self.api_version = (2, 0, 1)
 
-    async def get_value(self, sid: int) -> GetStatistics:
-        return cast(GetStatistics, await self._get_value(sid))
+    async def get_value(self, *, sid: int) -> GetStatistics:
+        return cast(GetStatistics, await self._get_value(sid=sid))
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -112,12 +113,18 @@ class BrickletIsolator(BrickletWithMCU):
         # The statistics have no thresholds. option, minimum and maximum are ignored like by the other devices
         # without thresholds. They are part of the signature of Device.set_callback_configuration().
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> SimpleCallbackConfiguration:
-        return cast(SimpleCallbackConfiguration, await self._get_callback_configuration(sid))
+    async def get_callback_configuration(self, *, sid: int) -> SimpleCallbackConfiguration:
+        return cast(SimpleCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_statistics(self) -> GetStatistics:
         """
@@ -142,6 +149,7 @@ class BrickletIsolator(BrickletWithMCU):
 
     async def set_spitfp_baudrate_config(
         self,
+        *,
         enable_dynamic_baudrate: bool = True,
         minimum_dynamic_baudrate: int = 400000,
         response_expected: bool = True,
@@ -185,7 +193,7 @@ class BrickletIsolator(BrickletWithMCU):
         )
         return GetSPITFPBaudrateConfig(*unpack_payload(payload, "! I"))
 
-    async def set_spitfp_baudrate(self, baudrate: int = 1400000, response_expected: bool = True) -> None:
+    async def set_spitfp_baudrate(self, *, baudrate: int = 1400000, response_expected: bool = True) -> None:
         """
         Sets the baudrate for the communication between Isolator Bricklet
         and the connected Bricklet. The baudrate for communication between
@@ -245,6 +253,7 @@ class BrickletIsolator(BrickletWithMCU):
 
     async def set_statistics_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         response_expected: bool = True,

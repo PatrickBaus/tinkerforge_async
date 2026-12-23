@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_piezo_speaker_v2 import BrickletPiezoSpeakerV2, 
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletPiezoSpeakerV2
 FunctionID = BrickletPiezoSpeakerV2.FunctionID
@@ -30,13 +30,13 @@ CALLS: list[Call] = [
     Call(
         "set_beep",
         FunctionID.SET_BEEP,
-        (Decimal("50"), 3, DEVICE.BeepDuration.INFINITE),
+        {"frequency": Decimal("50"), "volume": 3, "duration": DEVICE.BeepDuration.INFINITE},
         sent=("H B I", (50, 3, 4294967295)),
     ),
     Call(
         "set_beep",
         FunctionID.SET_BEEP,
-        (Decimal("50"), 3, DEVICE.BeepDuration.INFINITE, False),
+        {"frequency": Decimal("50"), "volume": 3, "duration": DEVICE.BeepDuration.INFINITE, "response_expected": False},
         sent=("H B I", (50, 3, 4294967295)),
         response_expected=False,
     ),
@@ -50,13 +50,28 @@ CALLS: list[Call] = [
     Call(
         "set_alarm",
         FunctionID.SET_ALARM,
-        (Decimal("50"), Decimal("51"), Decimal("3"), Decimal("0.003"), 3, DEVICE.AlarmDuration.INFINITE),
+        {
+            "start_frequency": Decimal("50"),
+            "end_frequency": Decimal("51"),
+            "step_size": Decimal("3"),
+            "step_delay": Decimal("0.003"),
+            "volume": 3,
+            "duration": DEVICE.AlarmDuration.INFINITE,
+        },
         sent=("H H H H B I", (50, 51, 3, 3, 3, 4294967295)),
     ),
     Call(
         "set_alarm",
         FunctionID.SET_ALARM,
-        (Decimal("50"), Decimal("51"), Decimal("3"), Decimal("0.003"), 3, DEVICE.AlarmDuration.INFINITE, False),
+        {
+            "start_frequency": Decimal("50"),
+            "end_frequency": Decimal("51"),
+            "step_size": Decimal("3"),
+            "step_delay": Decimal("0.003"),
+            "volume": 3,
+            "duration": DEVICE.AlarmDuration.INFINITE,
+            "response_expected": False,
+        },
         sent=("H H H H B I", (50, 51, 3, 3, 3, 4294967295)),
         response_expected=False,
     ),
@@ -88,16 +103,76 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_beep", (Decimal("15001"), 3, DEVICE.BeepDuration.INFINITE)),
-    ("set_beep", (Decimal("50"), 11, DEVICE.BeepDuration.INFINITE)),
-    ("set_beep", (Decimal("50"), 3, 12345)),
-    ("set_alarm", (Decimal("15000"), Decimal("51"), Decimal("3"), Decimal("0.003"), 3, DEVICE.AlarmDuration.INFINITE)),
-    ("set_alarm", (Decimal("50"), Decimal("15001"), Decimal("3"), Decimal("0.003"), 3, DEVICE.AlarmDuration.INFINITE)),
-    ("set_alarm", (Decimal("50"), Decimal("51"), Decimal("14951"), Decimal("0.003"), 3, DEVICE.AlarmDuration.INFINITE)),
-    ("set_alarm", (Decimal("50"), Decimal("51"), Decimal("3"), Decimal("65.536"), 3, DEVICE.AlarmDuration.INFINITE)),
-    ("set_alarm", (Decimal("50"), Decimal("51"), Decimal("3"), Decimal("0.003"), 11, DEVICE.AlarmDuration.INFINITE)),
-    ("set_alarm", (Decimal("50"), Decimal("51"), Decimal("3"), Decimal("0.003"), 3, 12345)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_beep", {"frequency": Decimal("15001"), "volume": 3, "duration": DEVICE.BeepDuration.INFINITE}),
+    ("set_beep", {"frequency": Decimal("50"), "volume": 11, "duration": DEVICE.BeepDuration.INFINITE}),
+    ("set_beep", {"frequency": Decimal("50"), "volume": 3, "duration": 12345}),
+    (
+        "set_alarm",
+        {
+            "start_frequency": Decimal("15000"),
+            "end_frequency": Decimal("51"),
+            "step_size": Decimal("3"),
+            "step_delay": Decimal("0.003"),
+            "volume": 3,
+            "duration": DEVICE.AlarmDuration.INFINITE,
+        },
+    ),
+    (
+        "set_alarm",
+        {
+            "start_frequency": Decimal("50"),
+            "end_frequency": Decimal("15001"),
+            "step_size": Decimal("3"),
+            "step_delay": Decimal("0.003"),
+            "volume": 3,
+            "duration": DEVICE.AlarmDuration.INFINITE,
+        },
+    ),
+    (
+        "set_alarm",
+        {
+            "start_frequency": Decimal("50"),
+            "end_frequency": Decimal("51"),
+            "step_size": Decimal("14951"),
+            "step_delay": Decimal("0.003"),
+            "volume": 3,
+            "duration": DEVICE.AlarmDuration.INFINITE,
+        },
+    ),
+    (
+        "set_alarm",
+        {
+            "start_frequency": Decimal("50"),
+            "end_frequency": Decimal("51"),
+            "step_size": Decimal("3"),
+            "step_delay": Decimal("65.536"),
+            "volume": 3,
+            "duration": DEVICE.AlarmDuration.INFINITE,
+        },
+    ),
+    (
+        "set_alarm",
+        {
+            "start_frequency": Decimal("50"),
+            "end_frequency": Decimal("51"),
+            "step_size": Decimal("3"),
+            "step_delay": Decimal("0.003"),
+            "volume": 11,
+            "duration": DEVICE.AlarmDuration.INFINITE,
+        },
+    ),
+    (
+        "set_alarm",
+        {
+            "start_frequency": Decimal("50"),
+            "end_frequency": Decimal("51"),
+            "step_size": Decimal("3"),
+            "step_delay": Decimal("0.003"),
+            "volume": 3,
+            "duration": 12345,
+        },
+    ),
     ("update_volume", (11,)),
     ("update_frequency", (Decimal("15001"),)),
 ]

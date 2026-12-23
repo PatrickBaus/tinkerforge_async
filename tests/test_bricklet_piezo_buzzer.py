@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_piezo_buzzer import BrickletPiezoBuzzer
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletPiezoBuzzer
 FunctionID = BrickletPiezoBuzzer.FunctionID
@@ -26,7 +26,7 @@ CALLS: list[Call] = [
     Call("morse_code", FunctionID.MORSE_CODE, ("abc", False), sent=("60s", (b"abc",)), response_expected=False),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("beep", (Decimal("4294967.296"),)),
     ("morse_code", ("aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",)),
 ]

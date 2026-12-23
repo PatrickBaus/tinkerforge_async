@@ -104,7 +104,7 @@ class BrickletDistanceUS(Device):  # pylint: disable=too-many-public-methods,too
         )
         return cast(int, unpack_payload(payload, "H"))
 
-    async def set_distance_callback_period(self, period: Duration = 0, response_expected: bool = True) -> None:
+    async def set_distance_callback_period(self, *, period: Duration = 0, response_expected: bool = True) -> None:
         """
         Sets the period with which the :attr:`CallbackID.DISTANCE` callback is triggered
         periodically. A value of 0 turns the callback off.
@@ -131,7 +131,7 @@ class BrickletDistanceUS(Device):  # pylint: disable=too-many-public-methods,too
         return ms_to_seconds(unpack_payload(payload, "I"))
 
     async def set_distance_callback_threshold(
-        self, option: Threshold | str, minimum: int, maximum: int, response_expected: bool = True
+        self, *, option: Threshold | str, minimum: int, maximum: int, response_expected: bool = True
     ) -> None:
         """
         Sets the thresholds for the :attr:`CallbackID.DISTANCE_REACHED` callback.
@@ -169,7 +169,7 @@ class BrickletDistanceUS(Device):  # pylint: disable=too-many-public-methods,too
         option, minimum, maximum = unpack_payload(payload, "c H H")
         return BasicCallbackConfiguration(Threshold(option), Decimal(minimum), Decimal(maximum))
 
-    async def set_debounce_period(self, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(self, *, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
         """
         Sets the period with which the threshold callbacks
 
@@ -203,7 +203,7 @@ class BrickletDistanceUS(Device):  # pylint: disable=too-many-public-methods,too
         )
         return ms_to_seconds(unpack_payload(payload, "I"))
 
-    async def set_moving_average(self, average: int = 20, response_expected: bool = True) -> None:
+    async def set_moving_average(self, *, average: int = 20, response_expected: bool = True) -> None:
         """
         Sets the length of a `moving averaging <https://en.wikipedia.org/wiki/Moving_average>`__
         for the distance value.

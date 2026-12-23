@@ -157,15 +157,16 @@ class BrickletColorV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
 
         self.api_version = (2, 0, 0)
 
-    async def get_value(self, sid: int) -> Any:
+    async def get_value(self, *, sid: int) -> Any:
         """
         Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
         """
-        return await self._get_value(sid)
+        return await self._get_value(sid=sid)
 
     @override
-    async def set_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         sid: int,
         period: Duration = 0,
         value_has_to_change: bool = False,
@@ -179,15 +180,21 @@ class BrickletColorV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         channels without thresholds.
         """
         await self._set_callback_configuration(
-            sid, period, value_has_to_change, option, minimum, maximum, response_expected
+            sid=sid,
+            period=period,
+            value_has_to_change=value_has_to_change,
+            option=option,
+            minimum=minimum,
+            maximum=maximum,
+            response_expected=response_expected,
         )
 
     @override
-    async def get_callback_configuration(self, sid: int) -> AdvancedCallbackConfiguration:
+    async def get_callback_configuration(self, *, sid: int) -> AdvancedCallbackConfiguration:
         """
         Returns the callback configuration of the channel with the secondary id `sid`.
         """
-        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid))
+        return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
     async def get_color(self) -> GetColor:
         """
@@ -214,7 +221,7 @@ class BrickletColorV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         return GetColor(r, g, b, c)
 
     async def set_color_callback_configuration(
-        self, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
+        self, *, period: Duration = 0, value_has_to_change: bool = False, response_expected: bool = True
     ) -> None:
         """
         The period is the period with which the :attr:`CallbackID.COLOR`
@@ -264,8 +271,9 @@ class BrickletColorV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         )
         return cast(int, unpack_payload(payload, "I"))
 
-    async def set_illuminance_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_illuminance_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -345,8 +353,9 @@ class BrickletColorV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         )
         return KELVIN.to_si(unpack_payload(payload, "H"))
 
-    async def set_color_temperature_callback_configuration(  # pylint: disable=too-many-arguments,too-many-positional-arguments
+    async def set_color_temperature_callback_configuration(  # pylint: disable=too-many-arguments
         self,
+        *,
         period: Duration = 0,
         value_has_to_change: bool = False,
         option: Threshold | str = Threshold.OFF,
@@ -415,7 +424,7 @@ class BrickletColorV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
             ms_to_seconds(period), value_has_to_change, Threshold(option), KELVIN.to_si(minimum), KELVIN.to_si(maximum)
         )
 
-    async def set_light(self, enable: bool = False, response_expected: bool = True) -> None:
+    async def set_light(self, *, enable: bool = False, response_expected: bool = True) -> None:
         """
         Turns the white LED on the Bricklet on/off.
         """
@@ -437,6 +446,7 @@ class BrickletColorV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
 
     async def set_configuration(
         self,
+        *,
         gain: Gain | int = Gain.GAIN_60X,
         integration_time: IntegrationTime | int = IntegrationTime.INTEGRATION_TIME_154MS,
         response_expected: bool = True,

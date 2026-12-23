@@ -6,7 +6,7 @@ from typing import Any, Protocol, cast
 from tinkerforge_async.device_factory import DeviceClass, device_factory
 from tinkerforge_async.devices import Channel
 
-from .fake_connection import Call, FakeConnection, check, check_rejected
+from .fake_connection import Arguments, Call, FakeConnection, check, check_rejected
 
 # Addresses for the tests of the network settings
 IP = (192, 168, 1, 2)
@@ -50,8 +50,8 @@ class DeviceTests:
         check(device, connection, call)
 
     def test_invalid_arguments_are_rejected(
-        self, device: Any, connection: FakeConnection, rejected: tuple[str, tuple[Any, ...]]
+        self, device: Any, connection: FakeConnection, rejected: tuple[str, Arguments]
     ) -> None:
         """Invalid arguments raise a ValueError, and nothing is sent to the device."""
         method, arguments = rejected
-        check_rejected(device, connection, method, *arguments)
+        check_rejected(device, connection, method, arguments)

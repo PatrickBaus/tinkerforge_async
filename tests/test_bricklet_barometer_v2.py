@@ -25,11 +25,11 @@ LowPassFilter = BrickletBarometerV2.LowPassFilter
 CALLS = [
     # The air pressure is transferred in 1/1000 hPa, the altitude in mm, and the temperature in 1/100 °C
     Call("get_air_pressure", FunctionID.GET_AIR_PRESSURE, reply=("i", (1013250,)), result=Decimal(101325)),
-    Call("get_value", FunctionID.GET_AIR_PRESSURE, (0,), reply=("i", (1,)), result=Decimal("0.1")),
+    Call("get_value", FunctionID.GET_AIR_PRESSURE, {"sid": 0}, reply=("i", (1,)), result=Decimal("0.1")),
     Call("get_altitude", FunctionID.GET_ALTITUDE, reply=("i", (-12345,)), result=Decimal("-12.345")),
-    Call("get_value", FunctionID.GET_ALTITUDE, (1,), reply=("i", (1000,)), result=Decimal(1)),
+    Call("get_value", FunctionID.GET_ALTITUDE, {"sid": 1}, reply=("i", (1000,)), result=Decimal(1)),
     Call("get_temperature", FunctionID.GET_TEMPERATURE, reply=("i", (2500,)), result=Decimal("298.15")),
-    Call("get_value", FunctionID.GET_TEMPERATURE, (2,), reply=("i", (-4000,)), result=Decimal("233.15")),
+    Call("get_value", FunctionID.GET_TEMPERATURE, {"sid": 2}, reply=("i", (-4000,)), result=Decimal("233.15")),
     Call(
         "set_air_pressure_callback_configuration",
         FunctionID.SET_AIR_PRESSURE_CALLBACK_CONFIGURATION,
@@ -38,14 +38,21 @@ CALLS = [
     Call(
         "set_air_pressure_callback_configuration",
         FunctionID.SET_AIR_PRESSURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.5"), True, "o", 90000, Decimal("101325.5"), False),
+        {
+            "period": Decimal("0.5"),
+            "value_has_to_change": True,
+            "option": "o",
+            "minimum": 90000,
+            "maximum": Decimal("101325.5"),
+            "response_expected": False,
+        },
         sent=("I ! c i i", (500, True, b"o", 900000, 1013255)),
         response_expected=False,
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_AIR_PRESSURE_CALLBACK_CONFIGURATION,
-        (0, 1, False, Threshold.LESS_THAN, 1000),
+        {"sid": 0, "period": 1, "value_has_to_change": False, "option": Threshold.LESS_THAN, "minimum": 1000},
         sent=("I ! c i i", (1000, False, b"<", 10000, 0)),
     ),
     Call(
@@ -59,7 +66,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_AIR_PRESSURE_CALLBACK_CONFIGURATION,
-        (0,),
+        {"sid": 0},
         reply=("I ! c i i", (0, False, "x", 0, 0)),
         result=AdvancedCallbackConfiguration(Decimal(0), False, Threshold.OFF, Decimal(0), Decimal(0)),
     ),
@@ -71,13 +78,19 @@ CALLS = [
     Call(
         "set_altitude_callback_configuration",
         FunctionID.SET_ALTITUDE_CALLBACK_CONFIGURATION,
-        (Decimal("0.5"), True, "i", Decimal("-10.5"), 8848),
+        {
+            "period": Decimal("0.5"),
+            "value_has_to_change": True,
+            "option": "i",
+            "minimum": Decimal("-10.5"),
+            "maximum": 8848,
+        },
         sent=("I ! c i i", (500, True, b"i", -10500, 8848000)),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_ALTITUDE_CALLBACK_CONFIGURATION,
-        (1, 1, False, Threshold.GREATER_THAN, 1),
+        {"sid": 1, "period": 1, "value_has_to_change": False, "option": Threshold.GREATER_THAN, "minimum": 1},
         sent=("I ! c i i", (1000, False, b">", 1000, 0)),
     ),
     Call(
@@ -89,7 +102,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_ALTITUDE_CALLBACK_CONFIGURATION,
-        (1,),
+        {"sid": 1},
         reply=("I ! c i i", (0, False, "x", 0, 0)),
         result=AdvancedCallbackConfiguration(Decimal(0), False, Threshold.OFF, Decimal(0), Decimal(0)),
     ),
@@ -102,13 +115,25 @@ CALLS = [
     Call(
         "set_temperature_callback_configuration",
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (Decimal("0.25"), True, "i", Decimal("274.15"), 275.15),
+        {
+            "period": Decimal("0.25"),
+            "value_has_to_change": True,
+            "option": "i",
+            "minimum": Decimal("274.15"),
+            "maximum": 275.15,
+        },
         sent=("I ! c i i", (250, True, b"i", 100, 200)),
     ),
     Call(
         "set_callback_configuration",
         FunctionID.SET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (2, 1, False, Threshold.GREATER_THAN, Decimal("283.15")),
+        {
+            "sid": 2,
+            "period": 1,
+            "value_has_to_change": False,
+            "option": Threshold.GREATER_THAN,
+            "minimum": Decimal("283.15"),
+        },
         sent=("I ! c i i", (1000, False, b">", 1000, 0)),
     ),
     Call(
@@ -122,7 +147,7 @@ CALLS = [
     Call(
         "get_callback_configuration",
         FunctionID.GET_TEMPERATURE_CALLBACK_CONFIGURATION,
-        (2,),
+        {"sid": 2},
         reply=("I ! c i i", (0, False, "x", 0, 0)),
         result=AdvancedCallbackConfiguration(Decimal(0), False, Threshold.OFF, Decimal("273.15"), Decimal("273.15")),
     ),
@@ -130,7 +155,7 @@ CALLS = [
     Call(
         "set_moving_average_configuration",
         FunctionID.SET_MOVING_AVERAGE_CONFIGURATION,
-        (1, 1000),
+        {"moving_average_length_air_pressure": 1, "moving_average_length_temperature": 1000},
         sent=("H H", (1, 1000)),
     ),
     Call(
@@ -141,11 +166,11 @@ CALLS = [
     ),
     # The default is the mean air pressure at sea level
     Call("set_reference_air_pressure", FunctionID.SET_REFERENCE_AIR_PRESSURE, sent=("i", (1013250,))),
-    Call("set_reference_air_pressure", FunctionID.SET_REFERENCE_AIR_PRESSURE, (0,), sent=("i", (0,))),
+    Call("set_reference_air_pressure", FunctionID.SET_REFERENCE_AIR_PRESSURE, {"air_pressure": 0}, sent=("i", (0,))),
     Call(
         "set_reference_air_pressure",
         FunctionID.SET_REFERENCE_AIR_PRESSURE,
-        (Decimal("99000.1"),),
+        {"air_pressure": Decimal("99000.1")},
         sent=("i", (990001,)),
     ),
     Call(
@@ -157,7 +182,7 @@ CALLS = [
     Call(
         "set_calibration",
         FunctionID.SET_CALIBRATION,
-        (Decimal("101325.1"), 101300),
+        {"measured_air_pressure": Decimal("101325.1"), "actual_air_pressure": 101300},
         sent=("i i", (1013251, 1013000)),
     ),
     Call(
@@ -170,10 +195,15 @@ CALLS = [
     Call(
         "set_sensor_configuration",
         FunctionID.SET_SENSOR_CONFIGURATION,
-        (DataRate.OFF, LowPassFilter.FILTER_20TH),
+        {"data_rate": DataRate.OFF, "air_pressure_low_pass_filter": LowPassFilter.FILTER_20TH},
         sent=("B B", (0, 2)),
     ),
-    Call("set_sensor_configuration", FunctionID.SET_SENSOR_CONFIGURATION, (5, 0), sent=("B B", (5, 0))),
+    Call(
+        "set_sensor_configuration",
+        FunctionID.SET_SENSOR_CONFIGURATION,
+        {"data_rate": 5, "air_pressure_low_pass_filter": 0},
+        sent=("B B", (5, 0)),
+    ),
     Call(
         "get_sensor_configuration",
         FunctionID.GET_SENSOR_CONFIGURATION,
@@ -183,22 +213,34 @@ CALLS = [
 ]
 
 REJECTED = [
-    ("set_air_pressure_callback_configuration", (-1,)),
-    ("set_air_pressure_callback_configuration", (1, False, "?")),
-    ("set_air_pressure_callback_configuration", (1, False, "x", -1)),
-    ("set_air_pressure_callback_configuration", (1, False, "x", 0, -1)),
-    ("set_altitude_callback_configuration", (-1,)),
-    ("set_altitude_callback_configuration", (1, False, "?")),
-    ("set_temperature_callback_configuration", (-1,)),
-    ("set_temperature_callback_configuration", (1, False, "?")),
-    ("set_moving_average_configuration", (0, 1)),
-    ("set_moving_average_configuration", (1, 0)),
-    ("set_sensor_configuration", (6, 0)),
-    ("set_sensor_configuration", (0, 3)),
+    ("set_air_pressure_callback_configuration", {"period": -1}),
+    ("set_air_pressure_callback_configuration", {"period": 1, "value_has_to_change": False, "option": "?"}),
+    (
+        "set_air_pressure_callback_configuration",
+        {"period": 1, "value_has_to_change": False, "option": "x", "minimum": -1},
+    ),
+    (
+        "set_air_pressure_callback_configuration",
+        {"period": 1, "value_has_to_change": False, "option": "x", "minimum": 0, "maximum": -1},
+    ),
+    ("set_altitude_callback_configuration", {"period": -1}),
+    ("set_altitude_callback_configuration", {"period": 1, "value_has_to_change": False, "option": "?"}),
+    ("set_temperature_callback_configuration", {"period": -1}),
+    ("set_temperature_callback_configuration", {"period": 1, "value_has_to_change": False, "option": "?"}),
+    (
+        "set_moving_average_configuration",
+        {"moving_average_length_air_pressure": 0, "moving_average_length_temperature": 1},
+    ),
+    (
+        "set_moving_average_configuration",
+        {"moving_average_length_air_pressure": 1, "moving_average_length_temperature": 0},
+    ),
+    ("set_sensor_configuration", {"data_rate": 6, "air_pressure_low_pass_filter": 0}),
+    ("set_sensor_configuration", {"data_rate": 0, "air_pressure_low_pass_filter": 3}),
     # There are the sids 0 to 2
-    ("get_value", (3,)),
-    ("set_callback_configuration", (3,)),
-    ("get_callback_configuration", (3,)),
+    ("get_value", {"sid": 3}),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 

@@ -16,7 +16,7 @@ from tinkerforge_async.bricklet_io4 import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletIO4
 FunctionID = BrickletIO4.FunctionID
@@ -42,100 +42,134 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {"INTERRUPT": 9, "MONOFLOP_DONE": 12}
 
 CALLS: list[Call] = [
-    Call("set_value", FunctionID.SET_VALUE, (3,), sent=("B", (3,))),
-    Call("set_value", FunctionID.SET_VALUE, (3, False), sent=("B", (3,)), response_expected=False),
+    Call("set_value", FunctionID.SET_VALUE, {"value_mask": 3}, sent=("B", (3,))),
+    Call(
+        "set_value",
+        FunctionID.SET_VALUE,
+        {"value_mask": 3, "response_expected": False},
+        sent=("B", (3,)),
+        response_expected=False,
+    ),
     Call("get_value", FunctionID.GET_VALUE, (), reply=("B", (3,)), result=3),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (3, DEVICE.Direction.OUT, True),
+        {"selection_mask": 3, "direction": DEVICE.Direction.OUT, "value": True},
         sent=("B c !", (3, "o", True)),
     ),
     Call(
         "set_configuration",
         FunctionID.SET_CONFIGURATION,
-        (3, DEVICE.Direction.OUT, True, False),
+        {"selection_mask": 3, "direction": DEVICE.Direction.OUT, "value": True, "response_expected": False},
         sent=("B c !", (3, "o", True)),
         response_expected=False,
     ),
     Call("get_configuration", FunctionID.GET_CONFIGURATION, (), reply=("B B", (3, 4)), result=GetConfiguration(3, 4)),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, (Decimal("0.003"),), sent=("I", (3,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        (Decimal("0.003"), False),
+        {"debounce": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, (), reply=("I", (3,)), result=Decimal("0.003")),
-    Call("set_interrupt", FunctionID.SET_INTERRUPT, (3,), sent=("B", (3,))),
-    Call("set_interrupt", FunctionID.SET_INTERRUPT, (3, False), sent=("B", (3,)), response_expected=False),
+    Call("set_interrupt", FunctionID.SET_INTERRUPT, {"interrupt_mask": 3}, sent=("B", (3,))),
+    Call(
+        "set_interrupt",
+        FunctionID.SET_INTERRUPT,
+        {"interrupt_mask": 3, "response_expected": False},
+        sent=("B", (3,)),
+        response_expected=False,
+    ),
     Call("get_interrupt", FunctionID.GET_INTERRUPT, (), reply=("B", (3,)), result=3),
-    Call("set_monoflop", FunctionID.SET_MONOFLOP, (3, 3, Decimal("0.003")), sent=("B B I", (3, 3, 3))),
     Call(
         "set_monoflop",
         FunctionID.SET_MONOFLOP,
-        (3, 3, Decimal("0.003"), False),
+        {"selection_mask": 3, "value_mask": 3, "time": Decimal("0.003")},
+        sent=("B B I", (3, 3, 3)),
+    ),
+    Call(
+        "set_monoflop",
+        FunctionID.SET_MONOFLOP,
+        {"selection_mask": 3, "value_mask": 3, "time": Decimal("0.003"), "response_expected": False},
         sent=("B B I", (3, 3, 3)),
         response_expected=False,
     ),
     Call(
         "get_monoflop",
         FunctionID.GET_MONOFLOP,
-        (3,),
+        {"pin": 3},
         sent=("B", (3,)),
         reply=("B I I", (1, 4, 5)),
         result=GetMonoflop(1, Decimal("0.004"), Decimal("0.005")),
     ),
-    Call("set_selected_values", FunctionID.SET_SELECTED_VALUES, (3, 3), sent=("B B", (3, 3))),
     Call(
         "set_selected_values",
         FunctionID.SET_SELECTED_VALUES,
-        (3, 3, False),
+        {"selection_mask": 3, "value_mask": 3},
+        sent=("B B", (3, 3)),
+    ),
+    Call(
+        "set_selected_values",
+        FunctionID.SET_SELECTED_VALUES,
+        {"selection_mask": 3, "value_mask": 3, "response_expected": False},
         sent=("B B", (3, 3)),
         response_expected=False,
     ),
-    Call("get_edge_count", FunctionID.GET_EDGE_COUNT, (3, True), sent=("B !", (3, True)), reply=("I", (3,)), result=3),
+    Call(
+        "get_edge_count",
+        FunctionID.GET_EDGE_COUNT,
+        {"pin": 3, "reset_counter": True},
+        sent=("B !", (3, True)),
+        reply=("I", (3,)),
+        result=3,
+    ),
     Call(
         "set_edge_count_config",
         FunctionID.SET_EDGE_COUNT_CONFIG,
-        (3, DEVICE.EdgeType.BOTH, Decimal("0.003")),
+        {"selection_mask": 3, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003")},
         sent=("B B B", (3, 2, 3)),
     ),
     Call(
         "set_edge_count_config",
         FunctionID.SET_EDGE_COUNT_CONFIG,
-        (3, DEVICE.EdgeType.BOTH, Decimal("0.003"), False),
+        {
+            "selection_mask": 3,
+            "edge_type": DEVICE.EdgeType.BOTH,
+            "debounce": Decimal("0.003"),
+            "response_expected": False,
+        },
         sent=("B B B", (3, 2, 3)),
         response_expected=False,
     ),
     Call(
         "get_edge_count_config",
         FunctionID.GET_EDGE_COUNT_CONFIG,
-        (3,),
+        {"pin": 3},
         sent=("B", (3,)),
         reply=("B B", (2, 4)),
         result=GetEdgeCountConfig(DEVICE.EdgeType.BOTH, Decimal("0.004")),
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_value", (16,)),
-    ("set_configuration", (16, DEVICE.Direction.OUT, True)),
-    ("set_configuration", (3, "?", True)),
-    ("set_debounce_period", (Decimal("4294967.296"),)),
-    ("set_interrupt", (16,)),
-    ("set_monoflop", (16, 3, Decimal("0.003"))),
-    ("set_monoflop", (3, 16, Decimal("0.003"))),
-    ("set_monoflop", (3, 3, Decimal("4294967.296"))),
-    ("get_monoflop", (4,)),
-    ("set_selected_values", (16, 3)),
-    ("set_selected_values", (3, 16)),
-    ("get_edge_count", (4, True)),
-    ("set_edge_count_config", (16, DEVICE.EdgeType.BOTH, Decimal("0.003"))),
-    ("set_edge_count_config", (3, 12345, Decimal("0.003"))),
-    ("set_edge_count_config", (3, DEVICE.EdgeType.BOTH, Decimal("0.256"))),
-    ("get_edge_count_config", (4,)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_value", {"value_mask": 16}),
+    ("set_configuration", {"selection_mask": 16, "direction": DEVICE.Direction.OUT, "value": True}),
+    ("set_configuration", {"selection_mask": 3, "direction": "?", "value": True}),
+    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_interrupt", {"interrupt_mask": 16}),
+    ("set_monoflop", {"selection_mask": 16, "value_mask": 3, "time": Decimal("0.003")}),
+    ("set_monoflop", {"selection_mask": 3, "value_mask": 16, "time": Decimal("0.003")}),
+    ("set_monoflop", {"selection_mask": 3, "value_mask": 3, "time": Decimal("4294967.296")}),
+    ("get_monoflop", {"pin": 4}),
+    ("set_selected_values", {"selection_mask": 16, "value_mask": 3}),
+    ("set_selected_values", {"selection_mask": 3, "value_mask": 16}),
+    ("get_edge_count", {"pin": 4, "reset_counter": True}),
+    ("set_edge_count_config", {"selection_mask": 16, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003")}),
+    ("set_edge_count_config", {"selection_mask": 3, "edge_type": 12345, "debounce": Decimal("0.003")}),
+    ("set_edge_count_config", {"selection_mask": 3, "edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.256")}),
+    ("get_edge_count_config", {"pin": 4}),
 ]
 
 

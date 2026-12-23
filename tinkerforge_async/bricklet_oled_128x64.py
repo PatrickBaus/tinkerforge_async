@@ -138,7 +138,7 @@ class BrickletOLED128x64(Device):  # pylint: disable=too-many-public-methods,too
         )
 
     async def set_display_configuration(
-        self, contrast: int = 143, invert: bool = False, response_expected: bool = True
+        self, *, contrast: int = 143, invert: bool = False, response_expected: bool = True
     ) -> None:
         """
         Sets the configuration of the display.

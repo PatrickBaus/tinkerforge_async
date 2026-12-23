@@ -9,7 +9,7 @@ from tinkerforge_async.bricklet_rgb_led_v2 import BrickletRGBLEDV2, GetRGBValue
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, chunk, read_events, request, run, summary
+from .fake_connection import Arguments, Call, chunk, read_events, request, run, summary
 
 DEVICE = BrickletRGBLEDV2
 FunctionID = BrickletRGBLEDV2.FunctionID
@@ -20,17 +20,21 @@ OFFICIAL_FUNCTION_IDS: dict[str, int] = {"SET_RGB_VALUE": 1, "GET_RGB_VALUE": 2}
 OFFICIAL_CALLBACK_IDS: dict[str, int] = {}
 
 CALLS: list[Call] = [
-    Call("set_rgb_value", FunctionID.SET_RGB_VALUE, (3, 3, 3), sent=("B B B", (3, 3, 3))),
+    Call("set_rgb_value", FunctionID.SET_RGB_VALUE, {"r": 3, "g": 3, "b": 3}, sent=("B B B", (3, 3, 3))),
     Call(
-        "set_rgb_value", FunctionID.SET_RGB_VALUE, (3, 3, 3, False), sent=("B B B", (3, 3, 3)), response_expected=False
+        "set_rgb_value",
+        FunctionID.SET_RGB_VALUE,
+        {"r": 3, "g": 3, "b": 3, "response_expected": False},
+        sent=("B B B", (3, 3, 3)),
+        response_expected=False,
     ),
     Call("get_rgb_value", FunctionID.GET_RGB_VALUE, (), reply=("B B B", (3, 4, 5)), result=GetRGBValue(3, 4, 5)),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
-    ("set_rgb_value", (256, 3, 3)),
-    ("set_rgb_value", (3, 256, 3)),
-    ("set_rgb_value", (3, 3, 256)),
+REJECTED: list[tuple[str, Arguments]] = [
+    ("set_rgb_value", {"r": 256, "g": 3, "b": 3}),
+    ("set_rgb_value", {"r": 3, "g": 256, "b": 3}),
+    ("set_rgb_value", {"r": 3, "g": 3, "b": 256}),
 ]
 
 

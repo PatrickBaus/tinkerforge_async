@@ -16,7 +16,7 @@ from tinkerforge_async.bricklet_can_v2 import (
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import UID, Call, FakeConnection, chunk, read_events, request, run, summary
+from .fake_connection import UID, Arguments, Call, FakeConnection, chunk, read_events, request, run, summary
 
 DEVICE = BrickletCANV2
 FunctionID = BrickletCANV2.FunctionID
@@ -65,13 +65,13 @@ CALLS: list[Call] = [
     Call(
         "set_frame_read_callback_configuration",
         FunctionID.SET_FRAME_READ_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_frame_read_callback_configuration",
         FunctionID.SET_FRAME_READ_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enabled": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -85,13 +85,18 @@ CALLS: list[Call] = [
     Call(
         "set_transceiver_configuration",
         FunctionID.SET_TRANSCEIVER_CONFIGURATION,
-        (10000, Decimal("50"), DEVICE.TransceiverMode.READ_ONLY),
+        {"baud_rate": 10000, "sample_point": Decimal("50"), "transceiver_mode": DEVICE.TransceiverMode.READ_ONLY},
         sent=("I H B", (10000, 500, 2)),
     ),
     Call(
         "set_transceiver_configuration",
         FunctionID.SET_TRANSCEIVER_CONFIGURATION,
-        (10000, Decimal("50"), DEVICE.TransceiverMode.READ_ONLY, False),
+        {
+            "baud_rate": 10000,
+            "sample_point": Decimal("50"),
+            "transceiver_mode": DEVICE.TransceiverMode.READ_ONLY,
+            "response_expected": False,
+        },
         sent=("I H B", (10000, 500, 2)),
         response_expected=False,
     ),
@@ -105,13 +110,28 @@ CALLS: list[Call] = [
     Call(
         "set_queue_configuration_low_level",
         FunctionID.SET_QUEUE_CONFIGURATION_LOW_LEVEL,
-        (3, 3, 3, 3, [-1] * 32, 3),
+        {
+            "write_buffer_size": 3,
+            "write_buffer_timeout": 3,
+            "write_backlog_size": 3,
+            "read_buffer_sizes_length": 3,
+            "read_buffer_sizes_data": [-1] * 32,
+            "read_backlog_size": 3,
+        },
         sent=("B i H B 32b H", (3, 3, 3, 3, [-1] * 32, 3)),
     ),
     Call(
         "set_queue_configuration_low_level",
         FunctionID.SET_QUEUE_CONFIGURATION_LOW_LEVEL,
-        (3, 3, 3, 3, [-1] * 32, 3, False),
+        {
+            "write_buffer_size": 3,
+            "write_buffer_timeout": 3,
+            "write_backlog_size": 3,
+            "read_buffer_sizes_length": 3,
+            "read_buffer_sizes_data": [-1] * 32,
+            "read_backlog_size": 3,
+            "response_expected": False,
+        },
         sent=("B i H B 32b H", (3, 3, 3, 3, [-1] * 32, 3)),
         response_expected=False,
     ),
@@ -125,20 +145,31 @@ CALLS: list[Call] = [
     Call(
         "set_read_filter_configuration",
         FunctionID.SET_READ_FILTER_CONFIGURATION,
-        (3, DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED, 3, 3),
+        {
+            "buffer_index": 3,
+            "filter_mode": DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED,
+            "filter_mask": 3,
+            "filter_identifier": 3,
+        },
         sent=("B B I I", (3, 3, 3, 3)),
     ),
     Call(
         "set_read_filter_configuration",
         FunctionID.SET_READ_FILTER_CONFIGURATION,
-        (3, DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED, 3, 3, False),
+        {
+            "buffer_index": 3,
+            "filter_mode": DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED,
+            "filter_mask": 3,
+            "filter_identifier": 3,
+            "response_expected": False,
+        },
         sent=("B B I I", (3, 3, 3, 3)),
         response_expected=False,
     ),
     Call(
         "get_read_filter_configuration",
         FunctionID.GET_READ_FILTER_CONFIGURATION,
-        (3,),
+        {"buffer_index": 3},
         sent=("B", (3,)),
         reply=("B I I", (3, 4, 5)),
         result=GetReadFilterConfiguration(DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED, 4, 5),
@@ -171,13 +202,13 @@ CALLS: list[Call] = [
     Call(
         "set_communication_led_config",
         FunctionID.SET_COMMUNICATION_LED_CONFIG,
-        (DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION,),
+        {"config": DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION},
         sent=("B", (3,)),
     ),
     Call(
         "set_communication_led_config",
         FunctionID.SET_COMMUNICATION_LED_CONFIG,
-        (DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION, False),
+        {"config": DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION, "response_expected": False},
         sent=("B", (3,)),
         response_expected=False,
     ),
@@ -189,12 +220,15 @@ CALLS: list[Call] = [
         result=DEVICE.CommunicationLEDConfig.SHOW_COMMUNICATION,
     ),
     Call(
-        "set_error_led_config", FunctionID.SET_ERROR_LED_CONFIG, (DEVICE.ErrorLEDConfig.SHOW_ERROR,), sent=("B", (4,))
+        "set_error_led_config",
+        FunctionID.SET_ERROR_LED_CONFIG,
+        {"config": DEVICE.ErrorLEDConfig.SHOW_ERROR},
+        sent=("B", (4,)),
     ),
     Call(
         "set_error_led_config",
         FunctionID.SET_ERROR_LED_CONFIG,
-        (DEVICE.ErrorLEDConfig.SHOW_ERROR, False),
+        {"config": DEVICE.ErrorLEDConfig.SHOW_ERROR, "response_expected": False},
         sent=("B", (4,)),
         response_expected=False,
     ),
@@ -208,13 +242,13 @@ CALLS: list[Call] = [
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_frame_readable_callback_configuration",
         FunctionID.SET_FRAME_READABLE_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enabled": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -228,13 +262,13 @@ CALLS: list[Call] = [
     Call(
         "set_error_occurred_callback_configuration",
         FunctionID.SET_ERROR_OCCURRED_CALLBACK_CONFIGURATION,
-        (True,),
+        {"enabled": True},
         sent=("!", (True,)),
     ),
     Call(
         "set_error_occurred_callback_configuration",
         FunctionID.SET_ERROR_OCCURRED_CALLBACK_CONFIGURATION,
-        (True, False),
+        {"enabled": True, "response_expected": False},
         sent=("!", (True,)),
         response_expected=False,
     ),
@@ -247,29 +281,131 @@ CALLS: list[Call] = [
     ),
 ]
 
-REJECTED: list[tuple[str, tuple[Any, ...]]] = [
+REJECTED: list[tuple[str, Arguments]] = [
     ("write_frame_low_level", (12345, 3, 3, [i % 256 for i in range(15)])),
     ("write_frame_low_level", (DEVICE.FrameType.EXTENDED_REMOTE, 1073741824, 3, [i % 256 for i in range(15)])),
     ("write_frame_low_level", (DEVICE.FrameType.EXTENDED_REMOTE, 3, 16, [i % 256 for i in range(15)])),
     ("write_frame_low_level", (DEVICE.FrameType.EXTENDED_REMOTE, 3, 3, ([i % 256 for i in range(15)])[:-1])),
     ("write_frame", (DEVICE.FrameType.EXTENDED_REMOTE, 3, [1] * 16)),
-    ("set_transceiver_configuration", (1000001, Decimal("50"), DEVICE.TransceiverMode.READ_ONLY)),
-    ("set_transceiver_configuration", (10000, Decimal("90.1"), DEVICE.TransceiverMode.READ_ONLY)),
-    ("set_transceiver_configuration", (10000, Decimal("50"), 12345)),
-    ("set_queue_configuration_low_level", (33, 3, 3, 3, [-1] * 32, 3)),
-    ("set_queue_configuration_low_level", (3, 2147483648, 3, 3, [-1] * 32, 3)),
-    ("set_queue_configuration_low_level", (3, 3, 769, 3, [-1] * 32, 3)),
-    ("set_queue_configuration_low_level", (3, 3, 3, 33, [-1] * 32, 3)),
-    ("set_queue_configuration_low_level", (3, 3, 3, 3, ([-1] * 32)[:-1], 3)),
-    ("set_queue_configuration_low_level", (3, 3, 3, 3, [-1] * 32, 769)),
-    ("set_queue_configuration", (3, 3, 3, 3, [1] * 33)),
-    ("set_read_filter_configuration", (32, DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED, 3, 3)),
-    ("set_read_filter_configuration", (3, 12345, 3, 3)),
-    ("set_read_filter_configuration", (3, DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED, 1073741824, 3)),
-    ("set_read_filter_configuration", (3, DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED, 3, 1073741824)),
-    ("get_read_filter_configuration", (32,)),
-    ("set_communication_led_config", (12345,)),
-    ("set_error_led_config", (12345,)),
+    (
+        "set_transceiver_configuration",
+        {"baud_rate": 1000001, "sample_point": Decimal("50"), "transceiver_mode": DEVICE.TransceiverMode.READ_ONLY},
+    ),
+    (
+        "set_transceiver_configuration",
+        {"baud_rate": 10000, "sample_point": Decimal("90.1"), "transceiver_mode": DEVICE.TransceiverMode.READ_ONLY},
+    ),
+    ("set_transceiver_configuration", {"baud_rate": 10000, "sample_point": Decimal("50"), "transceiver_mode": 12345}),
+    (
+        "set_queue_configuration_low_level",
+        {
+            "write_buffer_size": 33,
+            "write_buffer_timeout": 3,
+            "write_backlog_size": 3,
+            "read_buffer_sizes_length": 3,
+            "read_buffer_sizes_data": [-1] * 32,
+            "read_backlog_size": 3,
+        },
+    ),
+    (
+        "set_queue_configuration_low_level",
+        {
+            "write_buffer_size": 3,
+            "write_buffer_timeout": 2147483648,
+            "write_backlog_size": 3,
+            "read_buffer_sizes_length": 3,
+            "read_buffer_sizes_data": [-1] * 32,
+            "read_backlog_size": 3,
+        },
+    ),
+    (
+        "set_queue_configuration_low_level",
+        {
+            "write_buffer_size": 3,
+            "write_buffer_timeout": 3,
+            "write_backlog_size": 769,
+            "read_buffer_sizes_length": 3,
+            "read_buffer_sizes_data": [-1] * 32,
+            "read_backlog_size": 3,
+        },
+    ),
+    (
+        "set_queue_configuration_low_level",
+        {
+            "write_buffer_size": 3,
+            "write_buffer_timeout": 3,
+            "write_backlog_size": 3,
+            "read_buffer_sizes_length": 33,
+            "read_buffer_sizes_data": [-1] * 32,
+            "read_backlog_size": 3,
+        },
+    ),
+    (
+        "set_queue_configuration_low_level",
+        {
+            "write_buffer_size": 3,
+            "write_buffer_timeout": 3,
+            "write_backlog_size": 3,
+            "read_buffer_sizes_length": 3,
+            "read_buffer_sizes_data": ([-1] * 32)[:-1],
+            "read_backlog_size": 3,
+        },
+    ),
+    (
+        "set_queue_configuration_low_level",
+        {
+            "write_buffer_size": 3,
+            "write_buffer_timeout": 3,
+            "write_backlog_size": 3,
+            "read_buffer_sizes_length": 3,
+            "read_buffer_sizes_data": [-1] * 32,
+            "read_backlog_size": 769,
+        },
+    ),
+    (
+        "set_queue_configuration",
+        {
+            "write_buffer_size": 3,
+            "write_buffer_timeout": 3,
+            "write_backlog_size": 3,
+            "read_backlog_size": 3,
+            "read_buffer_sizes": [1] * 33,
+        },
+    ),
+    (
+        "set_read_filter_configuration",
+        {
+            "buffer_index": 32,
+            "filter_mode": DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED,
+            "filter_mask": 3,
+            "filter_identifier": 3,
+        },
+    ),
+    (
+        "set_read_filter_configuration",
+        {"buffer_index": 3, "filter_mode": 12345, "filter_mask": 3, "filter_identifier": 3},
+    ),
+    (
+        "set_read_filter_configuration",
+        {
+            "buffer_index": 3,
+            "filter_mode": DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED,
+            "filter_mask": 1073741824,
+            "filter_identifier": 3,
+        },
+    ),
+    (
+        "set_read_filter_configuration",
+        {
+            "buffer_index": 3,
+            "filter_mode": DEVICE.FilterMode.MATCH_STANDARD_AND_EXTENDED,
+            "filter_mask": 3,
+            "filter_identifier": 1073741824,
+        },
+    ),
+    ("get_read_filter_configuration", {"buffer_index": 32}),
+    ("set_communication_led_config", {"config": 12345}),
+    ("set_error_led_config", {"config": 12345}),
 ]
 
 
@@ -320,7 +456,15 @@ def test_read_frame_transfers_the_stream(device: BrickletCANV2, connection: Fake
 def test_set_queue_configuration_transfers_the_stream(device: BrickletCANV2, connection: FakeConnection) -> None:
     """The high-level function set_queue_configuration() uses set_queue_configuration_low_level()."""
     data = [-1] * 3
-    result = run(device.set_queue_configuration(*(3, 3, 3, 3, data)))
+    result = run(
+        device.set_queue_configuration(
+            write_buffer_size=3,
+            write_buffer_timeout=3,
+            write_backlog_size=3,
+            read_backlog_size=3,
+            read_buffer_sizes=data,
+        )
+    )
     assert connection.requests == [
         request(
             FunctionID.SET_QUEUE_CONFIGURATION_LOW_LEVEL,
