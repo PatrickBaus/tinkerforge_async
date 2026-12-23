@@ -70,11 +70,13 @@ CALLS: list[Call] = [
         reply=("c H H", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("4"), Decimal("5")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        {"debounce": Decimal("0.003"), "response_expected": False},
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -87,7 +89,7 @@ REJECTED: list[tuple[str, Arguments]] = [
     ("set_co2_concentration_callback_threshold", {"option": "?", "minimum": Decimal("3"), "maximum": Decimal("3")}),
     ("set_co2_concentration_callback_threshold", {"option": "o", "minimum": Decimal("65536"), "maximum": Decimal("3")}),
     ("set_co2_concentration_callback_threshold", {"option": "o", "minimum": Decimal("3"), "maximum": Decimal("65536")}),
-    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
     ("get_value", {"sid": 1}),
     ("set_callback_configuration", {"sid": 1}),
     ("get_callback_configuration", {"sid": 1}),

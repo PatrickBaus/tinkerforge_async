@@ -205,7 +205,7 @@ async def run_example(master: BrickMaster) -> None:
 
         debounce_period = await master.get_debounce_period()
         print("Debounce period:", debounce_period, "s")
-        await master.set_debounce_period(debounce=debounce_period)
+        await master.set_debounce_period(debounce_period=debounce_period)
 
         print("Connection type used to control Brick:", await master.get_connection_type())
 

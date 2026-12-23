@@ -145,11 +145,13 @@ CALLS: list[Call] = [
         reply=("c h h", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("273.55"), Decimal("273.65")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        {"debounce": Decimal("0.003"), "response_expected": False},
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -186,7 +188,7 @@ REJECTED: list[tuple[str, Arguments]] = [
         "set_object_temperature_callback_threshold",
         {"option": "o", "minimum": Decimal("273.45"), "maximum": Decimal("3549.95")},
     ),
-    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
     ("get_value", {"sid": 2}),
     ("set_callback_configuration", {"sid": 2}),
     ("get_callback_configuration", {"sid": 2}),

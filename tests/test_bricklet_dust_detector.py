@@ -72,11 +72,13 @@ CALLS: list[Call] = [
         reply=("c H H", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("4E-9"), Decimal("5E-9")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        {"debounce": Decimal("0.003"), "response_expected": False},
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -104,7 +106,7 @@ REJECTED: list[tuple[str, Arguments]] = [
         "set_dust_density_callback_threshold",
         {"option": "o", "minimum": Decimal("3E-9"), "maximum": Decimal("0.000065536")},
     ),
-    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
     ("set_moving_average", {"average": 101}),
     ("get_value", {"sid": 1}),
     ("set_callback_configuration", {"sid": 1}),

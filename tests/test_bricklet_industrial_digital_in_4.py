@@ -55,11 +55,13 @@ CALLS: list[Call] = [
         result=tuple(("abcdefgh" * 4)[:4]),
     ),
     Call("get_available_for_group", FunctionID.GET_AVAILABLE_FOR_GROUP, (), reply=("B", (3,)), result=3),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        {"debounce": Decimal("0.003"), "response_expected": False},
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -111,7 +113,7 @@ CALLS: list[Call] = [
 
 REJECTED: list[tuple[str, Arguments]] = [
     ("set_group", {"group": (("abcdefgh" * 4)[:4])[:-1]}),
-    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
     ("set_interrupt", {"interrupt_mask": 65536}),
     ("get_edge_count", {"pin": 4, "reset_counter": True}),
     (

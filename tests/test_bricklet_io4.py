@@ -65,11 +65,13 @@ CALLS: list[Call] = [
         response_expected=False,
     ),
     Call("get_configuration", FunctionID.GET_CONFIGURATION, (), reply=("B B", (3, 4)), result=GetConfiguration(3, 4)),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        {"debounce": Decimal("0.003"), "response_expected": False},
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -157,7 +159,7 @@ REJECTED: list[tuple[str, Arguments]] = [
     ("set_value", {"value_mask": 16}),
     ("set_configuration", {"selection_mask": 16, "direction": DEVICE.Direction.OUT, "value": True}),
     ("set_configuration", {"selection_mask": 3, "direction": "?", "value": True}),
-    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
     ("set_interrupt", {"interrupt_mask": 16}),
     ("set_monoflop", {"selection_mask": 16, "value_mask": 3, "time": Decimal("0.003")}),
     ("set_monoflop", {"selection_mask": 3, "value_mask": 16, "time": Decimal("0.003")}),

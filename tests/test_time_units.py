@@ -70,7 +70,7 @@ def test_master_debounce_period() -> None:
     ipcon = fake_ipcon(struct.pack("<I", 100))
     master = BrickMaster(1, ipcon)
     assert asyncio.run(master.get_debounce_period()) == Decimal("0.1")
-    asyncio.run(master.set_debounce_period(debounce=2))
+    asyncio.run(master.set_debounce_period(debounce_period=2))
     assert struct.unpack("<I", sent_payload(ipcon)) == (2000,)
 
 

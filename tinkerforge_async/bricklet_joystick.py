@@ -341,7 +341,9 @@ class BrickletJoystick(Device):  # pylint: disable=too-many-public-methods,too-f
         option, min_x, max_x, min_y, max_y = unpack_payload(payload, "c H H H H")
         return GetAnalogValueCallbackThreshold(Threshold(option), min_x, max_x, min_y, max_y)
 
-    async def set_debounce_period(self, *, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+    ) -> None:
         """
         Sets the period with which the threshold callbacks
 
@@ -355,10 +357,10 @@ class BrickletJoystick(Device):  # pylint: disable=too-many-public-methods,too-f
 
         keep being reached.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
-        debounce_raw = seconds_to_ms(debounce)
-        check_range("debounce", debounce_raw, 0, 4294967295, debounce)
+        debounce_raw = seconds_to_ms(debounce_period)
+        check_range("debounce_period", debounce_raw, 0, 4294967295, debounce_period)
         await self.ipcon.send_request(
             device=self,
             function_id=FunctionID.SET_DEBOUNCE_PERIOD,
@@ -370,7 +372,7 @@ class BrickletJoystick(Device):  # pylint: disable=too-many-public-methods,too-f
         """
         Returns the debounce period as set by :func:`set_debounce_period`.
 
-        Units: debounce in s.
+        Units: debounce_period in s.
         """
         _, payload = await self.ipcon.send_request(
             device=self, function_id=FunctionID.GET_DEBOUNCE_PERIOD, response_expected=True

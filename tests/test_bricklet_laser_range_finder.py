@@ -126,11 +126,13 @@ CALLS: list[Call] = [
         reply=("c h h", ("o", 4, 5)),
         result=BasicCallbackConfiguration(Threshold.OUTSIDE, Decimal("0.04"), Decimal("0.05")),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        {"debounce": Decimal("0.003"), "response_expected": False},
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -214,7 +216,7 @@ REJECTED: list[tuple[str, Arguments]] = [
     ("set_velocity_callback_threshold", {"option": "?", "minimum": Decimal("0.03"), "maximum": Decimal("0.03")}),
     ("set_velocity_callback_threshold", {"option": "o", "minimum": Decimal("327.68"), "maximum": Decimal("0.03")}),
     ("set_velocity_callback_threshold", {"option": "o", "minimum": Decimal("0.03"), "maximum": Decimal("327.68")}),
-    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
     ("set_moving_average", {"distance_average_length": 31, "velocity_average_length": 3}),
     ("set_moving_average", {"distance_average_length": 3, "velocity_average_length": 31}),
     ("set_mode", {"mode": 12345}),

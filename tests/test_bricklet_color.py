@@ -91,11 +91,13 @@ CALLS: list[Call] = [
         reply=("c H H H H H H H H", ("o", 4, 5, 6, 7, 8, 9, 10, 11)),
         result=GetColorCallbackThreshold(Threshold.OUTSIDE, 4, 5, 6, 7, 8, 9, 10, 11),
     ),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": Decimal("0.003")}, sent=("I", (3,))),
+    Call(
+        "set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": Decimal("0.003")}, sent=("I", (3,))
+    ),
     Call(
         "set_debounce_period",
         FunctionID.SET_DEBOUNCE_PERIOD,
-        {"debounce": Decimal("0.003"), "response_expected": False},
+        {"debounce_period": Decimal("0.003"), "response_expected": False},
         sent=("I", (3,)),
         response_expected=False,
     ),
@@ -293,7 +295,7 @@ REJECTED: list[tuple[str, Arguments]] = [
             "max_c": 65536,
         },
     ),
-    ("set_debounce_period", {"debounce": Decimal("4294967.296")}),
+    ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
     ("set_config", {"gain": 12345, "integration_time": DEVICE.IntegrationTime.INTEGRATION_TIME_700MS}),
     ("set_config", {"gain": DEVICE.Gain.GAIN_60X, "integration_time": 12345}),
     ("set_illuminance_callback_period", {"period": Decimal("4294967.296")}),

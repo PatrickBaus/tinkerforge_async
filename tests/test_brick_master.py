@@ -138,7 +138,7 @@ CALLS = [
         result=BasicCallbackConfiguration(Threshold.LESS_THAN, Decimal("4.75"), Decimal(0)),
     ),
     Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, sent=("I", (100,))),
-    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce": 2}, sent=("I", (2000,))),
+    Call("set_debounce_period", FunctionID.SET_DEBOUNCE_PERIOD, {"debounce_period": 2}, sent=("I", (2000,))),
     Call("get_debounce_period", FunctionID.GET_DEBOUNCE_PERIOD, reply=("I", (100,)), result=Decimal("0.1")),
     Call("set_spitfp_baudrate_config", FunctionID.SET_SPITFP_BAUDRATE_CONFIG, sent=("! I", (True, 400000))),
     Call(

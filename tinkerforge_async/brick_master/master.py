@@ -500,7 +500,9 @@ class BrickMaster(
             VOLTAGE.to_si(maximum),
         )
 
-    async def set_debounce_period(self, *, debounce: Duration = Decimal("0.1"), response_expected: bool = True) -> None:
+    async def set_debounce_period(
+        self, *, debounce_period: Duration = Decimal("0.1"), response_expected: bool = True
+    ) -> None:
         """
         Sets the period in s with which the threshold callbacks
 
@@ -523,7 +525,7 @@ class BrickMaster(
         await self.ipcon.send_request(
             device=self,
             function_id=FunctionID.SET_DEBOUNCE_PERIOD,
-            data=pack_payload((seconds_to_ms(debounce),), "I"),
+            data=pack_payload((seconds_to_ms(debounce_period),), "I"),
             response_expected=response_expected,
         )
 
