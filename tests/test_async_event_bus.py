@@ -44,8 +44,7 @@ def test_all_listeners_of_an_event_get_it() -> None:
         await asyncio.gather(started(first), started(second), started(other))
         bus.publish("/events/1", "one")
         bus.publish("/events/2", "two")
-        results: list[list[str]] = await asyncio.gather(first, second, other)
-        return results
+        return list(await asyncio.gather(first, second, other))
 
     assert run(scenario()) == [["one"], ["one"], ["two"]]
 
