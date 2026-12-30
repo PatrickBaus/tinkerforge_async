@@ -136,6 +136,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         CallbackID.MONOFLOP_DONE: "B !",
     }
 
+    # Sids 0..15 have no per-pin getter (only get_value() on sid 16); sids 17..32 are MONOFLOP_DONE events.
     CHANNELS = (
         Channel(
             0,
@@ -235,6 +236,7 @@ class BrickletIO16V2(BrickletWithMCU):  # pylint: disable=too-many-public-method
         ),
         Channel(
             16,
+            getter="get_value",
             callbacks=(CallbackID.ALL_INPUT_VALUE,),
             configuration=ChannelConfiguration("all_input_value", thresholds=False, wrap_advanced=True),
         ),

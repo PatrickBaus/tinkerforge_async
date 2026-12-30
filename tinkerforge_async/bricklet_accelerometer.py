@@ -149,8 +149,9 @@ class BrickletAccelerometer(Device):  # pylint: disable=too-many-public-methods,
         CallbackID.ACCELERATION_REACHED: "h h h",
     }
 
+    # Sid 1 (ACCELERATION_REACHED) is the 3-axis threshold event for sid 0.
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.ACCELERATION,)),
+        Channel(0, getter="get_acceleration", callbacks=(CallbackID.ACCELERATION,)),
         Channel(1, callbacks=(CallbackID.ACCELERATION_REACHED,)),
     )
 
@@ -162,6 +163,12 @@ class BrickletAccelerometer(Device):  # pylint: disable=too-many-public-methods,
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 1)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def get_acceleration(self) -> GetAcceleration:
         """

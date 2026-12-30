@@ -87,6 +87,7 @@ class BrickletRemoteSwitch(Device):  # pylint: disable=too-many-public-methods,t
         CallbackID.SWITCHING_DONE: "",
     }
 
+    # SWITCHING_DONE is a completion event without a value to read.
     CHANNELS = (Channel(0, callbacks=(CallbackID.SWITCHING_DONE,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

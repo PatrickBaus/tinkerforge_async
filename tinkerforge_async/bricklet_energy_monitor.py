@@ -120,6 +120,7 @@ class BrickletEnergyMonitor(BrickletWithMCU):  # pylint: disable=too-many-public
     CHANNELS = (
         Channel(
             0,
+            getter="get_energy_data",
             callbacks=(CallbackID.ENERGY_DATA,),
             configuration=ChannelConfiguration("energy_data", thresholds=False, wrap_advanced=True),
         ),
@@ -135,6 +136,12 @@ class BrickletEnergyMonitor(BrickletWithMCU):  # pylint: disable=too-many-public
         self.api_version = (2, 0, 0)
         # Only one transfer of a stream at a time. The chunks of concurrent transfers would mix.
         self._stream_lock = asyncio.Lock()
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     @override
     async def set_callback_configuration(  # pylint: disable=too-many-arguments

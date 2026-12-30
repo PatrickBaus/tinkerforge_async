@@ -73,6 +73,7 @@ class BrickletRGBLEDMatrix(BrickletWithMCU):  # pylint: disable=too-many-public-
         CallbackID.FRAME_STARTED: "I",
     }
 
+    # FRAME_STARTED is a timing event without a value to read.
     CHANNELS = (Channel(0, callbacks=(CallbackID.FRAME_STARTED,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

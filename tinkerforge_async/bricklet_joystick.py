@@ -111,9 +111,10 @@ class BrickletJoystick(Device):  # pylint: disable=too-many-public-methods,too-f
         CallbackID.RELEASED: "",
     }
 
+    # Sids 2 and 3 are threshold events for sids 0 and 1; sids 4 and 5 are edge button events.
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.POSITION,)),
-        Channel(1, callbacks=(CallbackID.ANALOG_VALUE,)),
+        Channel(0, getter="get_position", callbacks=(CallbackID.POSITION,)),
+        Channel(1, getter="get_analog_value", callbacks=(CallbackID.ANALOG_VALUE,)),
         Channel(2, callbacks=(CallbackID.POSITION_REACHED,)),
         Channel(3, callbacks=(CallbackID.ANALOG_VALUE_REACHED,)),
         Channel(4, callbacks=(CallbackID.PRESSED,)),
@@ -128,6 +129,12 @@ class BrickletJoystick(Device):  # pylint: disable=too-many-public-methods,too-f
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 0)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def get_position(self) -> GetPosition:
         """

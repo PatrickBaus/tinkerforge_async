@@ -85,6 +85,7 @@ class BrickletIndustrialQuadRelayV2(BrickletWithMCU):  # pylint: disable=too-man
         CallbackID.MONOFLOP_DONE: "B !",
     }
 
+    # MONOFLOP_DONE channels are completion events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.MONOFLOP_DONE,), index=0),
         Channel(1, callbacks=(CallbackID.MONOFLOP_DONE,), index=1),

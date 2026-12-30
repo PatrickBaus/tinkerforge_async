@@ -213,13 +213,14 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         CallbackID.DATE_TIME: "I I",
     }
 
+    # Sid 0 (PULSE_PER_SECOND) is a timing pulse event without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.PULSE_PER_SECOND,)),
-        Channel(1, callbacks=(CallbackID.COORDINATES,)),
-        Channel(2, callbacks=(CallbackID.STATUS,)),
-        Channel(3, callbacks=(CallbackID.ALTITUDE,)),
-        Channel(4, callbacks=(CallbackID.MOTION,)),
-        Channel(5, callbacks=(CallbackID.DATE_TIME,)),
+        Channel(1, getter="get_coordinates", callbacks=(CallbackID.COORDINATES,)),
+        Channel(2, getter="get_status", callbacks=(CallbackID.STATUS,)),
+        Channel(3, getter="get_altitude", callbacks=(CallbackID.ALTITUDE,)),
+        Channel(4, getter="get_motion", callbacks=(CallbackID.MOTION,)),
+        Channel(5, getter="get_date_time", callbacks=(CallbackID.DATE_TIME,)),
     )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
@@ -232,6 +233,12 @@ class BrickletGPSV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         self.api_version = (2, 0, 1)
         # Only one transfer of a stream at a time. The chunks of concurrent transfers would mix.
         self._stream_lock = asyncio.Lock()
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def get_coordinates(self) -> GetCoordinates:
         """

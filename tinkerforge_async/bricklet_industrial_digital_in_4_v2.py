@@ -132,10 +132,12 @@ class BrickletIndustrialDigitalIn4V2(BrickletWithMCU):  # pylint: disable=too-ma
         CallbackID.ALL_VALUE: "4! 4!",
     }
 
+    # Sid 0 has no per-channel getter; the Bricklet only exposes get_value() for all channels (sid 1).
     CHANNELS = (
         ChannelDefinition(0, callbacks=(CallbackID.VALUE,)),
         ChannelDefinition(
             1,
+            getter="get_value",
             callbacks=(CallbackID.ALL_VALUE,),
             configuration=ChannelConfiguration("all_value", thresholds=False, wrap_advanced=True),
         ),

@@ -74,6 +74,7 @@ class BrickletOLED128x64V2(BrickletWithMCU):  # pylint: disable=too-many-public-
     CallbackID: TypeAlias = CallbackID
     FunctionID = FunctionID
 
+    # Display-only Bricklet without callbacks or measurement channels.
     CALLBACK_FORMATS = {}
 
     SID_TO_CALLBACK = {}

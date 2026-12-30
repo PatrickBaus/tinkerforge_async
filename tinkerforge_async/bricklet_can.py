@@ -165,6 +165,7 @@ class BrickletCAN(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         CallbackID.FRAME_READABLE: "",
     }
 
+    # FRAME_READ and FRAME_READABLE are bus stream/event notifications without a getter.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.FRAME_READ,)),
         Channel(1, callbacks=(CallbackID.FRAME_READABLE,)),

@@ -82,13 +82,12 @@ class BrickletRotaryEncoder(Device):  # pylint: disable=too-many-public-methods,
         CallbackID.RELEASED: "",
     }
 
+    # Sids 1 and 2 (PRESSED, RELEASED) are edge button events without a value to read.
     CHANNELS = (
         Channel(
             0,
-            callbacks=(
-                CallbackID.COUNT,
-                CallbackID.COUNT_REACHED,
-            ),
+            getter="get_count",
+            callbacks=(CallbackID.COUNT, CallbackID.COUNT_REACHED),
             configuration=ChannelConfiguration("count", split=True),
         ),
         Channel(1, callbacks=(CallbackID.PRESSED,)),
@@ -103,6 +102,12 @@ class BrickletRotaryEncoder(Device):  # pylint: disable=too-many-public-methods,
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 0)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     @override
     async def set_callback_configuration(  # pylint: disable=too-many-arguments
@@ -137,7 +142,7 @@ class BrickletRotaryEncoder(Device):  # pylint: disable=too-many-public-methods,
         """
         return cast(AdvancedCallbackConfiguration, await self._get_callback_configuration(sid=sid))
 
-    async def get_count(self, *, reset: bool) -> int:
+    async def get_count(self, *, reset: bool = False) -> int:
         """
         Returns the current count of the encoder. If you set reset
         to true, the count is set back to 0 directly after the

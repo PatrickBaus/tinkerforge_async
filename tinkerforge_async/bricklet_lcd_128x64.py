@@ -308,14 +308,17 @@ class BrickletLCD128x64(BrickletWithMCU):  # pylint: disable=too-many-public-met
         CallbackID.GUI_TAB_SELECTED: "b",
     }
 
+    # Sids 2 and 3 carry dynamic GUI widget indices, so they have no fixed single-sid getter.
     CHANNELS = (
         Channel(
             0,
+            getter="get_touch_position",
             callbacks=(CallbackID.TOUCH_POSITION,),
             configuration=ChannelConfiguration("touch_position", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             1,
+            getter="get_touch_gesture",
             callbacks=(CallbackID.TOUCH_GESTURE,),
             configuration=ChannelConfiguration("touch_gesture", thresholds=False, wrap_advanced=True),
         ),

@@ -94,6 +94,7 @@ class BrickletIndustrialAnalogOut(Device):  # pylint: disable=too-many-public-me
     VoltageRange: TypeAlias = VoltageRange
     CurrentRange: TypeAlias = CurrentRange
 
+    # Output-only Bricklet without callbacks or measurement channels.
     CALLBACK_FORMATS = {}
 
     SID_TO_CALLBACK = {}

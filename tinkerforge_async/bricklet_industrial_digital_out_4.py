@@ -78,6 +78,7 @@ class BrickletIndustrialDigitalOut4(Device):  # pylint: disable=too-many-public-
         CallbackID.MONOFLOP_DONE: "H H",
     }
 
+    # MONOFLOP_DONE is a completion event without a value to read.
     CHANNELS = (Channel(0, callbacks=(CallbackID.MONOFLOP_DONE,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

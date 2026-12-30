@@ -31,6 +31,8 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {"COUNT": 8, "COUNT_REACHED": 9, "PRESSE
 
 CALLS: list[Call] = [
     Call("get_count", FunctionID.GET_COUNT, {"reset": True}, sent=("!", (True,)), reply=("i", (3,)), result=3),
+    Call("get_count", FunctionID.GET_COUNT, (), sent=("!", (False,)), reply=("i", (3,)), result=3),
+    Call("get_value", FunctionID.GET_COUNT, {"sid": 0}, sent=("!", (False,)), reply=("i", (3,)), result=3),
     Call(
         "set_count_callback_period",
         FunctionID.SET_COUNT_CALLBACK_PERIOD,
@@ -93,6 +95,7 @@ REJECTED: list[tuple[str, Arguments]] = [
     ("set_debounce_period", {"debounce_period": Decimal("4294967.296")}),
     ("set_callback_configuration", {"sid": 3}),
     ("get_callback_configuration", {"sid": 3}),
+    ("get_value", {"sid": 3}),
 ]
 
 

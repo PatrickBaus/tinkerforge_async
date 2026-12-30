@@ -142,11 +142,13 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
     CHANNELS = (
         Channel(
             0,
+            getter="get_all_values",
             callbacks=(CallbackID.ALL_VALUES,),
             configuration=ChannelConfiguration("all_values", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             1,
+            getter="get_iaq_index",
             callbacks=(CallbackID.IAQ_INDEX,),
             configuration=ChannelConfiguration("iaq_index", thresholds=False, wrap_advanced=True),
         ),
@@ -157,7 +159,10 @@ class BrickletAirQuality(BrickletWithMCU):  # pylint: disable=too-many-public-me
             configuration=ChannelConfiguration("temperature", default=CELSIUS_ZERO),
         ),
         Channel(
-            3, getter="get_humidity", callbacks=(CallbackID.HUMIDITY,), configuration=ChannelConfiguration("humidity")
+            3,
+            getter="get_humidity",
+            callbacks=(CallbackID.HUMIDITY,),
+            configuration=ChannelConfiguration("humidity"),
         ),
         Channel(
             4,

@@ -146,10 +146,11 @@ class BrickletDMX(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         CallbackID.FRAME_ERROR_COUNT: "I I",
     }
 
+    # Sids 0, 1 and 3 are DMX frame stream/timing events without a getter.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.FRAME_STARTED,)),
         Channel(1, callbacks=(CallbackID.FRAME_AVAILABLE,)),
-        Channel(2, callbacks=(CallbackID.FRAME_ERROR_COUNT,)),
+        Channel(2, getter="get_frame_error_count", callbacks=(CallbackID.FRAME_ERROR_COUNT,)),
         Channel(3, callbacks=(CallbackID.FRAME,)),
     )
 
@@ -166,6 +167,12 @@ class BrickletDMX(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         self._stream_assemblers = {
             CallbackID.FRAME: StreamAssembler(),
         }
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def set_dmx_mode(self, *, dmx_mode: DMXMode | int = DMXMode.MASTER, response_expected: bool = True) -> None:
         """

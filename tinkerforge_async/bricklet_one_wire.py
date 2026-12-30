@@ -104,6 +104,7 @@ class BrickletOneWire(BrickletWithMCU):  # pylint: disable=too-many-public-metho
     Status: TypeAlias = Status
     CommunicationLEDConfig: TypeAlias = CommunicationLEDConfig
 
+    # 1-Wire bus master without callbacks or measurement channels.
     CALLBACK_FORMATS = {}
 
     SID_TO_CALLBACK = {}

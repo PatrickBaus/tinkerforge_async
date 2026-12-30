@@ -110,6 +110,7 @@ class BrickletPiezoSpeakerV2(BrickletWithMCU):  # pylint: disable=too-many-publi
         CallbackID.ALARM_FINISHED: "",
     }
 
+    # BEEP_FINISHED and ALARM_FINISHED are completion events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.BEEP_FINISHED,)),
         Channel(1, callbacks=(CallbackID.ALARM_FINISHED,)),

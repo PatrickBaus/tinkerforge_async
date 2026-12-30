@@ -12,9 +12,18 @@ from decimal import Decimal
 from enum import Enum, unique
 from typing import TYPE_CHECKING, Any, NamedTuple, TypeAlias, cast, override
 
-from ..devices import BasicCallbackConfiguration
+from ..devices import (
+    BasicCallbackConfiguration,
+)
 from ..devices import BrickletPort as Port
-from ..devices import DeviceIdentifier, DeviceWithMCU, GetSPITFPBaudrateConfig, GetSPITFPErrorCount
+from ..devices import (
+    Channel,
+    ChannelConfiguration,
+    DeviceIdentifier,
+    DeviceWithMCU,
+    GetSPITFPBaudrateConfig,
+    GetSPITFPErrorCount,
+)
 from ..devices import ThresholdOption as Threshold
 from ..helper import Duration, check_length, ms_to_seconds, seconds_to_ms
 from ..ip_connection_helper import pack_payload, unpack_payload
@@ -132,11 +141,26 @@ class BrickMaster(
         CallbackID.USB_VOLTAGE_REACHED: "H",
     }
 
-    SID_TO_CALLBACK = {
-        0: (CallbackID.USB_VOLTAGE, CallbackID.USB_VOLTAGE_REACHED),
-        1: (CallbackID.STACK_VOLTAGE, CallbackID.STACK_VOLTAGE_REACHED),
-        2: (CallbackID.STACK_CURRENT, CallbackID.STACK_CURRENT_REACHED),
-    }
+    CHANNELS = (
+        Channel(
+            0,
+            getter="get_usb_voltage",
+            callbacks=(CallbackID.USB_VOLTAGE, CallbackID.USB_VOLTAGE_REACHED),
+            configuration=ChannelConfiguration("usb_voltage", split=True),
+        ),
+        Channel(
+            1,
+            getter="get_stack_voltage",
+            callbacks=(CallbackID.STACK_VOLTAGE, CallbackID.STACK_VOLTAGE_REACHED),
+            configuration=ChannelConfiguration("stack_voltage", split=True),
+        ),
+        Channel(
+            2,
+            getter="get_stack_current",
+            callbacks=(CallbackID.STACK_CURRENT, CallbackID.STACK_CURRENT_REACHED),
+            configuration=ChannelConfiguration("stack_current", split=True),
+        ),
+    )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
         """
@@ -146,6 +170,12 @@ class BrickMaster(
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 4)
+
+    async def get_value(self, *, sid: int) -> Decimal:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return cast(Decimal, await self._get_value(sid=sid))
 
     async def get_stack_voltage(self) -> Decimal:
         """

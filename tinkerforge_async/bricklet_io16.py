@@ -143,7 +143,8 @@ class BrickletIO16(Device):
         CallbackID.MONOFLOP_DONE: "c B B",
     }
 
-    # Callbacks are by pin
+    # No CHANNELS table: pins are addressed via port bitmasks with custom callback configuration;
+    # INTERRUPT and MONOFLOP_DONE are events without a per-pin getter.
     SID_TO_CALLBACK = {i: (CallbackID.INTERRUPT, CallbackID.MONOFLOP_DONE) for i in range(16)}
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

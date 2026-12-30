@@ -282,16 +282,19 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
     CHANNELS = (
         Channel(
             0,
+            getter="get_acceleration",
             callbacks=(CallbackID.ACCELERATION,),
             configuration=ChannelConfiguration("acceleration", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             1,
+            getter="get_magnetic_field",
             callbacks=(CallbackID.MAGNETIC_FIELD,),
             configuration=ChannelConfiguration("magnetic_field", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             2,
+            getter="get_angular_velocity",
             callbacks=(CallbackID.ANGULAR_VELOCITY,),
             configuration=ChannelConfiguration("angular_velocity", thresholds=False, wrap_advanced=True),
         ),
@@ -303,26 +306,31 @@ class BrickletIMUV3(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         ),
         Channel(
             4,
+            getter="get_linear_acceleration",
             callbacks=(CallbackID.LINEAR_ACCELERATION,),
             configuration=ChannelConfiguration("linear_acceleration", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             5,
+            getter="get_gravity_vector",
             callbacks=(CallbackID.GRAVITY_VECTOR,),
             configuration=ChannelConfiguration("gravity_vector", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             6,
+            getter="get_orientation",
             callbacks=(CallbackID.ORIENTATION,),
             configuration=ChannelConfiguration("orientation", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             7,
+            getter="get_quaternion",
             callbacks=(CallbackID.QUATERNION,),
             configuration=ChannelConfiguration("quaternion", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             8,
+            getter="get_all_data",
             callbacks=(CallbackID.ALL_DATA,),
             configuration=ChannelConfiguration("all_data", thresholds=False, wrap_advanced=True),
         ),

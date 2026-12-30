@@ -147,13 +147,10 @@ class BrickletThermocouple(Device):  # pylint: disable=too-many-public-methods,t
         Channel(
             0,
             getter="get_temperature",
-            callbacks=(
-                CallbackID.TEMPERATURE,
-                CallbackID.TEMPERATURE_REACHED,
-            ),
+            callbacks=(CallbackID.TEMPERATURE, CallbackID.TEMPERATURE_REACHED),
             configuration=ChannelConfiguration("temperature", split=True, default=CELSIUS_ZERO),
         ),
-        Channel(1, callbacks=(CallbackID.ERROR_STATE,)),
+        Channel(1, getter="get_error_state", callbacks=(CallbackID.ERROR_STATE,)),
     )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync, sensor_type: SensorType | int = SensorType.TYPE_K) -> None:

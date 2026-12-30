@@ -8,7 +8,7 @@ from collections.abc import Callable, Coroutine
 from decimal import Decimal
 from enum import Enum
 from typing import Any
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 
@@ -46,10 +46,10 @@ def methods(configuration: ChannelConfiguration) -> list[str]:
 
 def test_the_tables_are_used_by_all_the_devices_with_sids() -> None:
     """
-    Guard against a device that is not converted. Devices with a bitmask (IO-16, IO-4) have no table. 111 of the
-    generated devices have callbacks and therefore a table.
+    Guard against a device that is not converted. Devices with a bitmask or polled counters (IO-16, IO-4 2.0) have no
+    table. 111 of the generated devices have callbacks and therefore a table.
     """
-    assert len(DEVICES) == 18 + 111
+    assert len(DEVICES) == 22 + 111
 
 
 @pytest.mark.parametrize("device_class", DEVICES, ids=lambda cls: cls.__name__)
@@ -80,6 +80,26 @@ def test_sid_to_callback_is_generated_from_the_table(device_class: RegisteredDev
     assert dict(device_class.SID_TO_CALLBACK) == {channel.sid: channel.callbacks for channel in device_class.CHANNELS}
     assigned = {callback for callbacks in device_class.SID_TO_CALLBACK.values() for callback in callbacks}
     assert assigned == set(device_class.CALLBACK_FORMATS)
+
+
+@pytest.mark.parametrize("device_class", DEVICES, ids=lambda cls: cls.__name__)
+def test_channel_getters_are_called_by_get_value(device_class: RegisteredDevice) -> None:
+    """Every channel with a getter can be read via _get_value(), and via get_value(sid=...) where defined."""
+    device = device_class(12345, Mock())
+    get_value = getattr(device, "get_value", None)
+    has_sid_get_value = get_value is not None and "sid" in inspect.signature(get_value).parameters
+
+    for channel in device_class.CHANNELS:
+        if channel.getter is None:
+            continue
+        expected_result = object()
+        with patch.object(device, channel.getter, new=AsyncMock(return_value=expected_result)) as mocked:
+            assert asyncio.run(device._get_value(sid=channel.sid)) is expected_result
+            mocked.assert_awaited_once_with(**channel.arguments)
+            if get_value is not None and has_sid_get_value:
+                mocked.reset_mock()
+                assert asyncio.run(get_value(sid=channel.sid)) is expected_result
+                mocked.assert_awaited_once_with(**channel.arguments)
 
 
 class Callback(Enum):

@@ -151,8 +151,9 @@ class BrickletColor(Device):  # pylint: disable=too-many-public-methods,too-few-
         CallbackID.COLOR_TEMPERATURE: "H",
     }
 
+    # Sid 1 (COLOR_REACHED) is the multi-component threshold event for sid 0.
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.COLOR,)),
+        Channel(0, getter="get_color", callbacks=(CallbackID.COLOR,)),
         Channel(1, callbacks=(CallbackID.COLOR_REACHED,)),
         Channel(2, getter="get_illuminance", callbacks=(CallbackID.ILLUMINANCE,)),
         Channel(3, getter="get_color_temperature", callbacks=(CallbackID.COLOR_TEMPERATURE,)),

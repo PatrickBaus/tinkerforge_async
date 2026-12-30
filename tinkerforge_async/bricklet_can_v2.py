@@ -248,6 +248,7 @@ class BrickletCANV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         CallbackID.ERROR_OCCURRED: "",
     }
 
+    # FRAME_READABLE, ERROR_OCCURRED and FRAME_READ are bus stream/event notifications.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.FRAME_READABLE,)),
         Channel(1, callbacks=(CallbackID.ERROR_OCCURRED,)),

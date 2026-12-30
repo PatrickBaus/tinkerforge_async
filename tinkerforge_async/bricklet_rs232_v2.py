@@ -12,7 +12,7 @@ from collections.abc import Iterable, Sequence
 from enum import Enum, unique
 from typing import TYPE_CHECKING, Any, NamedTuple, TypeAlias, cast, override
 
-from .devices import BrickletWithMCU, DeviceIdentifier, Event, _FunctionID
+from .devices import BrickletWithMCU, Channel, DeviceIdentifier, Event, _FunctionID
 from .ip_connection_helper import pack_payload, unpack_payload
 
 if TYPE_CHECKING:
@@ -146,7 +146,8 @@ class BrickletRS232V2(BrickletWithMCU):
         CallbackID.FRAME_READABLE: "H",
     }
 
-    SID_TO_CALLBACK = {0: (CallbackID.READ, CallbackID.ERROR_COUNT, CallbackID.FRAME_READABLE)}
+    # Serial stream and event notifications share sid 0 and have no single-value getter
+    CHANNELS = (Channel(0, callbacks=(CallbackID.READ, CallbackID.ERROR_COUNT, CallbackID.FRAME_READABLE)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
         """

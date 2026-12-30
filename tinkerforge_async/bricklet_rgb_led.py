@@ -59,6 +59,7 @@ class BrickletRGBLED(Device):  # pylint: disable=too-many-public-methods,too-few
     CallbackID: TypeAlias = CallbackID
     FunctionID = FunctionID
 
+    # Output-only Bricklet without callbacks or measurement channels.
     CALLBACK_FORMATS = {}
 
     SID_TO_CALLBACK = {}

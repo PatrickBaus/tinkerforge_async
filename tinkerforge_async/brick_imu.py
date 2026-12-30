@@ -209,12 +209,12 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
     }
 
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.ACCELERATION,)),
-        Channel(1, callbacks=(CallbackID.MAGNETIC_FIELD,)),
-        Channel(2, callbacks=(CallbackID.ANGULAR_VELOCITY,)),
-        Channel(3, callbacks=(CallbackID.ALL_DATA,)),
-        Channel(4, callbacks=(CallbackID.ORIENTATION,)),
-        Channel(5, callbacks=(CallbackID.QUATERNION,)),
+        Channel(0, getter="get_acceleration", callbacks=(CallbackID.ACCELERATION,)),
+        Channel(1, getter="get_magnetic_field", callbacks=(CallbackID.MAGNETIC_FIELD,)),
+        Channel(2, getter="get_angular_velocity", callbacks=(CallbackID.ANGULAR_VELOCITY,)),
+        Channel(3, getter="get_all_data", callbacks=(CallbackID.ALL_DATA,)),
+        Channel(4, getter="get_orientation", callbacks=(CallbackID.ORIENTATION,)),
+        Channel(5, getter="get_quaternion", callbacks=(CallbackID.QUATERNION,)),
     )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
@@ -225,6 +225,12 @@ class BrickIMU(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-fe
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 4)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def get_acceleration(self) -> GetAcceleration:
         """

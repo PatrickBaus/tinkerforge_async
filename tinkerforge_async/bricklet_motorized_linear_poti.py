@@ -89,6 +89,7 @@ class BrickletMotorizedLinearPoti(BrickletWithMCU):  # pylint: disable=too-many-
         CallbackID.POSITION_REACHED: "H",
     }
 
+    # Sid 1 (POSITION_REACHED) is a motor completion event without a value to read.
     CHANNELS = (
         Channel(
             0, getter="get_position", callbacks=(CallbackID.POSITION,), configuration=ChannelConfiguration("position")

@@ -72,8 +72,9 @@ class BrickletDistanceUS(Device):  # pylint: disable=too-many-public-methods,too
         CallbackID.DISTANCE_REACHED: "H",
     }
 
+    # Sid 1 (DISTANCE_REACHED) is the threshold event for sid 0.
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.DISTANCE,)),
+        Channel(0, getter="get_distance_value", callbacks=(CallbackID.DISTANCE,)),
         Channel(1, callbacks=(CallbackID.DISTANCE_REACHED,)),
     )
 
@@ -85,6 +86,12 @@ class BrickletDistanceUS(Device):  # pylint: disable=too-many-public-methods,too
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 1)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def get_distance_value(self) -> int:
         """

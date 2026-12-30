@@ -344,10 +344,11 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         CallbackID.SIMPLE_TAG_SEEN: "B B 10B",
     }
 
+    # Sid 3 (SIMPLE_TAG_SEEN) is an event; simple_get_tag_id() requires a dynamic tag index.
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.READER_STATE_CHANGED,)),
-        Channel(1, callbacks=(CallbackID.CARDEMU_STATE_CHANGED,)),
-        Channel(2, callbacks=(CallbackID.P2P_STATE_CHANGED,)),
+        Channel(0, getter="reader_get_state", callbacks=(CallbackID.READER_STATE_CHANGED,)),
+        Channel(1, getter="cardemu_get_state", callbacks=(CallbackID.CARDEMU_STATE_CHANGED,)),
+        Channel(2, getter="p2p_get_state", callbacks=(CallbackID.P2P_STATE_CHANGED,)),
         Channel(3, callbacks=(CallbackID.SIMPLE_TAG_SEEN,)),
     )
 
@@ -361,6 +362,12 @@ class BrickletNFC(BrickletWithMCU):  # pylint: disable=too-many-public-methods,t
         self.api_version = (2, 0, 4)
         # Only one transfer of a stream at a time. The chunks of concurrent transfers would mix.
         self._stream_lock = asyncio.Lock()
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def set_mode(self, *, mode: Mode | int = Mode.OFF, response_expected: bool = True) -> None:
         """

@@ -109,6 +109,7 @@ class BrickHAT(BrickletWithMCU):  # pylint: disable=too-many-public-methods,too-
     CHANNELS = (
         Channel(
             0,
+            getter="get_voltages",
             callbacks=(CallbackID.VOLTAGES,),
             configuration=ChannelConfiguration("voltages", thresholds=False, wrap_advanced=True),
         ),
@@ -122,6 +123,12 @@ class BrickHAT(BrickletWithMCU):  # pylint: disable=too-many-public-methods,too-
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 2)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     @override
     async def set_callback_configuration(  # pylint: disable=too-many-arguments

@@ -380,8 +380,9 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         CallbackID.FRAME_READABLE: "H",
     }
 
+    # Sids 1..18 are serial stream and Modbus request/response events without a getter.
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.ERROR_COUNT,)),
+        Channel(0, getter="get_error_count", callbacks=(CallbackID.ERROR_COUNT,)),
         Channel(1, callbacks=(CallbackID.MODBUS_SLAVE_READ_COILS_REQUEST,)),
         Channel(2, callbacks=(CallbackID.MODBUS_SLAVE_READ_HOLDING_REGISTERS_REQUEST,)),
         Channel(3, callbacks=(CallbackID.MODBUS_SLAVE_WRITE_SINGLE_COIL_REQUEST,)),
@@ -421,6 +422,12 @@ class BrickletRS485(BrickletWithMCU):  # pylint: disable=too-many-public-methods
             CallbackID.MODBUS_MASTER_READ_DISCRETE_INPUTS_RESPONSE: StreamAssembler(),
             CallbackID.MODBUS_MASTER_READ_INPUT_REGISTERS_RESPONSE: StreamAssembler(),
         }
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def write_low_level(
         self, message_length: int, message_chunk_offset: int, message_chunk_data: str | Sequence[str]
