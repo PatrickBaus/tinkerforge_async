@@ -382,10 +382,11 @@ class BrickletSilentStepperV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         CallbackID.MOTOR_STALLED: "i",
     }
 
+    # Sids 0, 1, 3 and 5 are motor/voltage state events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.UNDER_VOLTAGE,)),
         Channel(1, callbacks=(CallbackID.POSITION_REACHED,)),
-        Channel(2, callbacks=(CallbackID.ALL_DATA,)),
+        Channel(2, getter="get_all_data", callbacks=(CallbackID.ALL_DATA,)),
         Channel(3, callbacks=(CallbackID.NEW_STATE,)),
         Channel(4, getter="get_gpio_state", callbacks=(CallbackID.GPIO_STATE,)),
         Channel(5, callbacks=(CallbackID.MOTOR_STALLED,)),

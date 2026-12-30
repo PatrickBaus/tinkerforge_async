@@ -109,11 +109,13 @@ class BrickletParticulateMatter(BrickletWithMCU):  # pylint: disable=too-many-pu
     CHANNELS = (
         Channel(
             0,
+            getter="get_pm_concentration",
             callbacks=(CallbackID.PM_CONCENTRATION,),
             configuration=ChannelConfiguration("pm_concentration", thresholds=False, wrap_advanced=True),
         ),
         Channel(
             1,
+            getter="get_pm_count",
             callbacks=(CallbackID.PM_COUNT,),
             configuration=ChannelConfiguration("pm_count", thresholds=False, wrap_advanced=True),
         ),
@@ -127,6 +129,12 @@ class BrickletParticulateMatter(BrickletWithMCU):  # pylint: disable=too-many-pu
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 0)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     @override
     async def set_callback_configuration(  # pylint: disable=too-many-arguments

@@ -154,8 +154,9 @@ class BrickletRealTimeClock(Device):  # pylint: disable=too-many-public-methods,
         CallbackID.ALARM: "H B B B B B B B q",
     }
 
+    # Sid 1 (ALARM) is a trigger event without a value to read.
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.DATE_TIME,)),
+        Channel(0, getter="get_date_time", callbacks=(CallbackID.DATE_TIME,)),
         Channel(1, callbacks=(CallbackID.ALARM,)),
     )
 
@@ -167,6 +168,12 @@ class BrickletRealTimeClock(Device):  # pylint: disable=too-many-public-methods,
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 1)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def set_date_time(  # pylint: disable=too-many-arguments,too-many-locals
         self,

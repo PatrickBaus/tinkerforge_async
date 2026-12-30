@@ -162,6 +162,7 @@ class BrickServo(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
         CallbackID.VELOCITY_REACHED: "B h",
     }
 
+    # All channels are motor/voltage events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.UNDER_VOLTAGE,)),
         Channel(1, callbacks=(CallbackID.POSITION_REACHED,)),

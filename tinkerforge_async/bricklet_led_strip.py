@@ -146,6 +146,7 @@ class BrickletLEDStrip(Device):  # pylint: disable=too-many-public-methods,too-f
         CallbackID.FRAME_RENDERED: "H",
     }
 
+    # FRAME_RENDERED is a timing event without a value to read.
     CHANNELS = (Channel(0, callbacks=(CallbackID.FRAME_RENDERED,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

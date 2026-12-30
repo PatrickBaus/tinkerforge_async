@@ -75,6 +75,7 @@ CALLS: list[Call] = [
     Call(
         "get_counter", FunctionID.GET_COUNTER, {"reset_counter": True}, sent=("!", (True,)), reply=("I", (3,)), result=3
     ),
+    Call("get_counter", FunctionID.GET_COUNTER, (), sent=("!", (False,)), reply=("I", (3,)), result=3),
     Call(
         "set_counter_config",
         FunctionID.SET_COUNTER_CONFIG,
@@ -121,6 +122,7 @@ CALLS: list[Call] = [
         result=SimpleCallbackConfiguration(Decimal("0.003"), True),
     ),
     Call("get_value", FunctionID.GET_MAGNETIC_FLUX_DENSITY, {"sid": 0}, reply=("h", (3,)), result=Decimal("0.000003")),
+    Call("get_value", FunctionID.GET_COUNTER, {"sid": 1}, sent=("!", (False,)), reply=("I", (3,)), result=3),
     Call(
         "set_callback_configuration",
         FunctionID.SET_MAGNETIC_FLUX_DENSITY_CALLBACK_CONFIGURATION,

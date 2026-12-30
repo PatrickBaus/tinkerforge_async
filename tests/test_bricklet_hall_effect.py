@@ -40,6 +40,14 @@ CALLS: list[Call] = [
         result=3,
     ),
     Call(
+        "get_edge_count",
+        FunctionID.GET_EDGE_COUNT,
+        (),
+        sent=("!", (False,)),
+        reply=("I", (3,)),
+        result=3,
+    ),
+    Call(
         "set_edge_count_config",
         FunctionID.SET_EDGE_COUNT_CONFIG,
         {"edge_type": DEVICE.EdgeType.BOTH, "debounce": Decimal("0.003")},

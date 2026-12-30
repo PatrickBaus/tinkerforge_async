@@ -217,6 +217,7 @@ class BrickletIndustrialCounter(BrickletWithMCU):  # pylint: disable=too-many-pu
         ),
         ChannelDefinition(
             1,
+            getter="get_all_signal_data",
             callbacks=(CallbackID.ALL_SIGNAL_DATA,),
             configuration=ChannelConfiguration("all_signal_data", thresholds=False, wrap_advanced=True),
         ),

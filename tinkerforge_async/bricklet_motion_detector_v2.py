@@ -64,6 +64,7 @@ class BrickletMotionDetectorV2(BrickletWithMCU):
         CallbackID.DETECTION_CYCLE_ENDED: "",
     }
 
+    # Sid 1 (DETECTION_CYCLE_ENDED) is a completion event without a value to read.
     CHANNELS = (
         Channel(0, getter="get_motion_detected", callbacks=(CallbackID.MOTION_DETECTED,)),
         Channel(1, callbacks=(CallbackID.DETECTION_CYCLE_ENDED,)),

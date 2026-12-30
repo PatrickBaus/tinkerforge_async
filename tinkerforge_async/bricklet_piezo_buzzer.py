@@ -61,6 +61,7 @@ class BrickletPiezoBuzzer(Device):  # pylint: disable=too-many-public-methods,to
         CallbackID.MORSE_CODE_FINISHED: "",
     }
 
+    # BEEP_FINISHED and MORSE_CODE_FINISHED are completion events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.BEEP_FINISHED,)),
         Channel(1, callbacks=(CallbackID.MORSE_CODE_FINISHED,)),

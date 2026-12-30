@@ -313,15 +313,15 @@ class BrickIMUV2(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-
     }
 
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.ACCELERATION,)),
-        Channel(1, callbacks=(CallbackID.MAGNETIC_FIELD,)),
-        Channel(2, callbacks=(CallbackID.ANGULAR_VELOCITY,)),
+        Channel(0, getter="get_acceleration", callbacks=(CallbackID.ACCELERATION,)),
+        Channel(1, getter="get_magnetic_field", callbacks=(CallbackID.MAGNETIC_FIELD,)),
+        Channel(2, getter="get_angular_velocity", callbacks=(CallbackID.ANGULAR_VELOCITY,)),
         Channel(3, getter="get_temperature", callbacks=(CallbackID.TEMPERATURE,)),
-        Channel(4, callbacks=(CallbackID.LINEAR_ACCELERATION,)),
-        Channel(5, callbacks=(CallbackID.GRAVITY_VECTOR,)),
-        Channel(6, callbacks=(CallbackID.ORIENTATION,)),
-        Channel(7, callbacks=(CallbackID.QUATERNION,)),
-        Channel(8, callbacks=(CallbackID.ALL_DATA,)),
+        Channel(4, getter="get_linear_acceleration", callbacks=(CallbackID.LINEAR_ACCELERATION,)),
+        Channel(5, getter="get_gravity_vector", callbacks=(CallbackID.GRAVITY_VECTOR,)),
+        Channel(6, getter="get_orientation", callbacks=(CallbackID.ORIENTATION,)),
+        Channel(7, getter="get_quaternion", callbacks=(CallbackID.QUATERNION,)),
+        Channel(8, getter="get_all_data", callbacks=(CallbackID.ALL_DATA,)),
     )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

@@ -114,7 +114,7 @@ class BrickletDualButtonV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         CallbackID.STATE_CHANGED: "B B B B",
     }
 
-    CHANNELS = (Channel(0, callbacks=(CallbackID.STATE_CHANGED,)),)
+    CHANNELS = (Channel(0, getter="get_button_state", callbacks=(CallbackID.STATE_CHANGED,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
         """
@@ -124,6 +124,12 @@ class BrickletDualButtonV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 0)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def set_led_state(
         self,

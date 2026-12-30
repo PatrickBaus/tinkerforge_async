@@ -74,6 +74,7 @@ class BrickletIndustrialDualRelay(BrickletWithMCU):  # pylint: disable=too-many-
         CallbackID.MONOFLOP_DONE: "B !",
     }
 
+    # MONOFLOP_DONE channels are completion events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.MONOFLOP_DONE,), index=0),
         Channel(1, callbacks=(CallbackID.MONOFLOP_DONE,), index=1),

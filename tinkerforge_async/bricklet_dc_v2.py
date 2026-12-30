@@ -135,6 +135,7 @@ class BrickletDCV2(BrickletWithMCU):  # pylint: disable=too-many-public-methods,
         CallbackID.CURRENT_VELOCITY: "h",
     }
 
+    # Sids 0 and 1 are motor shutdown/velocity-reached events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.EMERGENCY_SHUTDOWN,)),
         Channel(1, callbacks=(CallbackID.VELOCITY_REACHED,)),

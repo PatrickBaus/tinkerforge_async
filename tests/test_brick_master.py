@@ -5,13 +5,13 @@
 from decimal import Decimal
 
 from tinkerforge_async.brick_master import BrickMaster, GetProtocol1BrickletName, SetBrickletXMCFlashConfig
-from tinkerforge_async.devices import BasicCallbackConfiguration
+from tinkerforge_async.devices import AdvancedCallbackConfiguration, BasicCallbackConfiguration
 from tinkerforge_async.devices import FunctionID as DeviceFunctionID
 from tinkerforge_async.devices import GetSPITFPBaudrateConfig, GetSPITFPErrorCount
 from tinkerforge_async.devices import ThresholdOption as Threshold
 
 from .device_tests import DeviceTests
-from .fake_connection import Call, FakeConnection, read_events, summary
+from .fake_connection import Call, FakeConnection, read_events, request, run, summary
 
 DEVICE = BrickMaster
 FunctionID = BrickMaster.FunctionID
@@ -26,6 +26,9 @@ CALLS = [
     Call("get_stack_voltage", FunctionID.GET_STACK_VOLTAGE, reply=("H", (12345,)), result=Decimal("12.345")),
     Call("get_stack_current", FunctionID.GET_STACK_CURRENT, reply=("H", (1500,)), result=Decimal("1.5")),
     Call("get_usb_voltage", FunctionID.GET_USB_VOLTAGE, reply=("H", (5010,)), result=Decimal("5.01")),
+    Call("get_value", FunctionID.GET_USB_VOLTAGE, {"sid": 0}, reply=("H", (5010,)), result=Decimal("5.01")),
+    Call("get_value", FunctionID.GET_STACK_VOLTAGE, {"sid": 1}, reply=("H", (12345,)), result=Decimal("12.345")),
+    Call("get_value", FunctionID.GET_STACK_CURRENT, {"sid": 2}, reply=("H", (1500,)), result=Decimal("1.5")),
     # The temperature is transferred in 1/10 °C
     Call("get_chip_temperature", FunctionID.GET_CHIP_TEMPERATURE, reply=("h", (305,)), result=Decimal("303.65")),
     Call("get_chip_temperature", FunctionID.GET_CHIP_TEMPERATURE, reply=("h", (-100,)), result=Decimal("263.15")),
@@ -273,6 +276,9 @@ REJECTED = [
     ("get_protocol1_bricklet_name", {"bricklet_port": "y"}),
     ("set_bricklet_xmc_flash_config", {"config": 1, "parameter1": 2, "parameter2": 3, "data": bytes(51)}),
     ("set_bricklet_xmc_flash_data", {"data": bytes(65)}),
+    ("get_value", {"sid": 3}),
+    ("set_callback_configuration", {"sid": 3}),
+    ("get_callback_configuration", {"sid": 3}),
 ]
 
 
@@ -307,3 +313,42 @@ def test_events(brick: BrickMaster, connection: FakeConnection) -> None:
         (2, CallbackID.STACK_CURRENT, Decimal("1.5")),
         (2, CallbackID.STACK_CURRENT_REACHED, Decimal(2)),
     ]
+
+
+def test_callback_configuration(brick: BrickMaster, connection: FakeConnection) -> None:
+    """The period and threshold callbacks of the Master Brick channels are configured via CHANNELS."""
+    for sid, set_period, set_threshold, get_period, get_threshold in (
+        (
+            0,
+            FunctionID.SET_USB_VOLTAGE_CALLBACK_PERIOD,
+            FunctionID.SET_USB_VOLTAGE_CALLBACK_THRESHOLD,
+            FunctionID.GET_USB_VOLTAGE_CALLBACK_PERIOD,
+            FunctionID.GET_USB_VOLTAGE_CALLBACK_THRESHOLD,
+        ),
+        (
+            1,
+            FunctionID.SET_STACK_VOLTAGE_CALLBACK_PERIOD,
+            FunctionID.SET_STACK_VOLTAGE_CALLBACK_THRESHOLD,
+            FunctionID.GET_STACK_VOLTAGE_CALLBACK_PERIOD,
+            FunctionID.GET_STACK_VOLTAGE_CALLBACK_THRESHOLD,
+        ),
+        (
+            2,
+            FunctionID.SET_STACK_CURRENT_CALLBACK_PERIOD,
+            FunctionID.SET_STACK_CURRENT_CALLBACK_THRESHOLD,
+            FunctionID.GET_STACK_CURRENT_CALLBACK_PERIOD,
+            FunctionID.GET_STACK_CURRENT_CALLBACK_THRESHOLD,
+        ),
+    ):
+        connection.requests.clear()
+        run(brick.set_callback_configuration(sid=sid, period=1, option=Threshold.OUTSIDE, minimum=3, maximum=4))
+        assert sorted(connection.requests, key=lambda req: req.function_id.value) == sorted(
+            [request(set_period, "I", 1000), request(set_threshold, "c H H", "o", 3000, 4000)],
+            key=lambda req: req.function_id.value,
+        )
+        connection.requests.clear()
+        connection.reply(get_period, "I", 1000)
+        connection.reply(get_threshold, "c H H", "o", 3000, 4000)
+        assert run(brick.get_callback_configuration(sid=sid)) == AdvancedCallbackConfiguration(
+            Decimal(1), True, Threshold.OUTSIDE, Decimal(3), Decimal(4)
+        )

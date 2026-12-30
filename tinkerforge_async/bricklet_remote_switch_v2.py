@@ -137,11 +137,12 @@ class BrickletRemoteSwitchV2(BrickletWithMCU):  # pylint: disable=too-many-publi
         CallbackID.REMOTE_STATUS_C: "c B B H",
     }
 
+    # Sid 0 (SWITCHING_DONE) is a completion event without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.SWITCHING_DONE,)),
-        Channel(1, callbacks=(CallbackID.REMOTE_STATUS_A,)),
-        Channel(2, callbacks=(CallbackID.REMOTE_STATUS_B,)),
-        Channel(3, callbacks=(CallbackID.REMOTE_STATUS_C,)),
+        Channel(1, getter="get_remote_status_a", callbacks=(CallbackID.REMOTE_STATUS_A,)),
+        Channel(2, getter="get_remote_status_b", callbacks=(CallbackID.REMOTE_STATUS_B,)),
+        Channel(3, getter="get_remote_status_c", callbacks=(CallbackID.REMOTE_STATUS_C,)),
     )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
@@ -152,6 +153,12 @@ class BrickletRemoteSwitchV2(BrickletWithMCU):  # pylint: disable=too-many-publi
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 0)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def get_switching_state(self) -> SwitchingState:
         """

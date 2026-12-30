@@ -192,9 +192,11 @@ class BrickletAccelerometerV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         CallbackID.CONTINUOUS_ACCELERATION_8_BIT: "60b",
     }
 
+    # Sids 1 and 2 are continuous high-rate streaming callbacks without a single-value getter.
     CHANNELS = (
         Channel(
             0,
+            getter="get_acceleration",
             callbacks=(CallbackID.ACCELERATION,),
             configuration=ChannelConfiguration("acceleration", thresholds=False, wrap_advanced=True),
         ),
@@ -210,6 +212,12 @@ class BrickletAccelerometerV2(BrickletWithMCU):  # pylint: disable=too-many-publ
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 1)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     @override
     async def set_callback_configuration(  # pylint: disable=too-many-arguments

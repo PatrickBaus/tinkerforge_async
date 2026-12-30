@@ -150,6 +150,7 @@ class BrickletOutdoorWeather(BrickletWithMCU):  # pylint: disable=too-many-publi
         CallbackID.SENSOR_DATA: "B h B",
     }
 
+    # Getters require a dynamic wireless station or sensor identifier not fixed per sid.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.STATION_DATA,)),
         Channel(1, callbacks=(CallbackID.SENSOR_DATA,)),

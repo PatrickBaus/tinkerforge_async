@@ -143,6 +143,7 @@ class BrickDC(DeviceWithMCU):  # pylint: disable=too-many-public-methods,too-few
         CallbackID.CURRENT_VELOCITY: "h",
     }
 
+    # Sids 0..2 are pure motor/voltage events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.UNDER_VOLTAGE,)),
         Channel(1, callbacks=(CallbackID.EMERGENCY_SHUTDOWN,)),

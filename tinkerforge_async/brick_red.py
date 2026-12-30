@@ -609,6 +609,7 @@ class BrickRED(Device):  # pylint: disable=too-many-public-methods,too-few-publi
         CallbackID.PROGRAM_PROCESS_SPAWNED: "H",
     }
 
+    # All channels are asynchronous file, process and scheduler events without a single-value getter.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.ASYNC_FILE_READ,)),
         Channel(1, callbacks=(CallbackID.ASYNC_FILE_WRITE,)),

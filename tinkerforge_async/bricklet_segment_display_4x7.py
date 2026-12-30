@@ -11,7 +11,7 @@ from decimal import Decimal
 from enum import Enum, unique
 from typing import TYPE_CHECKING, NamedTuple, TypeAlias, cast
 
-from .devices import Device, DeviceIdentifier, _FunctionID
+from .devices import Channel, Device, DeviceIdentifier, _FunctionID
 from .helper import Duration, seconds_to_ms
 from .ip_connection_helper import pack_payload, unpack_payload
 
@@ -62,7 +62,8 @@ class BrickletSegmentDisplay4x7(Device):
         CallbackID.COUNTER_FINISHED: "",
     }
 
-    SID_TO_CALLBACK = {0: (CallbackID.COUNTER_FINISHED,)}
+    # COUNTER_FINISHED is a completion event without a value to read
+    CHANNELS = (Channel(0, callbacks=(CallbackID.COUNTER_FINISHED,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
         """

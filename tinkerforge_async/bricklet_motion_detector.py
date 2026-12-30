@@ -84,8 +84,9 @@ class BrickletMotionDetector(Device):  # pylint: disable=too-many-public-methods
         CallbackID.DETECTION_CYCLE_ENDED: "",
     }
 
+    # Sid 1 (DETECTION_CYCLE_ENDED) is a completion event without a value to read.
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.MOTION_DETECTED,)),
+        Channel(0, getter="get_motion_detected", callbacks=(CallbackID.MOTION_DETECTED,)),
         Channel(1, callbacks=(CallbackID.DETECTION_CYCLE_ENDED,)),
     )
 
@@ -97,6 +98,12 @@ class BrickletMotionDetector(Device):  # pylint: disable=too-many-public-methods
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 1)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def get_motion_detected(self) -> Motion:
         """

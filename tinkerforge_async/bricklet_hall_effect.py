@@ -94,7 +94,7 @@ class BrickletHallEffect(Device):  # pylint: disable=too-many-public-methods,too
         CallbackID.EDGE_COUNT: "I !",
     }
 
-    CHANNELS = (Channel(0, callbacks=(CallbackID.EDGE_COUNT,)),)
+    CHANNELS = (Channel(0, getter="get_edge_count", callbacks=(CallbackID.EDGE_COUNT,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
         """
@@ -114,7 +114,7 @@ class BrickletHallEffect(Device):  # pylint: disable=too-many-public-methods,too
         )
         return cast(bool, unpack_payload(payload, "!"))
 
-    async def get_edge_count(self, *, reset_counter: bool) -> int:
+    async def get_edge_count(self, *, reset_counter: bool = False) -> int:
         """
         Returns the current value of the edge counter. You can configure
         edge type (rising, falling, both) that is counted with

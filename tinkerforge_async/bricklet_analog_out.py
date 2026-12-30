@@ -73,6 +73,7 @@ class BrickletAnalogOut(Device):  # pylint: disable=too-many-public-methods,too-
     FunctionID = FunctionID
     Mode: TypeAlias = Mode
 
+    # Output-only Bricklet without callbacks or measurement channels.
     CALLBACK_FORMATS = {}
 
     SID_TO_CALLBACK = {}

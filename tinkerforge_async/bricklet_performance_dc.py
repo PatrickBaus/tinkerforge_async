@@ -216,6 +216,7 @@ class BrickletPerformanceDC(BrickletWithMCU):  # pylint: disable=too-many-public
         CallbackID.GPIO_STATE: "2!",
     }
 
+    # Sids 0 and 1 are motor shutdown/velocity-reached events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.EMERGENCY_SHUTDOWN,)),
         Channel(1, callbacks=(CallbackID.VELOCITY_REACHED,)),

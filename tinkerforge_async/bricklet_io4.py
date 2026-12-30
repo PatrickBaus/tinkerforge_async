@@ -123,6 +123,7 @@ class BrickletIO4(Device):  # pylint: disable=too-many-public-methods,too-few-pu
         CallbackID.MONOFLOP_DONE: "B B",
     }
 
+    # INTERRUPT and MONOFLOP_DONE are events without a per-channel getter.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.INTERRUPT,)),
         Channel(1, callbacks=(CallbackID.MONOFLOP_DONE,)),

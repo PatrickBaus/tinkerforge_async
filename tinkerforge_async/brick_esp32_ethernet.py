@@ -48,6 +48,7 @@ class BrickESP32Ethernet(Device):  # pylint: disable=too-many-public-methods,too
     CallbackID: TypeAlias = CallbackID
     FunctionID = FunctionID
 
+    # Host controller Brick without callbacks or measurement channels.
     CALLBACK_FORMATS = {}
 
     SID_TO_CALLBACK = {}

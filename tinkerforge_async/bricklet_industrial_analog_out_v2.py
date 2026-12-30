@@ -127,6 +127,7 @@ class BrickletIndustrialAnalogOutV2(BrickletWithMCU):  # pylint: disable=too-man
     OutLEDConfig: TypeAlias = OutLEDConfig
     OutLEDStatusConfig: TypeAlias = OutLEDStatusConfig
 
+    # Output-only Bricklet without callbacks or measurement channels.
     CALLBACK_FORMATS = {}
 
     SID_TO_CALLBACK = {}

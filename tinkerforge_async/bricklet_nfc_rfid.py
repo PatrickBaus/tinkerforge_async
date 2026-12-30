@@ -128,7 +128,7 @@ class BrickletNFCRFID(Device):  # pylint: disable=too-many-public-methods,too-fe
         CallbackID.STATE_CHANGED: "B !",
     }
 
-    CHANNELS = (Channel(0, callbacks=(CallbackID.STATE_CHANGED,)),)
+    CHANNELS = (Channel(0, getter="get_state", callbacks=(CallbackID.STATE_CHANGED,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
         """
@@ -138,6 +138,12 @@ class BrickletNFCRFID(Device):  # pylint: disable=too-many-public-methods,too-fe
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 0)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def request_tag_id(self, tag_type: TagType | int, response_expected: bool = True) -> None:
         """

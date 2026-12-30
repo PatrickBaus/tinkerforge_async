@@ -378,10 +378,11 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         CallbackID.NEW_STATE: "B B",
     }
 
+    # Sids 0, 1 and 3 are motor/voltage state events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.UNDER_VOLTAGE,)),
         Channel(1, callbacks=(CallbackID.POSITION_REACHED,)),
-        Channel(2, callbacks=(CallbackID.ALL_DATA,)),
+        Channel(2, getter="get_all_data", callbacks=(CallbackID.ALL_DATA,)),
         Channel(3, callbacks=(CallbackID.NEW_STATE,)),
     )
 
@@ -393,6 +394,12 @@ class BrickSilentStepper(DeviceWithMCU):  # pylint: disable=too-many-public-meth
         super().__init__(self.DEVICE_DISPLAY_NAME, uid, ipcon)
 
         self.api_version = (2, 0, 1)
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def set_max_velocity(self, *, velocity: int, response_expected: bool = True) -> None:
         """

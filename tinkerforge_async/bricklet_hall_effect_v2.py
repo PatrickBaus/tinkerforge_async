@@ -98,6 +98,7 @@ class BrickletHallEffectV2(BrickletWithMCU):  # pylint: disable=too-many-public-
         ),
         Channel(
             1,
+            getter="get_counter",
             callbacks=(CallbackID.COUNTER,),
             configuration=ChannelConfiguration("counter", thresholds=False, wrap_advanced=True),
         ),
@@ -237,7 +238,7 @@ class BrickletHallEffectV2(BrickletWithMCU):  # pylint: disable=too-many-public-
             MICRO_TESLA.to_si(maximum),
         )
 
-    async def get_counter(self, *, reset_counter: bool) -> int:
+    async def get_counter(self, *, reset_counter: bool = False) -> int:
         """
         Returns the current value of the counter.
 

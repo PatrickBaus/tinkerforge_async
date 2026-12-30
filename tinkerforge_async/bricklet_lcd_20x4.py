@@ -80,6 +80,7 @@ class BrickletLCD20x4(Device):  # pylint: disable=too-many-public-methods,too-fe
         CallbackID.BUTTON_RELEASED: "B",
     }
 
+    # BUTTON_PRESSED and BUTTON_RELEASED are edge events without a value to read.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.BUTTON_PRESSED,)),
         Channel(1, callbacks=(CallbackID.BUTTON_RELEASED,)),

@@ -79,6 +79,7 @@ class BrickletDualRelay(Device):  # pylint: disable=too-many-public-methods,too-
         CallbackID.MONOFLOP_DONE: "B !",
     }
 
+    # MONOFLOP_DONE is a completion event without a value to read.
     CHANNELS = (Channel(0, callbacks=(CallbackID.MONOFLOP_DONE,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

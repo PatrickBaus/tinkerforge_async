@@ -126,9 +126,12 @@ class BrickletSoundPressureLevel(BrickletWithMCU):  # pylint: disable=too-many-p
 
     CHANNELS = (
         Channel(
-            0, getter="get_decibel", callbacks=(CallbackID.DECIBEL,), configuration=ChannelConfiguration("decibel")
+            0,
+            getter="get_decibel",
+            callbacks=(CallbackID.DECIBEL,),
+            configuration=ChannelConfiguration("decibel"),
         ),
-        Channel(1, callbacks=(CallbackID.SPECTRUM,)),
+        Channel(1, getter="get_spectrum", callbacks=(CallbackID.SPECTRUM,)),
     )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

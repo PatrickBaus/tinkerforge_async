@@ -92,6 +92,7 @@ class BrickletIndustrialDigitalIn4(Device):  # pylint: disable=too-many-public-m
         CallbackID.INTERRUPT: "H H",
     }
 
+    # INTERRUPT is an edge event without a per-channel getter.
     CHANNELS = (Channel(0, callbacks=(CallbackID.INTERRUPT,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

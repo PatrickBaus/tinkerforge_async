@@ -27,6 +27,8 @@ OFFICIAL_CALLBACK_IDS: dict[str, int] = {"COUNT": 4, "PRESSED": 6, "RELEASED": 7
 
 CALLS: list[Call] = [
     Call("get_count", FunctionID.GET_COUNT, {"reset": True}, sent=("!", (True,)), reply=("i", (3,)), result=3),
+    Call("get_count", FunctionID.GET_COUNT, (), sent=("!", (False,)), reply=("i", (3,)), result=3),
+    Call("get_value", FunctionID.GET_COUNT, {"sid": 0}, sent=("!", (False,)), reply=("i", (3,)), result=3),
     Call(
         "set_count_callback_configuration",
         FunctionID.SET_COUNT_CALLBACK_CONFIGURATION,

@@ -123,6 +123,7 @@ class BrickletServoV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
         CallbackID.POSITION_REACHED: "H h",
     }
 
+    # POSITION_REACHED is a motor completion event without a value to read.
     CHANNELS = (Channel(0, callbacks=(CallbackID.POSITION_REACHED,)),)
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

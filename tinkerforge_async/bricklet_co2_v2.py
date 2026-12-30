@@ -110,6 +110,7 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
     CHANNELS = (
         Channel(
             0,
+            getter="get_all_values",
             callbacks=(CallbackID.ALL_VALUES,),
             configuration=ChannelConfiguration("all_values", thresholds=False, wrap_advanced=True),
         ),
@@ -126,7 +127,10 @@ class BrickletCO2V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
             configuration=ChannelConfiguration("temperature", default=CELSIUS_ZERO),
         ),
         Channel(
-            3, getter="get_humidity", callbacks=(CallbackID.HUMIDITY,), configuration=ChannelConfiguration("humidity")
+            3,
+            getter="get_humidity",
+            callbacks=(CallbackID.HUMIDITY,),
+            configuration=ChannelConfiguration("humidity"),
         ),
     )
 

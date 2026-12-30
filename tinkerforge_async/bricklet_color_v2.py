@@ -131,6 +131,7 @@ class BrickletColorV2(BrickletWithMCU):  # pylint: disable=too-many-public-metho
     CHANNELS = (
         Channel(
             0,
+            getter="get_color",
             callbacks=(CallbackID.COLOR,),
             configuration=ChannelConfiguration("color", thresholds=False, wrap_advanced=True),
         ),

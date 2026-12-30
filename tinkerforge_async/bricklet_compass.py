@@ -117,10 +117,14 @@ class BrickletCompass(BrickletWithMCU):  # pylint: disable=too-many-public-metho
 
     CHANNELS = (
         Channel(
-            0, getter="get_heading", callbacks=(CallbackID.HEADING,), configuration=ChannelConfiguration("heading")
+            0,
+            getter="get_heading",
+            callbacks=(CallbackID.HEADING,),
+            configuration=ChannelConfiguration("heading"),
         ),
         Channel(
             1,
+            getter="get_magnetic_flux_density",
             callbacks=(CallbackID.MAGNETIC_FLUX_DENSITY,),
             configuration=ChannelConfiguration("magnetic_flux_density", thresholds=False, wrap_advanced=True),
         ),

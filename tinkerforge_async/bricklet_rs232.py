@@ -191,6 +191,7 @@ class BrickletRS232(Device):  # pylint: disable=too-many-public-methods,too-few-
         CallbackID.FRAME_READABLE: "B",
     }
 
+    # READ, ERROR and FRAME_READABLE are serial stream/event notifications without a getter.
     CHANNELS = (
         Channel(0, callbacks=(CallbackID.READ,)),
         Channel(1, callbacks=(CallbackID.ERROR,)),

@@ -48,6 +48,7 @@ class BrickESP32(Device):  # pylint: disable=too-many-public-methods,too-few-pub
     CallbackID: TypeAlias = CallbackID
     FunctionID = FunctionID
 
+    # Host controller Brick without callbacks or measurement channels.
     CALLBACK_FORMATS = {}
 
     SID_TO_CALLBACK = {}

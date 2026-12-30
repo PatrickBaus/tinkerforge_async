@@ -98,22 +98,16 @@ class BrickletCurrent12(Device):  # pylint: disable=too-many-public-methods,too-
         Channel(
             0,
             getter="get_current",
-            callbacks=(
-                CallbackID.CURRENT,
-                CallbackID.CURRENT_REACHED,
-            ),
+            callbacks=(CallbackID.CURRENT, CallbackID.CURRENT_REACHED),
             configuration=ChannelConfiguration("current", split=True),
         ),
         Channel(
             1,
             getter="get_analog_value",
-            callbacks=(
-                CallbackID.ANALOG_VALUE,
-                CallbackID.ANALOG_VALUE_REACHED,
-            ),
+            callbacks=(CallbackID.ANALOG_VALUE, CallbackID.ANALOG_VALUE_REACHED),
             configuration=ChannelConfiguration("analog_value", split=True),
         ),
-        Channel(2, callbacks=(CallbackID.OVER_CURRENT,)),
+        Channel(2, getter="is_over_current", callbacks=(CallbackID.OVER_CURRENT,)),
     )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:

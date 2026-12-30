@@ -173,6 +173,8 @@ class BrickletIO4V2(BrickletWithMCU):  # pylint: disable=too-many-public-methods
         CallbackID.CAPTURE_INPUT: "64B",
     }
 
+    # No CHANNELS table: sids 5..8 emulate EDGE_COUNT by polling (not in CALLBACK_FORMATS), sids 0..3
+    # have no single-pin input getter, and callback configuration is handled directly by this class.
     SID_TO_CALLBACK = {
         0: (CallbackID.INPUT_VALUE, CallbackID.MONOFLOP_DONE),
         1: (CallbackID.INPUT_VALUE, CallbackID.MONOFLOP_DONE),

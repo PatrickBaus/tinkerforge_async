@@ -194,8 +194,8 @@ class BrickletThermalImaging(BrickletWithMCU):  # pylint: disable=too-many-publi
     }
 
     CHANNELS = (
-        Channel(0, callbacks=(CallbackID.HIGH_CONTRAST_IMAGE,)),
-        Channel(1, callbacks=(CallbackID.TEMPERATURE_IMAGE,)),
+        Channel(0, getter="get_high_contrast_image", callbacks=(CallbackID.HIGH_CONTRAST_IMAGE,)),
+        Channel(1, getter="get_temperature_image", callbacks=(CallbackID.TEMPERATURE_IMAGE,)),
     )
 
     def __init__(self, uid: int, ipcon: IPConnectionAsync) -> None:
@@ -212,6 +212,12 @@ class BrickletThermalImaging(BrickletWithMCU):  # pylint: disable=too-many-publi
             CallbackID.HIGH_CONTRAST_IMAGE: StreamAssembler(),
             CallbackID.TEMPERATURE_IMAGE: StreamAssembler(),
         }
+
+    async def get_value(self, *, sid: int) -> Any:
+        """
+        Returns the value of the channel with the secondary id `sid`. See `CHANNELS` for the channels.
+        """
+        return await self._get_value(sid=sid)
 
     async def get_high_contrast_image_low_level(self) -> GetHighContrastImage:
         """
